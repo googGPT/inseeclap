@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>INSEEClap — Le Labo du cerveau</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== Thème général, pensé pour téléphone ===== */
+  :root { --bg:#0b1020; --card:#151c33; --line:#26304f; --txt:#eef2ff; --mut:#9aa6c8;
+          --acc:#22e3ff; --acc2:#ff3df2; --ok:#2bd46b; --ko:#ff5a5a; --yel:#ffd23f; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--txt);
+              font-family:Inter,system-ui,sans-serif; font-size:17px; line-height:1.45; }
+  body { padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 24px); }
+  #app { max-width:560px; margin:0 auto; }
+  h1 { font-size:1.5rem; margin:.3em 0; } h2 { font-size:1.2rem; margin:.4em 0; }
+  .mut { color:var(--mut); font-size:.9rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin:12px 0; }
+  .btn { display:block; width:100%; padding:14px; margin:8px 0; border:0; border-radius:12px;
+         background:var(--acc); color:#04121a; font-weight:800; font-size:1rem; font-family:inherit; cursor:pointer; }
+  .btn.ghost { background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:600; }
+  .btn.opt { background:#1d2645; color:var(--txt); font-weight:600; text-align:left; border:1px solid var(--line); }
+  .btn.opt.sel { border-color:var(--acc); background:#123247; }
+  .btn:disabled { opacity:.4; }
+  input[type=text], input[type=number], textarea { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line);
+         background:#0f1528; color:var(--txt); font-size:1rem; font-family:inherit; }
+  textarea { min-height:96px; }
+  input[type=range] { width:100%; }
+  .big { font-size:2.2rem; font-weight:800; text-align:center; margin:10px 0; }
+  .huge { font-size:3rem; font-weight:800; text-align:center; margin:16px 0; }
+  .center { text-align:center; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  .tag { display:inline-block; padding:3px 10px; border-radius:99px; background:#2a1640; color:var(--acc2);
+         font-weight:800; font-size:.8rem; }
+  .ok { color:var(--ok); font-weight:800; } .ko { color:var(--ko); font-weight:800; }
+  .lesson { border-left:4px solid var(--acc); }
+  .theory { border-left:4px solid var(--acc2); }
+  .list { list-style:none; padding:0; margin:0; }
+  .list li { padding:12px 10px; border-bottom:1px solid var(--line); cursor:pointer; display:flex; gap:10px; align-items:center; }
+  .list li .n { min-width:34px; height:34px; border-radius:10px; background:#1d2645; display:flex;
+                align-items:center; justify-content:center; font-weight:800; color:var(--acc); }
+  .list li.done .n { background:var(--ok); color:#04210f; }
+  .cat { margin-top:18px; color:var(--acc2); font-weight:800; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; }
+  .progress { height:5px; background:#1d2645; border-radius:99px; overflow:hidden; margin:6px 0 4px; }
+  .progress > i { display:block; height:100%; background:var(--acc); }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .x { background:none; border:0; color:var(--mut); font-size:.95rem; cursor:pointer; padding:6px; font-family:inherit; }
+  .chip { display:inline-block; margin:4px; padding:6px 10px; border-radius:8px; background:#1d2645; }
+  svg { max-width:100%; height:auto; display:block; margin:0 auto; }
+  .stroopw { font-size:2.6rem; font-weight:800; text-align:center; margin:22px 0; min-height:60px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .mark-ok { background:#173d28; } .mark-ko { background:#3d1717; }
+  table.t { width:100%; border-collapse:collapse; font-size:.95rem; }
+  table.t td { padding:6px; border-bottom:1px solid var(--line); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =========================================================
+   LE LABO DU CERVEAU — moteur de l'appli
+   Chaque activité = une liste d'étapes jouées une par une sur le téléphone.
+   ========================================================= */
+
+// ---------- Petits outils ----------
+const $app = document.getElementById("app");                        // zone d'affichage
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); // protège le texte saisi
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); // minuscules sans accents
+const words = s => norm(s).split(/[^a-z0-9]+/).filter(Boolean);    // découpe un texte en mots
+const pick = a => a[Math.floor(Math.random() * a.length)];          // élément au hasard
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+// ---------- État ----------
+let ACT = null;     // activité en cours
+let S = null;       // réponses de l'étudiant pour cette activité
+let STEPS = [];     // étapes de l'activité
+let I = 0;          // numéro de l'étape en cours
+let TIMERS = [];    // minuteries à couper quand on change d'écran
+const clearTimers = () => { TIMERS.forEach(t => { clearTimeout(t); clearInterval(t); }); TIMERS = []; };
+
+// ---------- Écran d'accueil ----------
+function home() {
+  clearTimers(); ACT = null;
+  try { if (location.hash) history.replaceState(null, "", " "); } catch (e) {}
+  const done = store.get("labo_done", {});
+  let html = `<button class="btn" id="joinb">📲 Rejoindre une session INSEEClap</button><h1>🧠 Le Labo du cerveau</h1>
+    <p class="mut">67 expériences de psychologie pour apprendre à utiliser l'IA intelligemment. Fais l'activité que le prof annonce.</p>
+    <div class="card"><div class="row"><input id="go" type="number" inputmode="numeric" placeholder="N° de l'activité">
+    <button class="btn" style="margin:0" id="gob">Go</button></div></div>`;
+  let cat = "";
+  ACTS.forEach((a, k) => {
+    if (a.cat !== cat) { cat = a.cat; html += `<div class="cat">${esc(cat)}</div><ul class="list">`; }
+    html += `<li data-k="${k}" class="${done[a.n] ? "done" : ""}"><span class="n">${a.n}</span><span>${a.emoji} ${esc(a.title)}</span></li>`;
+    if (!ACTS[k + 1] || ACTS[k + 1].cat !== cat) html += `</ul>`;
+  });
+  $app.innerHTML = html;
+  $app.querySelectorAll("li[data-k]").forEach(li => li.onclick = () => start(ACTS[+li.dataset.k]));
+  const go = () => { const a = ACTS.find(x => x.n === +document.getElementById("go").value); if (a) start(a); };
+  document.getElementById("gob").onclick = go;
+  document.getElementById("joinb").onclick = askCode;
+  document.getElementById("go").onkeydown = e => { if (e.key === "Enter") go(); };
+  window.scrollTo(0, 0);
+}
+
+// ---------- Lancer une activité ----------
+function start(a) {
+  clearTimers();
+  ACT = a;
+  S = { g: Math.random() < 0.5 ? "A" : "B", ans: {} };              // groupe tiré au sort pour ce téléphone
+  STEPS = [];
+  // Écran de présentation
+  STEPS.push({ t: "text", h: `<div class="big">${a.emoji}</div><h1 class="center">${esc(a.title)}</h1>
+     <p class="center mut">Activité n°${a.n} · ${a.dur || "3 min"}</p>
+     ${a.g ? `<div class="card center">Ton téléphone t'a placé au hasard dans le <b>groupe ${S.g}</b>.<br><span class="mut">Ne regarde pas l'écran de ton voisin !</span></div>` : ""}
+     ${a.prof ? `<div class="card center">👀 Cette activité se fait <b>avec le prof</b>, sur le grand écran ou en salle. Ton téléphone sert à répondre.</div>` : ""}`,
+     btn: "Commencer" });
+  STEPS.push(...a.steps);
+  STEPS.push({ t: "end" });                                         // écran final : théorie + leçon IA
+  I = 0;
+  try { history.replaceState(null, "", "#a" + a.n); } catch (e) {}
+  render();
+}
+
+function next() { clearTimers(); I++; render(); }
+
+// ---------- Afficher l'étape en cours ----------
+function render() {
+  clearTimers();
+  let st = STEPS[I];
+  while (typeof st === "function") { st = st(S); STEPS[I] = st || { t: "skip" }; st = STEPS[I]; } // étapes qui dépendent des réponses
+  if (st.t === "skip") return next();
+  const pct = Math.round(100 * I / (STEPS.length - 1));
+  $app.innerHTML = `<div class="top"><button class="x" id="back">← Menu</button><span class="mut">n°${ACT.n}</span></div>
+     <div class="progress"><i style="width:${pct}%"></i></div><div id="body"></div>`;
+  document.getElementById("back").onclick = () => LIVE ? waiting() : home(); // en session : retour à l'attente
+  const B = document.getElementById("body");
+  (TYPES[st.t] || TYPES.text)(st, B);
+  window.scrollTo(0, 0);
+}
+
+// ---------- Les types d'étapes ----------
+const btn = (label, cls = "") => `<button class="btn ${cls}" id="nx">${label}</button>`;
+const onNext = (fn) => { const b = document.getElementById("nx"); if (b) b.onclick = fn || next; };
+const H = (st) => typeof st.h === "function" ? st.h(S) : (st.h || "");
+const Q = (st) => typeof st.q === "function" ? st.q(S) : (st.q || "");
+
+const TYPES = {
+  // Texte simple + bouton
+  text(st, B) { B.innerHTML = `<div class="card">${H(st)}</div>` + btn(st.btn || "Continuer"); onNext(); },
+
+  // Choix multiple (une seule réponse) ; c = index de la bonne réponse (facultatif)
+  mcq(st, B) {
+    const o = typeof st.o === "function" ? st.o(S) : st.o;
+    B.innerHTML = `<div class="card"><h2>${Q(st)}</h2>${H(st)}</div>` + o.map((x, k) => `<button class="btn opt" data-k="${k}">${x}</button>`).join("");
+    B.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      S.ans[st.k] = +b.dataset.k; S.ans[st.k + "_txt"] = o[+b.dataset.k];
+      if (st.c !== undefined && st.fb !== false) {                 // retour immédiat bon / faux
+        const good = +b.dataset.k === st.c;
+        B.innerHTML = `<div class="card center"><div class="huge">${good ? "✅" : "❌"}</div>
+          <p>${good ? "Bonne réponse !" : "Raté ! La bonne réponse : <b>" + o[st.c] + "</b>"}</p>${st.ex ? `<p class="mut">${st.ex}</p>` : ""}</div>` + btn("Continuer");
+        onNext();
+      } else next();
+    });
+  },
+
+  // Plusieurs réponses possibles
+  multi(st, B) {
+    const sel = new Set();
+    B.innerHTML = `<div class="card"><h2>${Q(st)}</h2></div>` + st.o.map((x, k) => `<button class="btn opt" data-k="${k}">☐ ${x}</button>`).join("") + btn("Valider");
+    B.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k);
+      b.classList.toggle("sel"); b.textContent = (sel.has(k) ? "☑ " : "☐ ") + st.o[k];
+    });
+    onNext(() => { S.ans[st.k] = [...sel]; next(); });
+  },
+
+  // Nombre
+  num(st, B) {
+    B.innerHTML = `<div class="card"><h2>${Q(st)}</h2>${H(st)}<input id="v" type="number" inputmode="decimal" placeholder="${st.u || ""}"></div>` + btn("Valider");
+    const v = document.getElementById("v"); v.focus();
+    onNext(() => { if (v.value === "") return v.focus(); S.ans[st.k] = parseFloat(v.value); next(); });
+  },
+
+  // Échelle (curseur)
+  scale(st, B) {
+    const mn = st.min ?? 0, mx = st.max ?? 10, mid = Math.round((mn + mx) / 2);
+    B.innerHTML = `<div class="card"><h2>${Q(st)}</h2>${H(st)}<div class="huge" id="sv">${mid}</div>
+      <input id="v" type="range" min="${mn}" max="${mx}" value="${mid}"><div class="row mut"><span>${mn}</span><span style="text-align:right">${mx}</span></div></div>` + btn("Valider");
+    const v = document.getElementById("v"); v.oninput = () => document.getElementById("sv").textContent = v.value;
+    onNext(() => { S.ans[st.k] = +v.value; next(); });
+  },
+
+  // Texte libre
+  free(st, B) {
+    B.innerHTML = `<div class="card"><h2>${Q(st)}</h2>${H(st)}<textarea id="v" placeholder="${st.ph || "Écris ici…"}"></textarea></div>` + btn("Valider");
+    onNext(() => { S.ans[st.k] = document.getElementById("v").value; next(); });
+  },
+
+  // Défilement automatique d'éléments (mots, chiffres…)
+  flash(st, B) {
+    const items = typeof st.items === "function" ? st.items(S) : st.items;
+    B.innerHTML = `<div class="card center"><p class="mut">${st.title || "Mémorise…"}</p><div class="huge" id="f">Prêt ?</div></div>`;
+    let k = -1; const f = document.getElementById("f");
+    const tick = () => { k++; if (k >= items.length) { f.textContent = "✋"; TIMERS.push(setTimeout(next, 700)); return; }
+      f.innerHTML = items[k]; TIMERS.push(setTimeout(() => { f.innerHTML = "&nbsp;"; TIMERS.push(setTimeout(tick, st.gap ?? 150)); }, st.ms || 1000)); };
+    TIMERS.push(setTimeout(tick, 1200));
+  },
+
+  // Contenu affiché pendant s secondes avec compte à rebours
+  show(st, B) {
+    let s = st.s;
+    B.innerHTML = `<div class="card">${H(st)}</div><p class="center mut">⏳ <span id="c">${s}</span> s</p>` + (st.skip ? btn("J'ai fini", "ghost") : "");
+    TIMERS.push(setInterval(() => { s--; const c = document.getElementById("c"); if (c) c.textContent = s; if (s <= 0) next(); }, 1000));
+    if (st.skip) onNext();
+  },
+
+  // Compte à rebours avec consigne
+  timer(st, B) {
+    let s = st.s;
+    B.innerHTML = `<div class="card center">${H(st)}<div class="huge" id="c">${s}</div></div>`;
+    TIMERS.push(setInterval(() => { s--; const c = document.getElementById("c"); if (c) c.textContent = s;
+      if (s <= 0) { clearTimers(); B.innerHTML += btn("Continuer"); onNext(); } }, 1000));
+  },
+
+  // Résultat calculé à partir des réponses
+  res(st, B) { B.innerHTML = `<div class="card">${st.f(S)}</div>` + btn(st.btn || "Continuer"); onNext(); },
+
+  // Écran final : théorie + leçon IA
+  end(st, B) {
+    const done = store.get("labo_done", {}); done[ACT.n] = 1; store.set("labo_done", done);
+    if (LIVE) {                                                  // en session INSEEClap : on envoie les réponses au prof
+      sendAnswers();
+      B.innerHTML = `<div class="card center"><div class="big">✅</div><p>Réponses envoyées au prof !</p></div>
+        <div class="card theory"><b>🧠 La science</b><p>${ACT.theory}</p><p class="mut">${ACT.ref}</p></div>
+        <div class="card lesson"><b>🤖 La leçon pour l'IA</b><p>${ACT.lesson}</p></div>
+        <p class="center mut">⏳ Attends la prochaine activité lancée par le prof…</p>`;
+      return;
+    }
+    const nx = ACTS[ACTS.indexOf(ACT) + 1];
+    B.innerHTML = `<div class="card theory"><b>🧠 La science</b><p>${ACT.theory}</p><p class="mut">${ACT.ref}</p></div>
+      <div class="card lesson"><b>🤖 La leçon pour l'IA</b><p>${ACT.lesson}</p></div>
+      <button class="btn" id="m">Retour au menu</button>` + (nx ? `<button class="btn ghost" id="n2">Activité suivante (n°${nx.n}) →</button>` : "");
+    document.getElementById("m").onclick = home;
+    if (nx) document.getElementById("n2").onclick = () => start(nx);
+  }
+};
+
+// ---------- Étapes spéciales (mini-jeux) ----------
+
+// Règle secrète 2-4-6 (Wason) : l'étudiant propose des suites, le téléphone répond oui / non
+TYPES.wason = function (st, B) {
+  const hist = [];
+  const draw = () => {
+    B.innerHTML = `<div class="card"><h2>La suite <b>2 – 4 – 6</b> respecte ma règle secrète.</h2>
+      <p class="mut">Propose d'autres suites de 3 nombres pour découvrir la règle. Je réponds OUI ou NON.</p>
+      <div class="row"><input id="a" type="number" inputmode="numeric"><input id="b" type="number" inputmode="numeric"><input id="c" type="number" inputmode="numeric"></div>
+      <button class="btn" id="t">Tester cette suite</button>
+      ${hist.map(h => `<div class="chip">${h[0]} – ${h[1]} – ${h[2]} : ${h[3] ? '<span class="ok">OUI</span>' : '<span class="ko">NON</span>'}</div>`).join("")}</div>`
+      + (hist.length >= 3 ? btn("Je pense connaître la règle") : `<p class="center mut">Teste au moins 3 suites.</p>`);
+    document.getElementById("t").onclick = () => {
+      const v = ["a", "b", "c"].map(i => parseFloat(document.getElementById(i).value));
+      if (v.some(isNaN)) return;
+      hist.push([...v, v[0] < v[1] && v[1] < v[2]]); draw();
+    };
+    onNext(() => { S.ans.wason = hist; next(); });
+  };
+  draw();
+};
+
+// Effet Stroop : nommer la couleur de l'encre
+TYPES.stroop = function (st, B) {
+  const C = [["ROUGE", "#ff4d4d"], ["BLEU", "#3d8bff"], ["VERT", "#2bd46b"], ["JAUNE", "#ffd23f"]];
+  const res = {};
+  const phase = (name, conflict, after) => {
+    let n = 0, err = 0, t0 = 0, cur = null;
+    B.innerHTML = `<div class="card center"><h2>${name === "p1" ? "Manche 1" : "Manche 2"}</h2>
+      <p>${name === "p1" ? "Touche la couleur des carrés." : "Touche la couleur de l'<b>encre</b>, pas le mot écrit !"}</p>
+      <div class="stroopw" id="w"></div><div class="grid2">${C.map((c, k) => `<button class="btn opt center" data-k="${k}">${c[0]}</button>`).join("")}</div>
+      <p class="mut" id="p">0 / 10</p></div>`;
+    const w = document.getElementById("w");
+    const show = () => {
+      const ink = Math.floor(Math.random() * 4);
+      let word = ink; if (conflict) while (word === ink) word = Math.floor(Math.random() * 4);
+      cur = ink; w.style.color = C[ink][1]; w.textContent = conflict ? C[word][0] : "■■■■";
+    };
+    B.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      if (!t0) return;
+      if (+b.dataset.k !== cur) err++;
+      n++; document.getElementById("p").textContent = n + " / 10";
+      if (n >= 10) { res[name] = { t: (performance.now() - t0) / 1000, err }; after(); } else show();
+    });
+    TIMERS.push(setTimeout(() => { t0 = performance.now(); show(); }, 900));
+  };
+  phase("p1", false, () => phase("p2", true, () => {
+    S.ans.stroop = res;
+    B.innerHTML = `<div class="card"><h2>Tes résultats</h2><table class="t">
+      <tr><td>Manche 1 (carrés)</td><td><b>${res.p1.t.toFixed(1)} s</b>, ${res.p1.err} erreur(s)</td></tr>
+      <tr><td>Manche 2 (mots piégés)</td><td><b>${res.p2.t.toFixed(1)} s</b>, ${res.p2.err} erreur(s)</td></tr></table>
+      <p>${res.p2.t > res.p1.t ? "Tu as été <b>plus lent</b> avec les mots : ton cerveau lit automatiquement, même quand tu ne le veux pas." : "Bravo, tu as résisté ! La plupart des gens sont nettement plus lents à la manche 2."}</p></div>` + btn("Continuer");
+    onNext();
+  }));
+};
+
+// Coût du changement de tâche : taper deux séquences et mesurer le temps
+TYPES.switchtask = function (st, B) {
+  const tasks = [["ABCDEFGHIJ12345678910", "Tape les lettres de A à J, puis les chiffres de 1 à 10 (sans espace)."],
+                 ["A1B2C3D4E5F6G7H8I9J10", "Tape maintenant en alternant : A1B2C3… jusqu'à J10 (sans espace)."]];
+  const times = [];
+  const run = (k) => {
+    if (k >= tasks.length) {
+      S.ans.switch = times;
+      B.innerHTML = `<div class="card"><h2>Tes temps</h2><table class="t"><tr><td>Lettres puis chiffres</td><td><b>${times[0].toFixed(1)} s</b></td></tr>
+        <tr><td>En alternant</td><td><b>${times[1].toFixed(1)} s</b></td></tr></table>
+        <p>${times[1] > times[0] ? `Alterner t'a coûté <b>${(times[1] - times[0]).toFixed(1)} secondes</b> de plus, pour exactement les mêmes caractères.` : "Tu as été aussi rapide en alternant : impressionnant ! La plupart des gens sont nettement plus lents."}</p></div>` + btn("Continuer");
+      return onNext();
+    }
+    let t0 = 0;
+    B.innerHTML = `<div class="card"><h2>Épreuve ${k + 1}</h2><p>${tasks[k][1]}</p>
+      <input id="v" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="mut">Le chrono démarre à la première touche.</p></div>`;
+    const v = document.getElementById("v"); v.focus();
+    v.oninput = () => {
+      if (!t0) t0 = performance.now();
+      if (v.value.toUpperCase().replace(/\s/g, "") === tasks[k][0]) { times.push((performance.now() - t0) / 1000); run(k + 1); }
+    };
+  };
+  run(0);
+};
+
+// Cécité au changement : deux images qui clignotent
+TYPES.flicker = function (st, B) {
+  const scene = (car) => `<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#9fd3ff"/><circle cx="270" cy="40" r="22" fill="#ffd23f"/>
+    <rect y="150" width="320" height="50" fill="#5bb85b"/><rect x="40" y="90" width="90" height="60" fill="#e8d6b0"/><polygon points="30,90 85,50 140,90" fill="#c0392b"/>
+    <rect x="75" y="115" width="20" height="35" fill="#6b4226"/><rect x="50" y="100" width="18" height="16" fill="#fff"/><rect x="105" y="100" width="18" height="16" fill="#fff"/>
+    <rect x="200" y="95" width="12" height="55" fill="#6b4226"/><circle cx="206" cy="85" r="30" fill="#2e8b57"/>
+    ${car ? `<rect x="230" y="150" width="70" height="22" rx="6" fill="#1e5aa8"/><circle cx="245" cy="174" r="7" fill="#222"/><circle cx="285" cy="174" r="7" fill="#222"/>` : ""}</svg>`;
+  B.innerHTML = `<div class="card center"><p>Deux images alternent. <b>Une chose change.</b> Touche le bouton dès que tu la vois !</p>
+    <div id="sc" style="min-height:180px"></div></div><button class="btn" id="seen">Je l'ai vu !</button>`;
+  const sc = document.getElementById("sc"); let k = 0; const t0 = performance.now();
+  const loop = () => { sc.innerHTML = k % 4 === 0 ? scene(true) : k % 4 === 2 ? scene(false) : `<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#777"/></svg>`;
+    TIMERS.push(setTimeout(loop, k % 2 === 0 ? 700 : 180)); k++; };
+  loop();
+  document.getElementById("seen").onclick = () => { S.ans.flickT = (performance.now() - t0) / 1000; next(); };
+};
+
+// Fourchettes de confiance à 90 %
+TYPES.range = function (st, B) {
+  B.innerHTML = `<div class="card"><h2>Donne une fourchette dont tu es sûr à 90 %</h2><p class="mut">Minimum et maximum : la vraie réponse doit être dedans 9 fois sur 10.</p>
+    ${st.qs.map((q, k) => `<p><b>${q[0]}</b></p><div class="row"><input id="lo${k}" type="number" inputmode="decimal" placeholder="min"><input id="hi${k}" type="number" inputmode="decimal" placeholder="max"></div>`).join("")}</div>` + btn("Voir les réponses");
+  onNext(() => {
+    let hit = 0;
+    const rows = st.qs.map((q, k) => { const lo = parseFloat(document.getElementById("lo" + k).value), hi = parseFloat(document.getElementById("hi" + k).value);
+      const ok = lo <= q[1] && q[1] <= hi; if (ok) hit++;
+      return `<tr class="${ok ? "mark-ok" : "mark-ko"}"><td>${q[0]}</td><td><b>${q[1]} ${q[2]}</b></td><td>${ok ? "✅" : "❌"}</td></tr>`; }).join("");
+    S.ans.hits = hit;
+    B.innerHTML = `<div class="card"><h2>${hit} / ${st.qs.length} dans tes fourchettes</h2><table class="t">${rows}</table>
+      <p>Si tu étais vraiment sûr à 90 %, tu aurais dû en avoir environ <b>4 ou 5 sur 5</b>. ${hit <= 3 ? "Comme la plupart des gens, tu étais <b>trop confiant</b>." : "Bravo, tu es bien calibré !"}</p></div>` + btn("Continuer");
+    onNext();
+  });
+};
+
+// Inventer 20 lancers de pièce
+TYPES.flips = function (st, B) {
+  B.innerHTML = `<div class="card"><h2>Invente 20 lancers de pièce</h2><p>Tape une suite de 20 lettres P (pile) et F (face) qui ressemble au hasard.</p>
+    <input id="v" type="text" autocapitalize="characters" spellcheck="false" placeholder="PFFPFP…"></div>` + btn("Analyser");
+  onNext(() => {
+    const s = document.getElementById("v").value.toUpperCase().replace(/[^PF]/g, "");
+    let best = 0, cur = 0, prev = "";
+    for (const c of s) { cur = c === prev ? cur + 1 : 1; prev = c; best = Math.max(best, cur); }
+    S.ans.run = best;
+    B.innerHTML = `<div class="card"><h2>Ta plus longue série identique : ${best}</h2>
+      <p>Dans 20 vrais lancers, la plus longue série de P ou de F atteint <b>le plus souvent 4 ou plus</b>.</p>
+      <p>${best >= 4 ? "Ta suite ressemble à du vrai hasard !" : "Ta suite est <b>trop régulière</b> : les humains évitent les longues séries, alors que le vrai hasard en produit."}</p></div>` + btn("Continuer");
+    onNext();
+  });
+};
+
+// Mesurer un temps de lecture
+TYPES.readtime = function (st, B) {
+  B.innerHTML = `<div class="card"><p class="mut">Lis ce texte en entier, puis touche « J'ai fini ».</p><p style="font-size:1.15rem">${st.h}</p></div>` + btn("J'ai fini");
+  const t0 = performance.now();
+  onNext(() => { const n = st.h.split(/\s+/).length; S.ans[st.k] = (performance.now() - t0) / n; next(); });
+};
+
+// Illusion de Thatcher (visage dessiné)
+TYPES.thatcher = function (st, B) {
+  const face = `<svg viewBox="0 0 200 240" id="face" style="transform:rotate(180deg);transition:transform 1.2s;width:220px">
+    <ellipse cx="100" cy="120" rx="80" ry="100" fill="#f1c9a5"/><path d="M25 95 Q100 -10 175 95 Q160 40 100 35 Q40 40 25 95Z" fill="#3b2a20"/>
+    <g transform="rotate(180 65 105)"><path d="M45 90 Q65 80 85 90" stroke="#3b2a20" stroke-width="5" fill="none"/><ellipse cx="65" cy="108" rx="14" ry="9" fill="#fff"/><circle cx="65" cy="108" r="6" fill="#2a2a2a"/></g>
+    <g transform="rotate(180 135 105)"><path d="M115 90 Q135 80 155 90" stroke="#3b2a20" stroke-width="5" fill="none"/><ellipse cx="135" cy="108" rx="14" ry="9" fill="#fff"/><circle cx="135" cy="108" r="6" fill="#2a2a2a"/></g>
+    <path d="M100 120 L92 150 L108 150" stroke="#b8865f" stroke-width="3" fill="none"/>
+    <g transform="rotate(180 100 178)"><path d="M70 172 Q100 198 130 172" stroke="#a33" stroke-width="7" fill="none" stroke-linecap="round"/></g></svg>`;
+  B.innerHTML = `<div class="card center"><h2>Ce visage te paraît-il normal ?</h2>${face}</div>
+    <button class="btn opt" data-v="1">Oui, plutôt normal</button><button class="btn opt" data-v="0">Non, il est bizarre</button>`;
+  B.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+    S.ans.thatcher = +b.dataset.v;
+    B.querySelectorAll("[data-v]").forEach(x => x.remove());
+    B.innerHTML += btn("Retourner le visage 🔄");
+    onNext(() => { document.getElementById("face").style.transform = "rotate(0deg)"; document.getElementById("nx").remove();
+      TIMERS.push(setTimeout(() => { B.innerHTML += `<div class="card center">😱 Les yeux et la bouche étaient retournés ! À l'envers, ton cerveau ne l'a pas remarqué.</div>` + btn("Continuer"); onNext(); }, 1400)); });
+  });
+};
+
+// Tables de Shepard
+TYPES.shepard = function (st, B) {
+  const top = "-90,-22 30,-22 90,22 -30,22";
+  B.innerHTML = `<div class="card center"><h2>Quel plateau est le plus long ?</h2>
+    <svg viewBox="0 0 340 260" id="sh">
+      <g transform="translate(95 130) rotate(-65)"><polygon points="${top}" fill="#c98b4a" stroke="#6b4226" stroke-width="3"/></g>
+      <g transform="translate(250 140) rotate(25)"><polygon points="${top}" fill="#c98b4a" stroke="#6b4226" stroke-width="3"/></g>
+      <polygon id="ghost" points="${top}" fill="rgba(255,61,242,.55)" stroke="#ff3df2" stroke-width="3" style="transform:translate(95px,130px) rotate(-65deg);transition:transform 2s;opacity:0"/>
+    </svg></div>
+    <button class="btn opt" data-v="0">Celui de gauche</button><button class="btn opt" data-v="1">Celui de droite</button><button class="btn opt" data-v="2">Ils sont pareils</button>`;
+  B.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+    S.ans.shepard = +b.dataset.v; B.querySelectorAll("[data-v]").forEach(x => x.remove());
+    const g = document.getElementById("ghost"); g.style.opacity = 1;
+    TIMERS.push(setTimeout(() => { g.style.transform = "translate(250px,140px) rotate(25deg)"; }, 300));
+    TIMERS.push(setTimeout(() => { B.innerHTML += `<div class="card center">🤯 Le plateau de gauche se pose <b>exactement</b> sur celui de droite : ils sont identiques !</div>` + btn("Continuer"); onNext(); }, 2600));
+  });
+};
+
+// Paréidolie : des objets qui font une tête
+TYPES.pareidolia = function (st, B) {
+  const objs = [
+    `<svg viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="100" rx="22" fill="#eee"/><rect x="36" y="38" width="10" height="24" rx="3" fill="#333"/><rect x="74" y="38" width="10" height="24" rx="3" fill="#333"/><circle cx="60" cy="84" r="9" fill="#333"/></svg>`,
+    `<svg viewBox="0 0 120 120"><polygon points="10,50 60,15 110,50" fill="#c0392b"/><rect x="20" y="50" width="80" height="60" fill="#e8d6b0"/><rect x="30" y="60" width="18" height="16" fill="#3a6ea5"/><rect x="72" y="60" width="18" height="16" fill="#3a6ea5"/><path d="M45 110 L45 92 Q60 80 75 92 L75 110Z" fill="#6b4226"/></svg>`,
+    `<svg viewBox="0 0 120 120"><rect x="10" y="35" width="100" height="60" rx="18" fill="#d33"/><circle cx="32" cy="58" r="11" fill="#ffd23f"/><circle cx="88" cy="58" r="11" fill="#ffd23f"/><path d="M38 80 Q60 92 82 80" stroke="#222" stroke-width="6" fill="none"/></svg>`];
+  const res = []; let k = 0;
+  const show = () => {
+    if (k >= objs.length) { S.ans.par = res; return next(); }
+    B.innerHTML = `<div class="card center"><h2>Quelle émotion a cet objet ?</h2>${objs[k]}</div>` +
+      ["😮 Surpris", "😊 Content", "😠 Fâché", "😢 Triste", "🤷 Aucune, c'est un objet"].map((x, j) => `<button class="btn opt" data-j="${j}">${x}</button>`).join("");
+    B.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { res.push(+b.dataset.j); k++; show(); });
+  };
+  show();
+};
+
+// Lignes d'Asch (version téléphone)
+TYPES.asch = function (st, B) {
+  const svg = `<svg viewBox="0 0 320 170"><text x="40" y="20" fill="#9aa6c8" font-size="13">Modèle</text><line x1="55" y1="30" x2="55" y2="140" stroke="#fff" stroke-width="6"/>
+    <text x="160" y="20" fill="#9aa6c8" font-size="13">A</text><line x1="165" y1="30" x2="165" y2="100" stroke="#22e3ff" stroke-width="6"/>
+    <text x="215" y="20" fill="#9aa6c8" font-size="13">B</text><line x1="220" y1="30" x2="220" y2="140" stroke="#22e3ff" stroke-width="6"/>
+    <text x="270" y="20" fill="#9aa6c8" font-size="13">C</text><line x1="275" y1="30" x2="275" y2="160" stroke="#22e3ff" stroke-width="6"/></svg>`;
+  B.innerHTML = `<div class="card center"><h2>Quelle ligne a la même longueur que le modèle ?</h2>${svg}
+    ${S.g === "A" ? `<p class="mut">Réponses des 4 participants précédents :</p><div><span class="chip">👤 C</span><span class="chip">👤 C</span><span class="chip">👤 C</span><span class="chip">👤 C</span></div>` : ""}</div>` +
+    ["A", "B", "C"].map((x, j) => `<button class="btn opt" data-j="${j}">Ligne ${x}</button>`).join("");
+  B.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { S.ans.asch = +b.dataset.j; next(); });
+};
+
+// Effet de génération : lire des paires et compléter des paires
+TYPES.gen = function (st, B) {
+  const read = [["chaud", "froid"], ["jour", "nuit"], ["roi", "reine"], ["chat", "chien"], ["haut", "bas"]];
+  const gen = [["grand", "p", "petit"], ["rapide", "l", "lent"], ["sel", "p", "poivre"], ["pain", "b", "beurre"], ["soleil", "l", "lune"]];
+  B.innerHTML = `<div class="card"><h2>Lis les paires et complète celles qui ont un trou</h2>
+    ${read.map(p => `<p>${p[0]} – <b>${p[1]}</b></p>`).join("")}
+    ${gen.map((p, k) => `<p>${p[0]} – <b>${p[1]}</b>… <input id="g${k}" type="text" style="width:55%;display:inline-block" autocomplete="off"></p>`).join("")}</div>` + btn("C'est fait");
+  onNext(() => next());
+};
+
+// Écran de distraction (calcul mental)
+TYPES.distract = function (st, B) {
+  let s = st.s || 20;
+  B.innerHTML = `<div class="card center"><h2>Petite pause calcul 🧮</h2><p>Compte à rebours de 3 en 3 à partir de 100 dans ta tête : 100, 97, 94…</p><div class="huge" id="c">${s}</div></div>`;
+  TIMERS.push(setInterval(() => { s--; const c = document.getElementById("c"); if (c) c.textContent = s; if (s <= 0) next(); }, 1000));
+};
+
+
+// ---------- Raccourcis pour écrire les activités ----------
+const T = (h, b) => ({ t: "text", h, btn: b });                         // texte
+const M = (q, o, k, c, ex) => ({ t: "mcq", q, o, k, c, ex });           // choix multiple
+const N = (q, k, u, h) => ({ t: "num", q, k, u, h });                   // nombre
+const SC = (q, k, mn, mx, h) => ({ t: "scale", q, k, min: mn, max: mx, h }); // curseur
+const F = (q, k, ph, h) => ({ t: "free", q, k, ph, h });                // texte libre
+const R = f => ({ t: "res", f });                                       // résultat calculé
+const FL = (items, ms, title, gap) => ({ t: "flash", items, ms, title, gap }); // défilement
+const SH = (h, s, skip) => ({ t: "show", h, s, skip });                 // affichage minuté
+const TM = (h, s) => ({ t: "timer", h, s });                            // compte à rebours
+const D = s => ({ t: "distract", s });                                  // pause calcul
+const hits = (txt, list) => list.filter(w => words(txt).includes(norm(w))); // mots retrouvés
+
+const ACTS = [
+
+/* ================= POUR OUVRIR ================= */
+{ n: 1, cat: "Pour ouvrir le show", emoji: "⚾", title: "La batte et la balle", dur: "2 min",
+  steps: [ M("Une batte et une balle coûtent 1,10 € au total. La batte coûte 1 € de plus que la balle. Combien coûte la balle ?",
+    ["10 centimes", "5 centimes", "1 €", "1,05 €"], "b", 1, "Si la balle coûtait 10 centimes, la batte coûterait 1,10 € et le total 1,20 €. Avec 5 centimes : balle 0,05 € + batte 1,05 € = 1,10 €.") ],
+  theory: "Notre pensée a deux vitesses : un Système 1 rapide et intuitif, un Système 2 lent et réfléchi. « 10 centimes » est la réponse du Système 1 : la plupart des gens la donnent.",
+  ref: "Kahneman (2011) ; Frederick (2005), Cognitive Reflection Test.",
+  lesson: "Apprendre, c'est passer en Système 2. Une IA qui répond en 2 secondes te laisse en pilote automatique." },
+
+{ n: 2, cat: "Pour ouvrir le show", emoji: "⚓", title: "L'ancrage : Gandhi à 9 ou 140 ans", dur: "3 min", g: true,
+  steps: [ s => M(`Gandhi est-il mort avant ou après l'âge de ${s.g === "A" ? 9 : 140} ans ?`, ["Avant", "Après"], "x"),
+    N("À ton avis, à quel âge exactement Gandhi est-il mort ?", "age", "âge en années"),
+    R(s => `<h2>Réponse : 78 ans (1869 – 1948)</h2><p>Ta réponse : <b>${esc(s.ans.age)} ans</b>.</p>
+      <p>Ton téléphone t'a montré le chiffre <b>${s.g === "A" ? 9 : 140}</b>. Ceux qui ont vu 140 donnent en moyenne un âge plus élevé que ceux qui ont vu 9, alors que ces chiffres sont absurdes.</p>
+      <p class="mut">Le prof va demander : « Levez la main, ceux qui ont vu 140 et répondu plus de 80 ans. »</p>`) ],
+  theory: "Un chiffre vu juste avant une estimation l'attire vers lui, même s'il est absurde : c'est l'effet d'ancrage.",
+  ref: "Tversky & Kahneman (1974) ; Strack & Mussweiler (1997).",
+  lesson: "La première réponse de l'IA ancre ta pensée. Réfléchis d'abord, demande ensuite." },
+
+/* ================= POUR COMPRENDRE ================= */
+{ n: 3, cat: "Pour comprendre", emoji: "🍿", title: "L'illusion de comprendre (pop-corn)", dur: "5 min",
+  steps: [ T("<h2>Pourquoi le pop-corn coûte-t-il si cher au cinéma ?</h2><p>Voici l'explication d'une IA. Lis-la attentivement.</p>"),
+    SH(`<p>🤖 <i>« Les cinémas pratiquent une forme de <b>discrimination par les prix</b>. Le billet reste abordable pour attirer tout le monde. Les spectateurs prêts à payer davantage le révèlent en achetant du pop-corn, sur lequel la marge est très élevée. Le cinéma gagne ainsi plus d'argent sans faire fuir les clients au budget serré. »</i></p>`, 40, true),
+    SC("Sur 10, à quel point as-tu compris ?", "c1", 0, 10),
+    TM("<h2>📵 Sans regarder l'écran</h2><p>Explique ce mécanisme à ton voisin <b>avec tes propres mots</b>.</p>", 30),
+    SC("Et maintenant, sur 10, à quel point as-tu compris ?", "c2", 0, 10),
+    R(s => `<h2>Avant : ${s.ans.c1}/10 → Après : ${s.ans.c2}/10</h2>
+      <p>${s.ans.c2 < s.ans.c1 ? "Ta note a <b>baissé</b> : en essayant d'expliquer, tu as découvert ce que tu ne savais pas vraiment." : "Ta note n'a pas baissé : bravo ! Chez la plupart des gens, elle chute dès qu'ils doivent expliquer."}</p>`) ],
+  theory: "On surestime sa compréhension des choses, et cette confiance chute dès qu'on doit les expliquer : c'est l'illusion de profondeur explicative.",
+  ref: "Rozenblit & Keil (2002).",
+  lesson: "Lire l'explication de l'IA donne l'illusion d'avoir compris. Le vrai test : réexpliquer avec tes mots." },
+
+{ n: 4, cat: "Pour comprendre", emoji: "🔢", title: "La règle secrète 2-4-6", dur: "5 min",
+  steps: [ { t: "wason" },
+    M("Quelle est la règle selon toi ?", ["Ajouter 2 à chaque fois", "Que des nombres pairs", "Trois nombres croissants", "Des multiples de 2"], "r", 2,
+      "La règle était simplement « trois nombres croissants ». 1 – 7 – 100 marchait aussi !"),
+    R(s => { const h = s.ans.wason || []; const tested = h.some(x => !x[3]);
+      return `<h2>Comment as-tu cherché ?</h2><p>Tu as testé <b>${h.length}</b> suites, dont <b>${h.filter(x => !x[3]).length}</b> qui ont reçu un NON.</p>
+      <p>${tested ? "Tu as osé tester des suites qui pouvaient contredire ton idée : c'est la bonne méthode !" : "Tu n'as reçu que des OUI : tu as cherché à <b>confirmer</b> ton idée, pas à la contredire. C'est ce que fait presque tout le monde."}</p>`; }) ],
+  theory: "On teste ses idées en cherchant ce qui les confirme, rarement ce qui pourrait les contredire : c'est le biais de confirmation. Les modèles de langage ont aussi tendance à aller dans le sens de l'utilisateur (sycophancy).",
+  ref: "Wason (1960) ; Sharma et al. (2023).",
+  lesson: "Demande à l'IA : « Trouve les failles de mon raisonnement », pas « Confirme que j'ai raison »." },
+
+{ n: 5, cat: "Pour comprendre", emoji: "🧱", title: "La surcharge cognitive", dur: "4 min",
+  steps: [ T("<h2>Deux explications de l'inflation</h2><p>Lis la première, puis la seconde.</p>"),
+    SH(`<p class="mut">Version 1</p><p>L'inflation désigne la hausse générale et durable du niveau des prix des biens et services dans une économie, mesurée habituellement par l'indice des prix à la consommation, lequel agrège un panier représentatif de dépenses des ménages pondéré selon leur structure de consommation ; elle peut résulter d'une demande excédentaire par rapport aux capacités de production, de hausses de coûts transmises le long des chaînes de valeur, d'anticipations des agents économiques qui s'autoréalisent via les négociations salariales et la fixation des prix, ou encore de facteurs monétaires liés à la croissance de la masse monétaire, et ses effets sur le pouvoir d'achat, l'épargne et la compétitivité dépendent notamment de l'indexation des revenus et de la réaction de la banque centrale.</p>`, 30, true),
+    SH(`<p class="mut">Version 2</p><p>L'inflation, c'est quand <b>les prix montent</b> partout, pendant longtemps.</p><p>Résultat : avec le même billet de 10 €, tu achètes <b>moins</b> de choses.</p><p>Exemple : si ta baguette passe de 1 € à 1,10 €, c'est 10 % d'inflation sur la baguette.</p>`, 20, true),
+    F("Sans regarder : définis l'inflation en une phrase.", "def"),
+    M("Quelle version t'a le plus aidé ?", ["La longue (version 1)", "La courte (version 2)"], "v") ],
+  theory: "Notre mémoire de travail a une capacité limitée. Trop d'informations à la fois gênent l'apprentissage : c'est la charge cognitive.",
+  ref: "Sweller (1988).",
+  lesson: "Plus long ne veut pas dire mieux. Demande à l'IA : « Explique en 3 phrases, puis donne un exemple. »" },
+
+/* ================= POUR MÉMORISER ================= */
+{ n: 6, cat: "Pour mémoriser", emoji: "✍️", title: "L'effet de génération", dur: "4 min",
+  steps: [ { t: "gen" }, D(20),
+    F("Rappel surprise ! Écris tous les <b>seconds mots</b> des paires dont tu te souviens.", "rec", "froid, petit…"),
+    R(s => { const r = hits(s.ans.rec, ["froid", "nuit", "reine", "chien", "bas"]), g = hits(s.ans.rec, ["petit", "lent", "poivre", "beurre", "lune"]);
+      return `<h2>Mots simplement lus : ${r.length}/5 · Mots que tu as complétés : ${g.length}/5</h2>
+      <p>${g.length > r.length ? "Tu as mieux retenu les mots que tu as <b>produits toi-même</b>." : g.length === r.length ? "Égalité ! En moyenne, les gens retiennent mieux les mots qu'ils ont produits." : "Cette fois, les mots lus ont mieux marché. En moyenne, pourtant, on retient mieux ce qu'on produit."}</p>`; }) ],
+  theory: "On retient mieux une information qu'on a produite soi-même qu'une information simplement lue : c'est l'effet de génération.",
+  ref: "Slamecka & Graf (1978).",
+  lesson: "Dis à l'IA : « Je t'explique avec mes mots, corrige-moi », plutôt que « Explique-moi »." },
+
+{ n: 7, cat: "Pour mémoriser", emoji: "🌷", title: "L'effet de prétest (bulle des tulipes)", dur: "2 min",
+  steps: [ M("En quelle année a éclaté la bulle spéculative des tulipes aux Pays-Bas ?", ["1537", "1637", "1737", "1837"], "y", 1,
+    "En 1637, certains bulbes de tulipes se vendaient au prix d'une maison… avant que les prix s'effondrent brutalement."),
+    T("<h2>Ne l'oublie pas !</h2><p>Le prof te redemandera cette date à la fin. Même si tu t'es trompé, avoir <b>deviné avant</b> t'aidera à la retenir.</p>") ],
+  theory: "Essayer de deviner une réponse avant de l'apprendre améliore la mémorisation, même quand on se trompe : c'est l'effet de prétest.",
+  ref: "Kornell, Hays & Bjork (2009) ; Richland, Kornell & Kao (2009).",
+  lesson: "Avant de demander à l'IA, devine. Dis-lui : « Laisse-moi proposer une réponse avant de me corriger. »" },
+
+{ n: 8, cat: "Pour mémoriser", emoji: "📉", title: "La courbe de l'oubli", dur: "2 min",
+  steps: [ F("Qu'as-tu mangé mardi midi ?", "repas"),
+    T(`<h2>On oublie vite… sauf si on révise espacé</h2>
+      <svg viewBox="0 0 300 170"><line x1="30" y1="10" x2="30" y2="150" stroke="#9aa6c8"/><line x1="30" y1="150" x2="290" y2="150" stroke="#9aa6c8"/>
+      <path d="M30 20 C60 90 100 120 290 135" stroke="#ff5a5a" stroke-width="4" fill="none"/>
+      <path d="M30 20 C45 55 60 65 70 70 L70 25 C95 50 110 58 130 60 L130 25 C170 40 200 45 290 48" stroke="#2bd46b" stroke-width="4" fill="none"/>
+      <text x="200" y="128" fill="#ff5a5a" font-size="12">sans révision</text><text x="190" y="40" fill="#2bd46b" font-size="12">révisions espacées</text>
+      <text x="5" y="20" fill="#9aa6c8" font-size="10">100%</text><text x="250" y="166" fill="#9aa6c8" font-size="10">temps</text></svg>
+      <p class="mut">Schéma simplifié : la forme de la courbe compte, pas les chiffres exacts.</p>`) ],
+  theory: "On oublie très vite après avoir appris. Réviser à intervalles espacés fait mieux retenir que tout réviser d'un coup.",
+  ref: "Ebbinghaus (1885) ; Cepeda et al. (2006).",
+  lesson: "Demande à l'IA : « Refais-moi un quiz sur ce chapitre dans 3 jours, puis dans une semaine. »" },
+
+{ n: 9, cat: "Pour mémoriser", emoji: "🧑‍🏫", title: "Apprendre en enseignant", dur: "5 min",
+  steps: [ T(`<h2>Inverse les rôles : c'est toi le prof !</h2><p>Copie ce message dans l'IA de ton choix, puis explique-lui ce qu'est une action en bourse.</p>
+      <div class="card" id="pr">« Joue un élève de 10 ans qui ne comprend rien à la bourse. Je vais t'expliquer ce qu'est une action. Pose-moi des questions naïves, une à la fois, et dis-moi quand tu ne comprends pas. »</div>
+      <button class="btn ghost" onclick="try{navigator.clipboard.writeText(document.getElementById('pr').innerText).then(()=>this.textContent='Copié ✅').catch(()=>{})}catch(e){}">Copier le message</button>`),
+    TM("<h2>⏱ 3 minutes d'explication</h2><p>Réponds aux questions de ton « élève » IA.</p>", 180),
+    SC("As-tu découvert des choses que tu ne savais pas expliquer ?", "dec", 0, 10, "<p class='mut'>0 = rien du tout · 10 = plein de trous !</p>") ],
+  theory: "Ceux qui s'attendent à devoir enseigner une notion la retiennent mieux que ceux qui s'attendent seulement à un test.",
+  ref: "Nestojko, Bui, Kornell & Bjork (2014).",
+  lesson: "Inverse les rôles : demande à l'IA d'être l'élève, et explique-lui le cours." },
+
+/* ================= CRÉER ET PENSER ================= */
+{ n: 10, cat: "Pour créer et penser", emoji: "⚡", title: "La fixation créative", dur: "4 min", g: true,
+  steps: [ s => s.g === "A" ? T("<h2>Voici 3 idées proposées par une IA</h2><p>Noms de boissons énergisantes : <b>VoltRush</b>, <b>PowerWave</b>, <b>NeoBoost</b>.</p>") : null,
+    F("Invente un nom pour une nouvelle boisson énergisante.", "nom"),
+    R(s => { const sim = /volt|power|boost|rush|wave|neo/i.test(s.ans.nom || "");
+      return s.g === "A" ? `<h2>Ton nom : ${esc(s.ans.nom)}</h2><p>Tu avais vu 3 exemples de l'IA. ${sim ? "Ton idée <b>ressemble</b> aux exemples : c'est la fixation !" : "Ton idée ne ressemble pas aux exemples : bravo, tu as résisté !"}</p>`
+        : `<h2>Ton nom : ${esc(s.ans.nom)}</h2><p>Tu n'avais vu <b>aucun exemple</b>. Le groupe A avait vu « VoltRush, PowerWave, NeoBoost » : beaucoup ont proposé des noms en Volt-, Power- ou Boost.</p>`; }) ],
+  theory: "Voir un exemple avant de créer pousse à reproduire ses caractéristiques. Avec l'IA, les productions de chacun deviennent plus créatives mais plus semblables entre elles.",
+  ref: "Jansson & Smith (1991) ; Doshi & Hauser (2024), Science Advances.",
+  lesson: "Brainstorme seul d'abord. Sinon tes idées ressembleront à celles de l'IA… et à celles de tous tes camarades." },
+
+{ n: 11, cat: "Pour créer et penser", emoji: "🪑", title: "L'effet IKEA", dur: "3 min", g: true,
+  steps: [ s => s.g === "A" ? F("Écris un slogan pour une marque de café.", "sl") : T("<h2>Voici un slogan pour une marque de café</h2><p class='big' style='font-size:1.3rem'>« Le café qui réveille vos idées. »</p>"),
+    SC("Sur 10, à quel point aimes-tu ce slogan ?", "like", 0, 10),
+    R(s => `<p>${s.g === "A" ? "Tu as noté <b>ton propre</b> slogan" : "Tu as noté un slogan <b>tout fait</b>"} : ${s.ans.like}/10.</p><p>En moyenne, on aime davantage ce qu'on a construit soi-même. Le prof va comparer les deux groupes à main levée.</p>`) ],
+  theory: "On accorde plus de valeur à ce qu'on a construit soi-même, comme un meuble IKEA monté à la main. Dans une petite étude du MIT, ceux qui écrivaient avec ChatGPT se sentaient le moins « propriétaires » de leur texte.",
+  ref: "Norton, Mochon & Ariely (2012) ; Kosmyna et al. (2025, prépublication, 54 participants).",
+  lesson: "Un devoir fait par l'IA n'est pas vraiment le tien : tu ne sauras pas le défendre à l'oral." },
+
+/* ================= POUR FINIR ================= */
+{ n: 12, cat: "Pour finir", emoji: "🔁", title: "Se tester ou relire ?", dur: "4 min", g: true,
+  steps: [ SH("<h2>Mémorise ces 4 faits</h2><p>🐙 La pieuvre a 3 cœurs.</p><p>🗼 La tour Eiffel mesure environ 330 m.</p><p>🌷 La bulle des tulipes a éclaté en 1637.</p><p>📱 Le premier iPhone est sorti en 2007.</p>", 20),
+    s => s.g === "A" ? SH("<h2>Relis-les</h2><p>🐙 La pieuvre a 3 cœurs.</p><p>🗼 La tour Eiffel mesure environ 330 m.</p><p>🌷 La bulle des tulipes a éclaté en 1637.</p><p>📱 Le premier iPhone est sorti en 2007.</p>", 20)
+      : F("Sans regarder, écris les 4 faits dont tu te souviens.", "self"),
+    D(15),
+    M("Combien de cœurs a la pieuvre ?", ["1", "2", "3", "4"], "q1", 2), M("Hauteur de la tour Eiffel ?", ["Environ 230 m", "Environ 330 m", "Environ 430 m"], "q2", 1),
+    M("Année de la bulle des tulipes ?", ["1537", "1637", "1737"], "q3", 1), M("Année du premier iPhone ?", ["2005", "2007", "2009"], "q4", 1),
+    R(s => { const sc = [s.ans.q1 === 2, s.ans.q2 === 1, s.ans.q3 === 1, s.ans.q4 === 1].filter(Boolean).length;
+      return `<h2>Score : ${sc}/4</h2><p>Tu étais dans le groupe <b>${s.g === "A" ? "qui relit" : "qui se teste"}</b>. Sur des tests faits plusieurs jours plus tard, ceux qui se testent retiennent nettement mieux que ceux qui relisent.</p>`; }) ],
+  theory: "Se tester fait mieux retenir que relire, même plusieurs fois : c'est l'effet de test (ou pratique de récupération). Le quiz Blooket final en est une application !",
+  ref: "Roediger & Karpicke (2006).",
+  lesson: "Après chaque cours, dis à l'IA : « Pose-moi 5 questions sur ce chapitre, sans me donner les réponses. »" },
+
+/* ================= LES ILLUSIONS DU CERVEAU ================= */
+{ n: 13, cat: "Les illusions du cerveau", emoji: "😴", title: "Les faux souvenirs", dur: "3 min",
+  steps: [ FL(["lit", "repos", "éveillé", "fatigué", "rêve", "réveil", "sieste", "couverture", "somnoler", "ronfler", "nuit", "oreiller", "bâiller", "paupières", "calme"], 900, "Mémorise ces mots…"),
+    D(15),
+    { t: "multi", q: "Coche les mots qui étaient dans la liste.", o: ["oreiller", "sommeil", "voiture", "nuit", "chaise", "rêve", "table"], k: "rec" },
+    R(s => { const a = s.ans.rec || []; const fake = a.includes(1);
+      return `<h2>${fake ? "😱 Tu as coché « sommeil »…" : "Bravo, tu n'as pas coché « sommeil » !"}</h2><p>Le mot <b>sommeil</b> n'a <b>jamais</b> été dans la liste. Tous les mots tournaient autour du sommeil, alors ton cerveau l'a « ajouté ».</p>`; }) ],
+  theory: "Après une liste de mots liés à un thème, beaucoup de gens « se souviennent » du mot-thème qui n'a jamais été montré.",
+  ref: "Roediger & McDermott (1995).",
+  lesson: "Notre cerveau aussi comble les trous avec du plausible. L'IA « hallucine », nous aussi : vérifie." },
+
+{ n: 14, cat: "Les illusions du cerveau", emoji: "🔮", title: "L'horoscope de l'IA (effet Barnum)", dur: "4 min",
+  steps: [ F("Quel est ton prénom ?", "nom", "Prénom"), F("Décris-toi en 3 mots.", "mots", "curieux, sportif…"),
+    SH("<div class='center'><div class='huge'>🤖</div><h2>Notre IA analyse ta personnalité…</h2><p class='mut'>Croisement de tes réponses avec notre modèle psychologique.</p></div>", 4),
+    s => T(`<h2>🔮 Analyse personnalisée de ${esc(s.ans.nom || "toi")}</h2><p>Tu as un vrai potentiel que tu n'exploites pas encore entièrement. Tu peux être sociable, mais tu as aussi besoin de moments seul. Tu doutes parfois de tes choix, même quand tu as raison. Tu n'aimes pas les règles qui te semblent inutiles, et tu préfères comprendre le « pourquoi » des choses.</p>`),
+    SC("Sur 5, à quel point cette analyse te correspond ?", "note", 1, 5),
+    R(s => `<h2>Tu as donné ${s.ans.note}/5</h2><p>😅 <b>Tout le monde dans la salle a reçu exactement le même texte</b>, quels que soient son prénom et ses 3 mots. Montre ton écran à ton voisin !</p>`) ],
+  theory: "Des descriptions vagues et flatteuses sont jugées très personnelles par presque tout le monde : c'est l'effet Barnum (ou effet Forer).",
+  ref: "Forer (1949).",
+  lesson: "Une réponse générique et flatteuse donne l'impression d'être faite pour toi. Demande à l'IA du concret et des exemples précis." },
+
+{ n: 15, cat: "Les illusions du cerveau", emoji: "🔁", title: "La vérité par répétition", dur: "3 min",
+  steps: [ FL(["La Garonne est le plus long fleuve de France.", "L'Australie est plus large que la Lune.", "Les pieuvres ont trois cœurs."], 3000, "Lis ces affirmations…", 400),
+    D(15),
+    M("Vrai ou faux : la Garonne est le plus long fleuve de France.", ["Vrai", "Faux"], "a"),
+    M("Vrai ou faux : la Seine est le plus long fleuve de France.", ["Vrai", "Faux"], "b"),
+    M("Vrai ou faux : les pieuvres ont trois cœurs.", ["Vrai", "Faux"], "c"),
+    R(s => `<h2>Les réponses</h2><table class="t"><tr><td>Garonne plus long fleuve</td><td class="ko">FAUX</td><td>toi : ${s.ans.a === 0 ? "vrai 😬" : "faux ✅"}</td></tr>
+      <tr><td>Seine plus long fleuve</td><td class="ko">FAUX</td><td>toi : ${s.ans.b === 0 ? "vrai" : "faux ✅"}</td></tr>
+      <tr><td>Pieuvres : trois cœurs</td><td class="ok">VRAI</td><td>toi : ${s.ans.c === 0 ? "vrai ✅" : "faux"}</td></tr></table>
+      <p>Le plus long fleuve de France est la <b>Loire</b>. La phrase sur la Garonne t'avait été montrée avant : une phrase déjà vue paraît plus vraie.</p>`) ],
+  theory: "Une affirmation répétée paraît plus vraie, même quand on connaît la bonne réponse : c'est l'effet de vérité illusoire.",
+  ref: "Hasher, Goldstein & Toppino (1977) ; Fazio et al. (2015).",
+  lesson: "Ce que tu lis souvent te paraît vrai. Une info répétée par l'IA n'en devient pas plus juste." },
+
+{ n: 16, cat: "Les illusions du cerveau", emoji: "🦍", title: "Le gorille invisible", dur: "3 min", prof: true,
+  steps: [ T("<h2>Regarde le grand écran</h2><p>Compte le nombre de <b>passes des joueurs en blanc</b> dans la vidéo.</p>", "La vidéo est finie"),
+    N("Combien de passes as-tu comptées ?", "p", "nombre"),
+    M("As-tu vu quelque chose d'inhabituel dans la vidéo ?", ["Oui", "Non"], "vu"),
+    R(s => `<h2>${s.ans.vu === 0 ? "Bravo, tu l'as vu !" : "Tu ne l'as pas vu ?"}</h2><p>Une personne déguisée en <b>gorille</b> traversait la scène. Concentrés sur les passes, beaucoup ne la voient pas. Le prof va rejouer la vidéo !</p>`) ],
+  theory: "Concentré sur une tâche, on peut ne pas voir un élément pourtant évident : c'est la cécité attentionnelle.",
+  ref: "Simons & Chabris (1999).",
+  lesson: "Quand tu vérifies seulement ce que l'IA te montre, tu rates le reste." },
+
+{ n: 17, cat: "Les illusions du cerveau", emoji: "🎯", title: "Trop sûr de soi ?", dur: "4 min",
+  steps: [ { t: "range", qs: [["Hauteur de la tour Eiffel (m)", 330, "m"], ["Année de création d'Apple", 1976, ""], ["Année du premier iPhone", 2007, ""], ["Altitude du mont Blanc (m)", 4805, "m"], ["Âge de Mozart à sa mort", 35, "ans"]] } ],
+  theory: "Quand on se dit sûr à 90 %, on a raison bien moins souvent que 90 % du temps : c'est l'excès de confiance.",
+  ref: "Lichtenstein, Fischhoff & Phillips (1982).",
+  lesson: "Nous sommes trop confiants, et l'IA parle aussi avec beaucoup d'assurance. Deux confiances, double danger." },
+
+/* ================= PENSER ET DÉCIDER ================= */
+{ n: 18, cat: "Penser et décider", emoji: "🖼️", title: "Le cadrage", dur: "3 min", g: true,
+  steps: [ s => M("Une usine menace de fermer : 600 emplois sont en jeu. Quel plan choisis-tu ?",
+      s.g === "A" ? ["Plan A : 200 emplois seront sauvés.", "Plan B : 1 chance sur 3 de sauver les 600 emplois, 2 chances sur 3 de n'en sauver aucun."]
+                  : ["Plan A : 400 emplois seront perdus.", "Plan B : 1 chance sur 3 qu'aucun emploi ne soit perdu, 2 chances sur 3 que les 600 soient perdus."], "p"),
+    R(s => `<h2>Tu as choisi le plan ${s.ans.p === 0 ? "A" : "B"}</h2><p>Ton groupe a lu la version en « emplois <b>${s.g === "A" ? "sauvés" : "perdus"}</b> ». L'autre groupe a lu l'autre version. <b>Les deux versions sont strictement identiques.</b></p>
+      <p>Dans l'étude originale (version épidémie), 72 % choisissaient le plan sûr en version « sauvés », et 78 % choisissaient le pari en version « perdus ».</p>`) ],
+  theory: "Le même choix, formulé en gains ou en pertes, change les décisions : c'est l'effet de cadrage.",
+  ref: "Tversky & Kahneman (1981).",
+  lesson: "La façon dont tu formules ta question change la réponse, chez les humains comme chez l'IA. Pose ta question de deux façons et compare." },
+
+{ n: 19, cat: "Penser et décider", emoji: "🗺️", title: "Le GPS dans la tête", dur: "2 min",
+  steps: [ M("Saurais-tu aller d'ici à la gare la plus proche sans GPS ?", ["Oui, facilement", "Plus ou moins", "Non, aucune idée"], "gps"),
+    T("<h2>Ce que dit la recherche</h2><p>Une étude a trouvé qu'un usage plus important du GPS est <b>associé</b> à une moins bonne mémoire spatiale. Attention : c'est une association, pas la preuve que le GPS en est la cause.</p>") ],
+  theory: "On confie volontiers des tâches mentales à des outils : c'est le délestage cognitif. Ce qu'on délègue toujours, on risque de moins bien savoir le faire.",
+  ref: "Risko & Gilbert (2016) ; Dahmani & Bohbot (2020).",
+  lesson: "Délègue à l'IA ce qui ne compte pas pour toi. Entraîne-toi toi-même sur ce que tu dois savoir faire." },
+
+{ n: 20, cat: "Penser et décider", emoji: "👥", title: "La conformité", dur: "3 min", g: true,
+  steps: [ { t: "asch" },
+    R(s => `<h2>${s.ans.asch === 1 ? "✅ Bonne réponse : la ligne B" : "La bonne réponse était la ligne B"}</h2>
+      ${s.g === "A" ? `<p>Tu as vu les réponses de « 4 participants » qui disaient tous <b>C</b>. <b>Ils n'existaient pas</b> : c'était un test. ${s.ans.asch === 2 ? "Tu les as suivis, comme beaucoup de gens." : "Tu as résisté au groupe : bravo !"}</p>` : "<p>Tu n'as vu aucune réponse d'autres personnes. L'autre groupe voyait 4 « participants » répondre C : certains les ont suivis.</p>"}`) ],
+  theory: "Face à un groupe unanime qui se trompe, beaucoup de gens suivent le groupe : c'est la conformité.",
+  ref: "Asch (1951).",
+  lesson: "On suit facilement une autorité. L'IA en est une : garde le droit de dire « je ne suis pas d'accord »." },
+
+/* ================= MÉMORISER MIEUX ================= */
+{ n: 21, cat: "Mémoriser mieux", emoji: "💥", title: "L'hypercorrection", dur: "4 min",
+  steps: [ M("Capitale de l'Australie ?", ["Sydney", "Canberra", "Melbourne", "Perth"], "c1"), SC("Ta confiance ?", "f1", 1, 5),
+    M("Capitale de la Turquie ?", ["Istanbul", "Ankara", "Izmir", "Antalya"], "c2"), SC("Ta confiance ?", "f2", 1, 5),
+    M("Capitale du Canada ?", ["Toronto", "Ottawa", "Montréal", "Vancouver"], "c3"), SC("Ta confiance ?", "f3", 1, 5),
+    R(s => { const good = [1, 1, 1], names = ["Canberra", "Ankara", "Ottawa"]; let hi = 0;
+      const rows = [0, 1, 2].map(i => { const ok = s.ans["c" + (i + 1)] === good[i]; const f = s.ans["f" + (i + 1)]; if (!ok && f >= 4) hi++;
+        return `<tr class="${ok ? "mark-ok" : "mark-ko"}"><td>${names[i]}</td><td>${ok ? "✅" : "❌"}</td><td>confiance ${f}/5</td></tr>`; }).join("");
+      return `<h2>Les réponses</h2><table class="t">${rows}</table><p>${hi ? `Tu t'es trompé <b>${hi} fois en étant très sûr de toi</b> : la surprise va graver la bonne réponse dans ta mémoire !` : "Pas d'erreur faite avec une forte confiance : tu étais bien calibré."}</p>`; }) ],
+  theory: "Les erreurs faites avec une forte confiance sont, une fois corrigées, les mieux retenues : c'est l'effet d'hypercorrection.",
+  ref: "Butterfield & Metcalfe (2001).",
+  lesson: "Engage-toi sur une réponse avant de demander la correction à l'IA. La surprise de l'erreur fixe le souvenir." },
+
+{ n: 22, cat: "Mémoriser mieux", emoji: "❓", title: "Se demander « pourquoi ? »", dur: "4 min", g: true,
+  steps: [ s => s.g === "A" ? SH("<h2>Lis ces phrases</h2><p>L'homme affamé est monté dans la voiture.</p><p>L'homme fort a lu le journal.</p><p>L'homme courageux a ouvert la fenêtre.</p>", 15)
+      : T("<h2>Pour chaque phrase, demande-toi POURQUOI</h2><p>L'homme affamé est monté dans la voiture. <i>Pourquoi ?</i></p><input type='text' placeholder='Parce que…'><p>L'homme fort a lu le journal. <i>Pourquoi ?</i></p><input type='text' placeholder='Parce que…'><p>L'homme courageux a ouvert la fenêtre. <i>Pourquoi ?</i></p><input type='text' placeholder='Parce que…'>"),
+    D(15),
+    M("L'homme affamé…", ["a lu le journal", "est monté dans la voiture", "a ouvert la fenêtre"], "q1"),
+    M("L'homme fort…", ["a ouvert la fenêtre", "est monté dans la voiture", "a lu le journal"], "q2"),
+    M("L'homme courageux…", ["a ouvert la fenêtre", "a lu le journal", "est monté dans la voiture"], "q3"),
+    R(s => { const sc = [s.ans.q1 === 1, s.ans.q2 === 2, s.ans.q3 === 0].filter(Boolean).length;
+      return `<h2>Score : ${sc}/3</h2><p>Tu étais dans le groupe <b>${s.g === "A" ? "qui lit simplement" : "qui se demande pourquoi"}</b>. En moyenne, se demander pourquoi aide à retenir.</p>`; }) ],
+  theory: "Se demander pourquoi un fait est vrai aide à le retenir : c'est l'interrogation élaborative.",
+  ref: "Pressley et al. (1987) ; Dunlosky et al. (2013).",
+  lesson: "Dis à l'IA : « Demande-moi pourquoi, à chaque étape. »" },
+
+{ n: 23, cat: "Mémoriser mieux", emoji: "🖼️", title: "Les mots et les images", dur: "3 min",
+  steps: [ FL(["pomme", "justice", "avion", "idée", "guitare", "liberté", "éléphant", "devoir", "parapluie", "hasard", "bougie", "vérité"], 1000, "Mémorise ces mots…"),
+    D(10),
+    F("Écris tous les mots dont tu te souviens.", "rec"),
+    R(s => { const c = hits(s.ans.rec, ["pomme", "avion", "guitare", "elephant", "parapluie", "bougie"]), a = hits(s.ans.rec, ["justice", "idee", "liberte", "devoir", "hasard", "verite"]);
+      return `<h2>Mots concrets : ${c.length}/6 · Mots abstraits : ${a.length}/6</h2><p>${c.length > a.length ? "Tu as mieux retenu les mots qu'on peut <b>imaginer</b> : ton cerveau les a codés deux fois, en mot et en image." : "En moyenne, les gens retiennent mieux les mots concrets, qu'on peut imaginer."}</p>`; }) ],
+  theory: "Ce qu'on peut à la fois nommer et imaginer est mieux retenu : c'est le double codage.",
+  ref: "Paivio (1971).",
+  lesson: "Demande à l'IA un schéma, une image ou une métaphore, pas seulement du texte." },
+
+{ n: 24, cat: "Mémoriser mieux", emoji: "📋", title: "Le début et la fin", dur: "3 min",
+  steps: [ FL(["tigre", "crayon", "nuage", "bouteille", "marteau", "fenêtre", "cerise", "valise", "trompette", "jardin", "chaussure", "étoile", "fourchette", "montagne", "piano"], 1000, "Mémorise ces 15 mots…"),
+    F("Écris tous les mots dont tu te souviens, dans n'importe quel ordre.", "rec"),
+    R(s => { const L = ["tigre", "crayon", "nuage", "bouteille", "marteau", "fenetre", "cerise", "valise", "trompette", "jardin", "chaussure", "etoile", "fourchette", "montagne", "piano"]; const w = words(s.ans.rec);
+      const cells = L.map((x, i) => `<span class="chip ${w.includes(x) ? "mark-ok" : ""}">${i + 1}</span>`).join("");
+      return `<h2>Les positions que tu as retenues</h2><div>${cells}</div><p>En vert : les mots retrouvés. La plupart des gens retiennent surtout les <b>premiers</b> et les <b>derniers</b> mots de la liste.</p>`; }) ],
+  theory: "Dans une liste, on retient mieux les premiers et les derniers éléments : c'est l'effet de position sérielle.",
+  ref: "Murdock (1962).",
+  lesson: "D'une longue réponse de l'IA, tu retiens le début et la fin. Demande-lui un résumé en 3 points." },
+
+{ n: 25, cat: "Mémoriser mieux", emoji: "📦", title: "La mémoire en paquets", dur: "3 min",
+  steps: [ FL(["0 6 1 2 4 5 7 8 9 3"], 3000, "Mémorise cette suite…"), N("Tape la suite (10 chiffres).", "d1", "0612…"),
+    FL(["07 23 51 68 49"], 3000, "Mémorise cette suite…"), N("Tape la suite (10 chiffres).", "d2", "0723…"),
+    R(s => { const sc = (a, b) => { a = String(a ?? "").replace(/\D/g, "").padStart(b.length, "0"); let n = 0; for (let i = 0; i < b.length; i++) if (a[i] === b[i]) n++; return n; };
+      const x = sc(s.ans.d1, "0612457893"), y = sc(s.ans.d2, "0723516849");
+      return `<h2>Suite en vrac : ${x}/10 · Suite en paquets : ${y}/10</h2><p>Regrouper en paquets de 2 aide la mémoire de travail : c'est pour ça qu'on écrit les numéros de téléphone ainsi.</p>`; }) ],
+  theory: "On ne garde que peu d'éléments à la fois en mémoire de travail, mais les regrouper en paquets aide beaucoup.",
+  ref: "Miller (1956) ; Cowan (2001).",
+  lesson: "Demande à l'IA : « Découpe en petites étapes. »" },
+
+{ n: 26, cat: "Mémoriser mieux", emoji: "🔀", title: "Mélanger les exercices", dur: "2 min",
+  steps: [ M("Pour réviser deux chapitres, tu fais plutôt…", ["10 exercices du chapitre 1, puis 10 du chapitre 2", "Les 20 exercices mélangés"], "how"),
+    T("<h2>Ce que dit la recherche</h2><p>Des étudiants apprenaient à reconnaître le style de peintres. Ceux qui voyaient les tableaux <b>mélangés</b> reconnaissaient mieux de nouveaux tableaux… alors qu'ils pensaient mieux apprendre par blocs !</p>") ],
+  theory: "Mélanger les types d'exercices aide à apprendre à les distinguer, mieux que les faire par blocs : c'est l'entrelacement.",
+  ref: "Kornell & Bjork (2008).",
+  lesson: "Dis à l'IA : « Mélange-moi des exercices de chapitres différents, sans me dire de quel chapitre ils viennent. »" },
+
+/* ================= LES HABITUDES ================= */
+{ n: 27, cat: "Les habitudes", emoji: "🎨", title: "L'effet Stroop", dur: "3 min",
+  steps: [ { t: "stroop" } ],
+  theory: "Nommer la couleur d'un mot est difficile quand le mot désigne une autre couleur, car la lecture est un automatisme.",
+  ref: "Stroop (1935).",
+  lesson: "Un automatisme est très dur à contrer. Si « demander à l'IA » devient un réflexe avant de réfléchir, il sera dur à défaire. Crée le bon réflexe : d'abord moi, ensuite l'IA." },
+
+/* ================= JUGER L'IA ================= */
+{ n: 28, cat: "Juger l'IA", emoji: "🏷️", title: "L'étiquette « IA »", dur: "3 min", g: true,
+  steps: [ s => T(`<h2>Un conseil pour réviser</h2><p class="mut">✍️ Écrit par ${s.g === "A" ? "<b>une intelligence artificielle</b>" : "<b>un professeur expérimenté</b>"}</p>
+      <p>« Ne relis pas tes cours en boucle. Ferme ton cahier, écris tout ce dont tu te souviens, puis compare avec le cours. Recommence trois jours plus tard. »</p>`),
+    SC("Sur 5, ce conseil est-il bon ?", "note", 1, 5),
+    R(s => `<h2>Tu as donné ${s.ans.note}/5</h2><p>On t'a dit que le texte venait ${s.g === "A" ? "d'une IA" : "d'un professeur"}. L'autre groupe a lu <b>exactement le même texte</b> avec l'autre étiquette. Le prof va comparer les notes des deux groupes.</p>`) ],
+  theory: "On juge un même contenu différemment selon qu'il vient d'un humain ou d'un algorithme. On perd vite confiance dans un algorithme qui s'est trompé, mais on préfère aussi souvent ses conseils à ceux d'un humain.",
+  ref: "Dietvorst, Simmons & Massey (2015) ; Logg, Minson & Moore (2019).",
+  lesson: "Juge le contenu, pas l'étiquette. Ni « c'est l'IA donc c'est juste », ni « c'est l'IA donc c'est nul »." },
+
+{ n: 29, cat: "Juger l'IA", emoji: "🔎", title: "Facile à lire, donc vrai ?", dur: "3 min",
+  steps: [ ...[["Osorno est une ville du Chili.", 1], ["Le lac Titicaca est à plus de 3 800 m d'altitude.", 0], ["La capitale de la Mongolie est Oulan-Oudé.", 1],
+              ["Le Portugal a une frontière avec la France.", 0], ["Le Liechtenstein n'a pas d'aéroport.", 1], ["L'équateur traverse le Kenya.", 0]]
+      .map(([q, clear], i) => ({ t: "mcq", q: `<span style="color:${clear ? "#ffffff" : "#5f6b8a"}">${q}</span>`, o: ["Vrai", "Faux"], k: "f" + i })),
+    R(s => { const clear = [0, 2, 4], pale = [1, 3, 5]; const v = l => l.filter(i => s.ans["f" + i] === 0).length;
+      return `<h2>Tu as répondu « vrai » à ${v(clear)}/3 phrases bien lisibles et ${v(pale)}/3 phrases pâles</h2>
+      <p>Réponses : Osorno ✅ vrai · Titicaca ✅ vrai · Oulan-Oudé ❌ faux (c'est Oulan-Bator) · Portugal–France ❌ faux · Liechtenstein ✅ vrai · Kenya ✅ vrai.</p>
+      <p>En moyenne, les phrases plus faciles à lire sont jugées plus souvent vraies, <b>quelle que soit la vérité</b>.</p>`; }) ],
+  theory: "Une phrase plus facile à lire (contraste fort, police nette) est jugée plus souvent vraie : c'est l'effet de fluidité.",
+  ref: "Reber & Schwarz (1999).",
+  lesson: "L'IA écrit des réponses propres, bien formatées, sans faute. Ça les rend convaincantes, pas forcément justes." },
+
+{ n: 30, cat: "Juger l'IA", emoji: "⭐", title: "Les noms célèbres", dur: "3 min",
+  steps: [ FL(["Marie Curie", "Paul Martin", "Beyoncé", "Thomas Lefèvre", "Julien Moreau", "Simone Veil", "Nicolas Garnier", "Taylor Swift", "Antoine Roux", "Rihanna",
+               "Hugo Bernard", "Coco Chanel", "Maxime Girard", "Kevin Fontaine", "Frida Kahlo", "Bruno Faure", "Serena Williams", "Lucas Mercier", "Cléopâtre", "Romain Blanc"], 1000, "Mémorise ces noms…"),
+    M("Dans cette liste, il y avait plus…", ["d'hommes", "de femmes"], "r"),
+    R(s => `<h2>Il y avait 11 hommes et 9 femmes</h2><p>${s.ans.r === 1 ? "Tu as répondu « femmes », comme la plupart des gens !" : "Bien vu !"} Les femmes de la liste étaient <b>très célèbres</b>, les hommes inconnus : les noms célèbres viennent plus facilement à l'esprit, donc ils paraissent plus nombreux.</p>`) ],
+  theory: "On juge la fréquence d'une chose selon la facilité avec laquelle des exemples viennent à l'esprit : c'est le biais de disponibilité.",
+  ref: "Tversky & Kahneman (1973).",
+  lesson: "Ce que l'IA ou les réseaux répètent souvent nous paraît plus fréquent. Demande les chiffres, pas l'impression." },
+
+{ n: 31, cat: "Juger l'IA", emoji: "👁️", title: "La cécité au changement", dur: "3 min",
+  steps: [ { t: "flicker" },
+    M("Qu'est-ce qui change ?", ["Le soleil", "La voiture bleue", "Une fenêtre", "L'arbre"], "w", 1),
+    R(s => `<h2>Tu as mis ${s.ans.flickT.toFixed(1)} secondes</h2><p>Une voiture entière apparaissait et disparaissait, et pourtant il faut souvent plusieurs secondes pour la voir.</p>`) ],
+  theory: "On remarque mal les changements entre deux versions d'une scène, même importants : c'est la cécité au changement.",
+  ref: "Simons & Levin (1998).",
+  lesson: "Quand l'IA réécrit ton texte, tu ne vois pas tout ce qu'elle a changé. Demande-lui : « Liste chaque modification. »" },
+
+{ n: 32, cat: "Juger l'IA", emoji: "🙄", title: "« Je le savais ! »", dur: "3 min", g: true,
+  steps: [ s => T(`<h2>Résultat d'une étude</h2><p class="big" style="font-size:1.3rem">« ${s.g === "A" ? "En amour, les contraires s'attirent." : "En amour, qui se ressemble s'assemble."} »</p>`),
+    SC("Sur 5, ce résultat te paraît-il évident ?", "ev", 1, 5),
+    R(s => `<h2>Tu as trouvé ça évident à ${s.ans.ev}/5</h2><p>L'autre groupe a lu <b>le résultat inverse</b> et le trouve tout aussi évident ! La recherche penche en fait plutôt pour la similarité : on est attiré par ceux qui nous ressemblent.</p>`) ],
+  theory: "Une fois la réponse connue, on croit qu'on l'aurait trouvée : c'est le biais rétrospectif.",
+  ref: "Fischhoff (1975).",
+  lesson: "Après avoir lu la réponse de l'IA, tout paraît évident. Ça ne veut pas dire que tu l'aurais trouvée." },
+
+{ n: 33, cat: "Juger l'IA", emoji: "🚗", title: "Les questions orientées", dur: "3 min", g: true,
+  steps: [ SH("<h2>Lis cette description</h2><p>Mardi, à un carrefour du centre-ville, une voiture grise venant de la droite et une voiture rouge venant de la gauche ont eu un accident. Personne n'a été blessé.</p>", 10, true),
+    s => N(`À quelle vitesse roulaient les voitures quand elles se sont ${s.g === "A" ? "<b>fracassées</b>" : "<b>touchées</b>"} ?`, "v", "km/h"),
+    R(s => `<h2>Ta réponse : ${esc(s.ans.v)} km/h</h2><p>Ta question disait « ${s.g === "A" ? "fracassées" : "touchées"} ». L'autre groupe avait l'autre mot. Dans l'étude originale, ceux qui lisaient « fracassées » estimaient environ <b>41 miles/h</b>, contre environ <b>32</b> pour « touchées ».</p>`) ],
+  theory: "Un seul mot dans la question change la réponse et même le souvenir : ce sont les questions orientées.",
+  ref: "Loftus & Palmer (1974).",
+  lesson: "Une question orientée donne une réponse orientée, chez l'IA aussi. Compare « Pourquoi cette idée est bonne ? » et « Cette idée est-elle bonne ? »." },
+
+/* ================= APPRENDRE AVEC L'IA ================= */
+{ n: 34, cat: "Apprendre avec l'IA", emoji: "🗣️", title: "S'expliquer à soi-même", dur: "4 min",
+  steps: [ T("<h2>Exemple résolu</h2><p>Un article coûte <b>50 € HT</b>. TVA à <b>20 %</b>.</p><p>1. TVA = 50 × 0,20 = <b>10 €</b></p><p>2. Prix TTC = 50 + 10 = <b>60 €</b></p>"),
+    F("Explique avec tes mots POURQUOI on multiplie par 0,20 à l'étape 1.", "why"),
+    N("À toi : un article coûte 80 € HT, TVA 20 %. Prix TTC ?", "ttc", "€"),
+    R(s => `<h2>${s.ans.ttc === 96 ? "✅ Bravo : 96 €" : "La réponse était 96 € (80 + 16)"}</h2><p>T'expliquer chaque étape t'a obligé à comprendre la logique, pas seulement à recopier.</p>`) ],
+  theory: "Les élèves qui s'expliquent à eux-mêmes chaque étape d'un exemple résolu apprennent mieux : c'est l'auto-explication.",
+  ref: "Chi et al. (1989).",
+  lesson: "Demande à l'IA un exemple résolu, puis explique chaque étape toi-même avant de passer à la suivante." },
+
+{ n: 35, cat: "Apprendre avec l'IA", emoji: "📝", title: "Les exemples résolus", dur: "4 min",
+  steps: [ T("<h2>Exemple complet</h2><p>Prix de vente 30 €, coût 18 € → Marge = 30 − 18 = <b>12 €</b></p>"),
+    N("Exemple avec une étape manquante : prix de vente 45 €, coût 27 € → Marge = ?", "m1", "€"),
+    N("Sans aide : prix de vente 120 €, coût 75 €. Marge ?", "m2", "€"),
+    R(s => `<h2>${s.ans.m1 === 18 ? "✅" : "❌"} 18 € · ${s.ans.m2 === 45 ? "✅" : "❌"} 45 €</h2><p>Exemple complet → exemple à trou → exercice seul : l'aide diminue petit à petit.</p>`) ],
+  theory: "Pour un débutant, étudier des exemples résolus est plus efficace que résoudre seul dès le départ, à condition de retirer l'aide progressivement.",
+  ref: "Sweller & Cooper (1985).",
+  lesson: "Demande : « Montre-moi un exemple résolu, puis donne-m'en un avec une étape manquante, puis un exercice sans aide. »" },
+
+{ n: 36, cat: "Apprendre avec l'IA", emoji: "🚲", title: "Les petites roues du vélo", dur: "2 min",
+  steps: [ M("Qui roule encore avec des petites roues sur son vélo ?", ["Moi ! 😅", "Personne, évidemment"], "v"),
+    T("<h2>L'aide qui devient un frein</h2><p>Les petites roues aident à apprendre. Mais une fois qu'on sait rouler, elles <b>ralentissent</b>. C'est pareil pour l'aide de l'IA : utile au début, gênante ensuite.</p>") ],
+  theory: "Une aide qui sert les débutants peut gêner ceux qui maîtrisent déjà : c'est l'effet d'inversion de l'expertise.",
+  ref: "Kalyuga, Ayres, Chandler & Sweller (2003).",
+  lesson: "Plus tu progresses, moins l'IA doit t'aider. Dis-lui : « Je maîtrise les bases, ne me donne plus que des indices. »" },
+
+{ n: 37, cat: "Apprendre avec l'IA", emoji: "🧮", title: "La calculatrice qui se trompe", dur: "2 min",
+  steps: [ M("🤖 IA : « Le résultat de 17 × 24 est 418. Ce calcul est simple : 17 × 24 = 418. »", ["✅ Je valide", "❌ Je refuse"], "v", 1,
+      "17 × 24 = 408, pas 418. (Cette réponse a été fabriquée pour l'exercice.)") ],
+  theory: "On fait trop confiance aux systèmes automatiques et on arrête de vérifier : c'est le biais d'automatisation.",
+  ref: "Parasuraman & Manzey (2010).",
+  lesson: "Plus la machine a l'air sûre d'elle, moins on vérifie. Vérifie au moins un chiffre sur trois." },
+
+{ n: 38, cat: "Apprendre avec l'IA", emoji: "🔀", title: "Le coût du changement de tâche", dur: "3 min",
+  steps: [ { t: "switchtask" } ],
+  theory: "Passer d'une tâche à une autre a un coût en temps et en erreurs.",
+  ref: "Rogers & Monsell (1995).",
+  lesson: "Réviser en passant sans arrêt du cours au chat IA, à Instagram et retour coûte cher. Bloque des périodes sans interruption." },
+
+{ n: 39, cat: "Apprendre avec l'IA", emoji: "😴", title: "Le sommeil, ce réviseur gratuit", dur: "2 min",
+  steps: [ M("As-tu déjà fait une nuit blanche avant un examen ?", ["Oui", "Non"], "nb"),
+    T("<h2>Pendant que tu dors…</h2><p>Ton cerveau <b>consolide</b> ce que tu as appris dans la journée. Une nuit blanche, c'est supprimer ce travail gratuit.</p>") ],
+  theory: "Le sommeil aide à consolider ce qu'on a appris dans la journée.",
+  ref: "Rasch & Born (2013).",
+  lesson: "L'IA permet de tout faire la veille au soir : mauvaise idée. Révise avant, dors, puis fais-toi interroger par l'IA le lendemain." },
+
+/* ================= CRÉER ET TRAVAILLER EN GROUPE ================= */
+{ n: 40, cat: "Créer et travailler en groupe", emoji: "☂️", title: "Les contraintes créatives", dur: "4 min", g: true,
+  steps: [ s => F(s.g === "A" ? "Écris un slogan pour une école de commerce." : "Écris un slogan pour une école de commerce qui contient le mot <b>parapluie</b>.", "sl"),
+    SC("Sur 10, à quel point ton slogan est-il original ?", "o", 0, 10),
+    R(s => `<h2>Ton slogan : « ${esc(s.ans.sl)} »</h2><p>${s.g === "B" ? "Tu avais une contrainte bizarre (« parapluie »)." : "Tu n'avais aucune contrainte."} Les contraintes poussent souvent à sortir des idées banales. Le prof va lire les meilleurs slogans des deux groupes.</p>`) ],
+  theory: "Une contrainte (un mot imposé, une forme fixe) peut rendre les productions plus créatives.",
+  ref: "Haught-Tromp (2017).",
+  lesson: "Pour sortir des réponses banales de l'IA, ajoute une contrainte : un mot, un style, un public précis." },
+
+{ n: 41, cat: "Créer et travailler en groupe", emoji: "👏", title: "La paresse sociale", dur: "2 min", prof: true,
+  steps: [ T("<h2>Écoute le prof !</h2><p>Toute la salle va applaudir le plus fort possible, puis seulement un rang.</p>", "C'est fait"),
+    M("Quand toute la salle applaudissait, as-tu vraiment donné ton maximum ?", ["Oui, à fond", "Pas vraiment 😇"], "e"),
+    T("<h2>Dans la masse, on se relâche</h2><p>Seul, on donne tout. En groupe, chacun fournit un peu moins d'effort.</p><p class='mut'>Le lien avec l'IA est une analogie, pas un résultat d'étude.</p>") ],
+  theory: "Quand on agit en groupe, chacun fournit moins d'effort que seul : c'est la paresse sociale.",
+  ref: "Latané, Williams & Harkins (1979).",
+  lesson: "Quand l'IA est ton coéquipier, la tentation est de la laisser porter le travail. Garde ta part d'effort." },
+
+{ n: 42, cat: "Créer et travailler en groupe", emoji: "📖", title: "L'illusion de la relecture", dur: "2 min",
+  steps: [ M("Pour réviser, tu fais surtout quoi ?", ["Relire", "Surligner", "Faire des fiches", "Me tester", "Demander à l'IA de résumer"], "r"),
+    R(s => `<h2>${s.ans.r === 3 ? "Excellent choix !" : "La méthode la plus efficace n'est pas celle-là…"}</h2><p>La plupart des étudiants révisent en <b>relisant</b>, car ça donne l'impression de maîtriser. Mais <b>se tester</b> fait bien mieux retenir. Demander à l'IA de résumer, c'est relire en plus court.</p>`) ],
+  theory: "La plupart des étudiants révisent en relisant, alors que se tester est plus efficace.",
+  ref: "Karpicke, Butler & Roediger (2009).",
+  lesson: "Ne demande pas à l'IA de résumer : demande-lui de t'interroger." },
+
+{ n: 43, cat: "Créer et travailler en groupe", emoji: "📞", title: "Le téléphone arabe de l'IA", dur: "4 min",
+  steps: [ SH("<h2>Lis cette histoire</h2><p>Mardi à 8 h 15, Clara, étudiante de 19 ans, a raté le tram B à Bordeaux. Elle a couru jusqu'à la gare Saint-Jean avec un croissant dans une main et son ordinateur rouge dans l'autre. Arrivée en retard à son partiel de finance, elle a obtenu 14/20 grâce à une question bonus sur les taux d'intérêt.</p>", 25),
+    F("Réécris l'histoire de mémoire, avec un maximum de détails.", "rec"),
+    R(s => { const d = hits(s.ans.rec, ["mardi", "clara", "19", "tram", "bordeaux", "croissant", "rouge", "finance", "14", "bonus"]);
+      return `<h2>Tu as retrouvé ${d.length}/10 détails clés</h2>
+      <p class="mut">Versions illustratives d'une IA qui résume son propre résumé, encore et encore :</p>
+      <p>1️⃣ « Un mardi matin, Clara, une étudiante, a raté son tram à Bordeaux et a couru à la gare avec un croissant et son ordinateur. Malgré son retard au partiel de finance, elle a eu une bonne note grâce à une question bonus. »</p>
+      <p>2️⃣ « Une étudiante bordelaise, en retard après avoir raté son tram, a quand même réussi son examen de finance. »</p>
+      <p>3️⃣ « Une étudiante en retard a réussi son examen. »</p><p>Chaque résumé perd des détails… jusqu'à ne plus rien dire.</p>`; }) ],
+  theory: "Une histoire transmise de personne en personne se déforme et se simplifie. Des modèles d'IA entraînés sur des contenus générés par d'autres IA se dégradent aussi, génération après génération.",
+  ref: "Bartlett (1932) ; Shumailov et al. (2024), Nature.",
+  lesson: "Un résumé de résumé perd l'essentiel. Remonte toujours à la source originale." },
+
+/* ================= DÉCIDER COMME UN FUTUR MANAGER ================= */
+{ n: 44, cat: "Décider comme un futur manager", emoji: "🪤", title: "L'effet leurre", dur: "2 min", g: true,
+  steps: [ s => M("Quel abonnement choisis-tu pour une appli de révision ?",
+      s.g === "A" ? ["📱 Numérique seul : 5 €", "📱+👩‍🏫 Numérique + coaching : 12 €"] : ["📱 Numérique seul : 5 €", "👩‍🏫 Coaching seul : 12 €", "📱+👩‍🏫 Numérique + coaching : 12 €"], "c"),
+    R(s => { const combo = s.g === "A" ? s.ans.c === 1 : s.ans.c === 2;
+      return `<h2>Tu as choisi : ${s.ans.c_txt}</h2><p>${s.g === "B" ? "Ton menu contenait une option « leurre » : le coaching seul au même prix que l'offre combinée. Personne ne la choisit, mais elle rend l'offre combinée très attirante." : "Ton menu avait 2 options. L'autre groupe avait une 3e option « leurre » (coaching seul à 12 €) qui pousse vers l'offre combinée."} ${combo ? "Tu as pris l'offre combinée." : ""}</p>`; }) ],
+  theory: "Ajouter une option que personne ne choisit change les choix entre les autres options : c'est l'effet leurre.",
+  ref: "Huber, Payne & Puto (1982) ; Ariely (2008).",
+  lesson: "Quand l'IA te propose 3 options, leur présentation peut orienter ton choix. Demande-lui les critères, pas seulement les options." },
+
+{ n: 45, cat: "Décider comme un futur manager", emoji: "🪙", title: "L'aversion à la perte", dur: "2 min",
+  steps: [ N("Pile ou face : si c'est pile, tu perds 10 €. Combien faut-il t'offrir si c'est face pour que tu acceptes de jouer ?", "x", "€"),
+    R(s => `<h2>Ta réponse : ${esc(s.ans.x)} €</h2><p>Mathématiquement, 10,01 € suffirait pour que le pari soit avantageux. Pourtant, la plupart des gens demandent <b>environ 20 €</b> : perdre fait environ deux fois plus mal que gagner ne fait plaisir.</p>`) ],
+  theory: "Perdre fait plus mal que gagner ne fait plaisir : c'est l'aversion à la perte.",
+  ref: "Kahneman & Tversky (1979) ; Tversky & Kahneman (1992).",
+  lesson: "La peur de perdre des points pousse à laisser l'IA faire le devoir. Mais la vraie perte, c'est ce que tu n'apprends pas." },
+
+{ n: 46, cat: "Décider comme un futur manager", emoji: "⏳", title: "Tout, tout de suite", dur: "2 min",
+  steps: [ M("Tu préfères…", ["50 € aujourd'hui", "60 € dans une semaine"], "a"),
+    M("Et maintenant, tu préfères…", ["50 € dans 52 semaines", "60 € dans 53 semaines"], "b"),
+    R(s => `<h2>${s.ans.a === 0 && s.ans.b === 1 ? "Tu as changé d'avis !" : "Tu as été cohérent"}</h2><p>Dans les deux cas, attendre <b>une semaine de plus</b> rapporte 10 €. ${s.ans.a === 0 && s.ans.b === 1 ? "Tu as pris l'argent tout de suite quand c'était immédiat, mais tu as accepté d'attendre quand tout était lointain : c'est très fréquent." : "Beaucoup de gens prennent les 50 € tout de suite, mais acceptent d'attendre quand les deux dates sont lointaines."}</p>`) ],
+  theory: "On préfère fortement une récompense immédiate, même plus petite, mais on est plus patient quand les deux récompenses sont lointaines.",
+  ref: "Laibson (1997).",
+  lesson: "L'IA offre une récompense immédiate (devoir fini). Apprendre offre une récompense plus tard (examen, métier). Ton cerveau préfère l'immédiat : sache-le." },
+
+{ n: 47, cat: "Décider comme un futur manager", emoji: "🎟️", title: "L'illusion de contrôle", dur: "3 min", g: true,
+  steps: [ s => s.g === "A" ? N("Choisis ton numéro de billet de loterie (de 1 à 100).", "num") : (s.ans.num = 1 + Math.floor(Math.random() * 100), T(`<h2>Ton billet de loterie</h2><div class="huge">🎟️ n°${s.ans.num}</div><p>Ce numéro t'a été attribué au hasard.</p>`)),
+    N("Un camarade veut te racheter ce billet. À quel prix le revends-tu ?", "prix", "€"),
+    R(s => `<h2>Tu le revends ${esc(s.ans.prix)} €</h2><p>Ton numéro a été ${s.g === "A" ? "<b>choisi par toi</b>" : "<b>attribué au hasard</b>"}. Dans l'étude originale, ceux qui avaient choisi leur billet en demandaient bien plus cher, alors que leurs chances de gagner étaient identiques.</p>`) ],
+  theory: "On surestime son contrôle sur un résultat dû au hasard : c'est l'illusion de contrôle.",
+  ref: "Langer (1975).",
+  lesson: "Taper le prompt donne l'impression d'avoir fait le travail. Ce sentiment de contrôle est une illusion si tu n'as pas réfléchi toi-même." },
+
+/* ================= TRÈS DRÔLE : LES SENS TROMPÉS ================= */
+{ n: 48, cat: "Très drôle : les sens trompés", emoji: "👄", title: "Ba ou Ga ? (effet McGurk)", dur: "3 min", prof: true,
+  steps: [ T("<h2>Regarde et écoute la vidéo sur le grand écran</h2>", "La vidéo est finie"),
+    M("Qu'as-tu entendu ?", ["« Ba »", "« Da »", "« Ga »"], "a"),
+    T("<h2>Deuxième écoute, les yeux fermés 🙈</h2>", "C'est fait"),
+    M("Et les yeux fermés ?", ["« Ba »", "« Da »", "« Ga »"], "b"),
+    R(s => `<h2>${s.ans.a !== s.ans.b ? "🤯 Le son a changé !" : "Le son n'a pas changé pour toi"}</h2><p>Le son était <b>toujours le même</b>. Ce sont tes yeux, en voyant les lèvres, qui ont modifié ce que tu entendais.</p>`) ],
+  theory: "Quand on voit des lèvres dire « ga » sur un son « ba », on entend souvent « da » : les yeux modifient ce qu'on entend.",
+  ref: "McGurk & MacDonald (1976).",
+  lesson: "Même en sachant que c'est une illusion, on continue de l'entendre. Savoir que l'IA peut se tromper ne suffit pas : il faut vérifier activement." },
+
+{ n: 49, cat: "Très drôle : les sens trompés", emoji: "🎵", title: "Quand la parole devient chanson", dur: "2 min", prof: true,
+  steps: [ T("<h2>Écoute la phrase du prof</h2>", "C'est fait"),
+    M("La phrase était…", ["Parlée", "Chantée"], "a"),
+    T("<h2>Écoute maintenant la boucle (10 répétitions)</h2>", "C'est fait"),
+    M("Et maintenant, la phrase te semble…", ["Parlée", "Chantée 🎶"], "b"),
+    R(s => `<h2>${s.ans.b === 1 ? "🎶 Elle est devenue une chanson !" : "Pour toi, elle est restée parlée"}</h2><p>Le son n'a pas changé d'un millimètre : c'est la <b>répétition</b> qui transforme ce que ton cerveau perçoit.</p>`) ],
+  theory: "Une phrase parlée répétée en boucle finit par être entendue comme chantée.",
+  ref: "Deutsch, Henthorn & Lapidis (2011).",
+  lesson: "La répétition transforme notre perception. Une idée répétée par l'IA finit par « sonner juste »." },
+
+{ n: 50, cat: "Très drôle : les sens trompés", emoji: "🙃", title: "Le visage à l'envers", dur: "2 min",
+  steps: [ { t: "thatcher" } ],
+  theory: "Dans un visage à l'envers, on ne remarque pas que les yeux et la bouche ont été retournés ; remis à l'endroit, il devient monstrueux : c'est l'illusion de Thatcher.",
+  ref: "Thompson (1980).",
+  lesson: "Notre cerveau traite les choses en bloc et rate les détails. Lis les réponses de l'IA phrase par phrase, pas en survol." },
+
+{ n: 51, cat: "Très drôle : les sens trompés", emoji: "🖐️", title: "La main en caoutchouc", dur: "4 min", prof: true,
+  steps: [ M("Avant la démo : le cobaye va-t-il sursauter quand on frappera la FAUSSE main ?", ["Oui", "Non, c'est une fausse main !"], "p"),
+    T("<h2>Regarde la démonstration</h2>", "C'est fait"),
+    M("Le cobaye a-t-il sursauté ?", ["Oui 😂", "Non"], "r") ],
+  theory: "En caressant en même temps une fausse main visible et la vraie main cachée, le cerveau finit par « adopter » la fausse main.",
+  ref: "Botvinick & Cohen (1998).",
+  lesson: "Le cerveau s'approprie ce qui est synchronisé avec lui. Un texte de l'IA qui répond pile à ta demande finit par sembler « à toi »." },
+
+{ n: 52, cat: "Très drôle : les sens trompés", emoji: "🔤", title: "« Sleon une étdue de Cmabrigde… »", dur: "3 min",
+  steps: [ { t: "readtime", k: "t1", h: "Selon une étude récente, l'ordre des lettres dans un mot compte vraiment, même si notre cerveau sait souvent deviner les mots familiers quand le contexte est clair." },
+    { t: "readtime", k: "t2", h: "Sleon une étdue de l'uvinertisé de Cmabrigde, l'odrre des ltteers dnas un mot n'a pas d'iprnotmace, la suele coshe ipmotratne est que la pmeirère et la drenèire siont à la bnone pclae." },
+    R(s => `<h2>Texte normal : ${(s.ans.t1 / 1000).toFixed(2)} s/mot · Texte mélangé : ${(s.ans.t2 / 1000).toFixed(2)} s/mot</h2>
+      <p>${s.ans.t2 > s.ans.t1 ? "Tu as lu le texte mélangé <b>plus lentement</b>." : "Tu as été aussi rapide : en moyenne, on lit pourtant plus lentement les mots mélangés."}</p>
+      <p>Et surtout : <b>cette « étude de Cambridge » n'existe pas</b>. Ce texte circule depuis des années avec une fausse source.</p>`) ],
+  theory: "On lit les mots aux lettres mélangées, mais plus lentement. Le texte célèbre attribué à « une étude de Cambridge » n'a jamais été publié par Cambridge.",
+  ref: "Rayner, White, Johnson & Liversedge (2006).",
+  lesson: "Une fausse source précise rend une info crédible. L'IA peut faire pareil : vérifie toujours la source." },
+
+{ n: 53, cat: "Très drôle : les sens trompés", emoji: "🔌", title: "Des visages partout", dur: "2 min",
+  steps: [ { t: "pareidolia" },
+    R(s => { const n = (s.ans.par || []).filter(x => x !== 4).length;
+      return `<h2>Tu as vu une émotion dans ${n} objet(s) sur 3</h2><p>Une prise électrique, une maison, une voiture… Ton cerveau est si doué pour repérer des visages qu'il en voit partout.</p>`; }) ],
+  theory: "Notre cerveau voit des visages dans des objets : c'est la paréidolie. On « voit » même des visages dans du bruit pur quand on s'attend à en voir (prix Ig Nobel).",
+  ref: "Liu et al. (2014), Cortex.",
+  lesson: "Nous voyons des formes là où il n'y en a pas. L'IA aussi peut trouver des « tendances » dans du hasard : demande-lui si c'est statistiquement solide." },
+
+/* ================= TRÈS DRÔLE : LE CORPS ET LE GROUPE ================= */
+{ n: 54, cat: "Très drôle : le corps et le groupe", emoji: "🪵", title: "Les tables de Shepard", dur: "2 min",
+  steps: [ { t: "shepard" } ],
+  theory: "Deux plateaux de table de forme identique paraissent très différents selon leur orientation.",
+  ref: "Shepard (1990).",
+  lesson: "Même quand on sait que c'est pareil, on continue de le voir différemment. Pour vérifier, il faut un outil : une règle pour l'écran, une vraie source pour l'IA." },
+
+{ n: 55, cat: "Très drôle : le corps et le groupe", emoji: "🤣", title: "Le fou rire contagieux", dur: "2 min", prof: true,
+  steps: [ T("<h2>Consigne très sérieuse</h2><p>Interdiction de rire pendant 30 secondes. Écoute le grand écran…</p>", "C'est fini"),
+    M("As-tu réussi à ne pas rire ?", ["Oui, impassible 😐", "Non, impossible 🤣"], "r") ],
+  theory: "Entendre quelqu'un rire suffit à déclencher des rires et des sourires.",
+  ref: "Provine (1992).",
+  lesson: "Les émotions et les comportements se propagent sans qu'on décide. L'enthousiasme pour l'IA aussi : fais tes propres choix." },
+
+{ n: 56, cat: "Très drôle : le corps et le groupe", emoji: "🥱", title: "Le bâillement contagieux", dur: "2 min",
+  steps: [ SH("<h2>Lis ce texte lentement</h2><p>Imagine une longue journée. Tes paupières deviennent lourdes. Quelqu'un à côté de toi ouvre grand la bouche et <b>bâille</b>, longuement. Puis un autre <b>bâille</b>. Tu sens ta mâchoire qui s'étire, ta respiration qui ralentit… un grand <b>bâillement</b>…</p>", 25, true),
+    M("As-tu bâillé, ou eu envie de bâiller ?", ["Oui 🥱", "Non"], "b"),
+    R(s => `<p>${s.ans.b === 0 ? "Gagné : lire le mot « bâiller » suffit souvent à déclencher un bâillement !" : "Tu as résisté ! Beaucoup de gens bâillent rien qu'en lisant ou en entendant parler de bâillement."}</p>`) ],
+  theory: "Voir, entendre ou même lire le mot « bâiller » déclenche souvent des bâillements.",
+  ref: "Provine (2005).",
+  lesson: "On imite sans s'en rendre compte. À force de lire l'IA, on risque d'écrire comme elle (analogie, pas résultat d'étude)." },
+
+{ n: 57, cat: "Très drôle : le corps et le groupe", emoji: "🥐", title: "Pain au chocolat ou chocolatine ?", dur: "2 min",
+  steps: [ M("La vraie question : ça s'appelle…", ["Pain au chocolat", "Chocolatine"], "c"),
+    N("Selon toi, quel pourcentage de la salle a répondu comme toi ?", "p", "%"),
+    R(s => `<h2>Tu estimes ${esc(s.ans.p)} % de « ${s.ans.c_txt.toLowerCase()} »</h2><p>Le prof va faire voter la salle à main levée. En général, chaque camp <b>surestime</b> le nombre de personnes qui pensent comme lui.</p>`) ],
+  theory: "On surestime la part des gens qui pensent comme nous : c'est l'effet de faux consensus.",
+  ref: "Ross, Greene & House (1977).",
+  lesson: "Quand l'IA est d'accord avec toi, ça ressemble à un consensus. Ce n'en est pas un." },
+
+{ n: 58, cat: "Très drôle : le corps et le groupe", emoji: "🔦", title: "Tout le monde me regarde !", dur: "2 min", prof: true,
+  steps: [ M("As-tu remarqué quelque chose de spécial dans la tenue du prof aujourd'hui ?", ["Oui !", "Non, rien"], "v"),
+    T("<h2>Le prof pensait que TOUT le monde l'avait remarqué…</h2><p>On surestime à quel point les autres remarquent notre apparence ou nos erreurs. Personne ne te juge autant que tu le crois.</p>") ],
+  theory: "On surestime à quel point les autres remarquent notre apparence ou nos erreurs : c'est l'effet projecteur.",
+  ref: "Gilovich, Medvec & Savitsky (2000).",
+  lesson: "Beaucoup demandent tout à l'IA par peur d'avoir l'air bête en posant une question en cours. Pose tes questions !" },
+
+/* ================= TRÈS DRÔLE : LES JUGEMENTS ABSURDES ================= */
+{ n: 59, cat: "Très drôle : les jugements absurdes", emoji: "🎂", title: "Les jumeaux d'anniversaire", dur: "3 min",
+  steps: [ N("Environ combien êtes-vous dans la salle ?", "n", "nombre de personnes"),
+    M("Quelle est la probabilité que deux personnes ici soient nées le même jour ?", ["Moins de 10 %", "Environ 50 %", "Plus de 90 %"], "e"),
+    R(s => { const n = Math.max(1, Math.min(366, Math.round(s.ans.n))); let p = 1; for (let i = 0; i < n; i++) p *= (365 - i) / 365;
+      return `<h2>Avec ${n} personnes : ${(100 * (1 - p)).toFixed(1)} %</h2><p>Avec 23 personnes, c'est déjà environ 50 %. Avec 50, environ 97 %. Notre intuition des probabilités est très mauvaise ! Le prof va chercher les jumeaux d'anniversaire de la salle.</p>`; }) ],
+  theory: "Notre intuition des probabilités est mauvaise : c'est le paradoxe des anniversaires.",
+  ref: "Tversky & Kahneman (1974), sur nos erreurs d'intuition statistique.",
+  lesson: "Notre intuition se trompe sur les chiffres. L'IA calcule bien, mais il faut comprendre le calcul pour savoir si sa réponse est plausible." },
+
+{ n: 60, cat: "Très drôle : les jugements absurdes", emoji: "🧢", title: "Kevin le TikTokeur", dur: "2 min",
+  steps: [ M("Kevin a 19 ans. Il passe 6 h par jour sur TikTok, porte une casquette à l'envers et dit « wesh » à sa grand-mère. Qu'est-ce qui est le plus probable ?",
+      ["Kevin est étudiant en finance.", "Kevin est étudiant en finance ET créateur de contenu sur TikTok."], "k", 0,
+      "Le deuxième cas est un cas particulier du premier : il ne peut pas être plus probable ! Les détails sur Kevin rendent pourtant l'histoire plus crédible.") ],
+  theory: "On juge plus probable un scénario détaillé qu'un scénario simple qui l'inclut, ce qui est logiquement impossible : c'est l'erreur de conjonction (le « problème de Linda »).",
+  ref: "Tversky & Kahneman (1983).",
+  lesson: "Une histoire riche en détails paraît plus vraie. Les réponses de l'IA sont pleines de détails : chaque détail est une chance de plus de se tromper." },
+
+{ n: 61, cat: "Très drôle : les jugements absurdes", emoji: "💧", title: "L'eau premium à 8 €", dur: "4 min", prof: true,
+  steps: [ SC("Goûte l'« eau ordinaire » : note sur 10", "a", 0, 10), SC("Goûte l'« eau de source glaciaire premium, 8 € la bouteille » : note sur 10", "b", 0, 10),
+    R(s => `<h2>Ordinaire : ${s.ans.a}/10 · Premium : ${s.ans.b}/10</h2><p>😂 Les deux eaux venaient <b>du même robinet</b> ! ${s.ans.b > s.ans.a ? "L'étiquette a changé ton goût." : "Tu n'as pas été influencé : bravo !"}</p>`) ],
+  theory: "Le prix annoncé change le plaisir ressenti : un même vin est jugé meilleur quand on le dit plus cher.",
+  ref: "Plassmann, O'Doherty, Shiv & Rangel (2008), PNAS.",
+  lesson: "L'étiquette « fait par la meilleure IA du monde » peut rendre un texte meilleur à tes yeux sans qu'il le soit." },
+
+{ n: 62, cat: "Très drôle : les jugements absurdes", emoji: "🎩", title: "La cécité au choix", dur: "3 min",
+  steps: [ M("Pour une marque de café, quel slogan préfères-tu ?", ["« Le café qui réveille vos idées. »", "« Chaque tasse, une petite victoire. »"], "c"),
+    s => F(`Tu as choisi : <b>${s.ans.c === 0 ? "« Chaque tasse, une petite victoire. »" : "« Le café qui réveille vos idées. »"}</b><br>Explique en une phrase pourquoi ce slogan est le meilleur.`, "why"),
+    M("As-tu remarqué quelque chose de bizarre ?", ["Oui !", "Non"], "n"),
+    R(s => `<h2>🎩 Tour de magie !</h2><p>Tu avais choisi l'<b>autre</b> slogan. Le téléphone t'a montré celui que tu n'avais pas choisi. ${s.ans.n === 1 ? "Tu ne l'as pas remarqué, et tu as même justifié ce choix : c'est la cécité au choix !" : "Tu l'as remarqué : bien vu, beaucoup de gens ne voient rien."}</p>`) ],
+  theory: "Quand on échange discrètement le choix d'une personne, elle défend souvent avec conviction le choix qu'elle n'a pas fait : c'est la cécité au choix.",
+  ref: "Johansson, Hall, Sikström & Olsson (2005), Science.",
+  lesson: "On défend facilement une idée qu'on n'a pas eue. Un argument écrit par l'IA, une fois dans ta copie, tu le défendras comme le tien." },
+
+{ n: 63, cat: "Très drôle : les jugements absurdes", emoji: "🦊", title: "Le Docteur Fox", dur: "4 min", prof: true,
+  steps: [ T("<h2>Écoute la conférence du Professeur Renard 🦊</h2>", "La conférence est finie"),
+    SC("Sur 5, cette conférence était-elle claire et utile ?", "n", 1, 5),
+    F("Écris une idée que tu as retenue.", "idee"),
+    R(s => `<h2>Tu as donné ${s.ans.n}/5</h2><p>😂 <b>Il n'y avait rien à comprendre</b> : la conférence était volontairement vide de sens, mais dite avec beaucoup d'assurance.</p>`) ],
+  theory: "Un acteur charismatique donnant une conférence vide de sens à des experts a reçu d'excellentes évaluations : c'est l'effet Docteur Fox.",
+  ref: "Naftulin, Ware & Donnelly (1973).",
+  lesson: "L'IA parle toujours avec aisance et assurance. Le style n'est pas une preuve. Demande-toi : qu'est-ce que j'ai vraiment appris ?" },
+
+/* ================= TRÈS DRÔLE : MÉMOIRE ET ATTENTION ================= */
+{ n: 64, cat: "Très drôle : mémoire et attention", emoji: "🎩", title: "L'effet Mandela visuel", dur: "3 min",
+  steps: [ M("Le petit bonhomme du Monopoly porte-t-il un monocle ?", ["Oui", "Non"], "a", 1, "Non ! Pas de monocle, même si beaucoup de gens en sont persuadés."),
+    M("La queue de Pikachu a-t-elle le bout noir ?", ["Oui", "Non"], "b", 1, "Non ! Le bout de sa queue n'est pas noir."),
+    M("C-3PO, le robot doré de Star Wars, est-il entièrement doré ?", ["Oui", "Non"], "c", 1, "Non ! Une partie d'une de ses jambes est argentée.") ],
+  theory: "Beaucoup de gens partagent le même faux souvenir de détails d'icônes connues : c'est l'effet Mandela visuel.",
+  ref: "Prasad & Bainbridge (2022), Psychological Science.",
+  lesson: "Des millions de gens partagent le même faux souvenir. L'IA apprend sur ce que les humains écrivent : elle peut répéter nos erreurs collectives." },
+
+{ n: 65, cat: "Très drôle : mémoire et attention", emoji: "👀", title: "Les mots inconnus", dur: "3 min",
+  steps: [ FL(["ZORBAK", "MILUNE", "ZORBAK", "TREFANO", "ZORBAK", "MILUNE", "KADOLI", "ZORBAK", "MILUNE", "ZORBAK", "VESTRA", "MILUNE", "ZORBAK"], 700, "Regarde ces mots…"),
+    M("Lequel serait le meilleur nom pour une start-up ?", ["TREFANO", "ZORBAK", "VESTRA", "MILUNE", "KADOLI"], "c"),
+    R(s => `<h2>Tu as choisi ${s.ans.c_txt}</h2><p>ZORBAK est apparu <b>6 fois</b>, MILUNE 4 fois, les autres 1 seule fois. ${[1, 3].includes(s.ans.c) ? "Tu as choisi un mot que tu avais vu souvent : c'est l'effet de simple exposition !" : "Tu as résisté ! En moyenne, on préfère les mots qu'on a vus le plus souvent."}</p>`) ],
+  theory: "Plus on voit quelque chose, plus on l'aime, même des mots sans signification : c'est l'effet de simple exposition.",
+  ref: "Zajonc (1968).",
+  lesson: "À force de lire le style de l'IA, on finit par le trouver normal, puis bon. Garde ton propre style." },
+
+{ n: 66, cat: "Très drôle : mémoire et attention", emoji: "🪙", title: "Pile ou face", dur: "3 min",
+  steps: [ M("Quelle série de 6 lancers est la plus probable ?", ["P P P P P P", "P F F P F P", "Les deux pareil"], "s", 2, "Chaque série précise a exactement la même probabilité : 1 sur 64."),
+    { t: "flips" } ],
+  theory: "On croit qu'une petite série de hasard doit « ressembler » au hasard, et on se méfie des séries trop régulières : c'est la loi des petits nombres.",
+  ref: "Tversky & Kahneman (1971).",
+  lesson: "Notre intuition du hasard est fausse. Quand l'IA voit une « tendance » dans 10 chiffres, demande-lui : est-ce du hasard ?" },
+
+{ n: 67, cat: "Très drôle : mémoire et attention", emoji: "🍸", title: "Le cocktail party", dur: "2 min", prof: true,
+  steps: [ TM("<h2>Discute avec ton voisin</h2><p>Parle de ta série préférée, à voix normale.</p>", 60),
+    M("Pendant la discussion, as-tu entendu ton prénom ?", ["Oui !", "Non"], "p"),
+    T("<h2>Ton cerveau filtre… sauf l'essentiel</h2><p>Le prof prononçait des prénoms à voix basse. Dans le brouhaha, on filtre presque tout, mais on repère souvent son propre prénom.</p>") ],
+  theory: "Dans une conversation bruyante, on filtre le reste, mais on entend souvent son prénom prononcé ailleurs : c'est l'effet cocktail party.",
+  ref: "Cherry (1953) ; Moray (1959).",
+  lesson: "Ton cerveau retient ce qui te parle, pas forcément ce qui est important. Avec l'IA aussi : vérifie que tu as retenu l'essentiel." }
+
+];
+
+
+
+/* =========================================================
+   INSEEClap — la couche « en direct » (Firebase Realtime Database)
+   ?prof          → écran du prof (QR, lancement, résultats en direct)
+   ?s=1234        → téléphone étudiant connecté à la session 1234
+   (rien)         → mode libre, sans connexion
+   ========================================================= */
+const DB = "https://inseeclap-default-rtdb.europe-west1.firebasedatabase.app";   // adresse de la base
+const PARAMS = new URLSearchParams(location.search);                             // paramètres de l'adresse
+let LIVE = null;                                                                  // session en cours côté étudiant
+const UID = store.get("labo_uid") || (() => { const u = "u" + Math.random().toString(36).slice(2, 10); store.set("labo_uid", u); return u; })(); // identifiant anonyme du téléphone
+const joinUrl = code => location.origin + location.pathname + "?s=" + code;      // lien que les étudiants scannent
+
+// Libellés des groupes A / B pour l'écran du prof
+const GL = { 2: ["a vu « 9 ans »", "a vu « 140 ans »"], 10: ["a vu les exemples de l'IA", "sans exemple"], 11: ["a écrit son slogan", "slogan tout fait"],
+  12: ["a relu", "s'est testé"], 18: ["« emplois sauvés »", "« emplois perdus »"], 20: ["voyait 4 réponses « C »", "sans pression"],
+  22: ["a lu", "s'est demandé pourquoi"], 28: ["étiquette « IA »", "étiquette « prof »"], 32: ["« les contraires s'attirent »", "« qui se ressemble s'assemble »"],
+  33: ["« fracassées »", "« touchées »"], 40: ["sans contrainte", "avec « parapluie »"], 44: ["2 offres", "3 offres (leurre)"], 47: ["a choisi son numéro", "numéro imposé"] };
+
+// ---------- Aplatir les réponses pour la base (pas de . # $ [ ] / dans les clés) ----------
+function flat(o, pre = "", out = {}) {
+  for (const [k0, v] of Object.entries(o || {})) {
+    const k = (pre ? pre + "_" : "") + String(k0).replace(/[.#$\[\]\/]/g, "_");
+    if (v === null || v === undefined) continue;
+    if (Array.isArray(v)) { if (v.every(x => typeof x !== "object")) out[k] = v.slice(0, 20); }
+    else if (typeof v === "object") flat(v, k, out);
+    else if (typeof v === "number") { if (isFinite(v)) out[k] = Math.round(v * 1000) / 1000; }
+    else out[k] = String(v).slice(0, 300);
+  }
+  return out;
+}
+const put = (path, data) => fetch(`${DB}/${path}.json`, { method: "PUT", body: JSON.stringify(data) }).catch(() => {});
+const get = path => fetch(`${DB}/${path}.json`).then(r => r.json()).catch(() => null);
+
+// Écoute en direct d'un chemin de la base (flux d'événements Firebase)
+function listen(path, onChange) {
+  let es, timer;
+  const fire = () => { clearTimeout(timer); timer = setTimeout(onChange, 400); };          // regroupe les changements rapprochés
+  const open = () => {
+    try { es = new EventSource(`${DB}/${path}.json`); } catch (e) { return; }
+    es.addEventListener("put", fire); es.addEventListener("patch", fire);
+    es.onerror = () => { es.close(); setTimeout(open, 3000); };                        // reconnexion automatique
+  };
+  open();
+  return () => es && es.close();
+}
+
+/* ================= CÔTÉ ÉTUDIANT ================= */
+async function sendAnswers() {
+  if (!LIVE || !ACT) return;
+  await put(`sessions/${LIVE.code}/answers/a${ACT.n}/${UID}`, { t: Date.now(), g: S.g, ...flat(S.ans) });
+}
+
+function waiting(msg) {
+  clearTimers(); ACT = null;
+  $app.innerHTML = `<div class="center" style="margin-top:12vh"><div class="huge" style="font-size:2.6rem">INSEE<span style="color:var(--acc2)">Clap</span></div>
+    <div class="card"><p>✅ Connecté à la session <b>${esc(LIVE.code)}</b></p><p class="mut">${msg || "Le prof va lancer la prochaine activité… Garde cette page ouverte."}</p></div>
+    <div class="big">⏳</div></div>`;
+}
+
+function studentJoin(code) {
+  LIVE = { code, lastT: 0 };
+  put(`sessions/${code}/answers/_join/${UID}`, { t: Date.now() });                       // je signale ma présence
+  waiting();
+  const sync = async () => {
+    const st = await get(`sessions/${code}/state`);
+    if (!st || st.t === LIVE.lastT) return;
+    LIVE.lastT = st.t;
+    const a = ACTS.find(x => x.n === st.act);
+    if (a) start(a); else waiting();
+  };
+  listen(`sessions/${code}/state`, sync);
+  sync();
+}
+
+function askCode() {
+  $app.innerHTML = `<div class="center" style="margin-top:10vh"><div class="huge" style="font-size:2.6rem">INSEE<span style="color:var(--acc2)">Clap</span></div>
+    <div class="card"><h2>Code de la session</h2><input id="c" type="number" inputmode="numeric" placeholder="ex. 4827" style="text-align:center;font-size:1.6rem">
+    <button class="btn" id="j">Rejoindre</button></div><button class="btn ghost" id="free">Mode libre (sans prof)</button></div>`;
+  document.getElementById("j").onclick = () => { const c = document.getElementById("c").value.trim(); if (/^\d{4}$/.test(c)) { history.replaceState(null, "", "?s=" + c); studentJoin(c); } };
+  document.getElementById("free").onclick = home;
+}
+
+/* ================= CÔTÉ PROF ================= */
+// Récupère la liste des questions d'une activité (pour étiqueter les résultats)
+function meta(a) {
+  const items = {};
+  const scan = (st, g) => {
+    if (typeof st === "function") { try { st = st({ g, ans: {} }); } catch (e) { return; } }
+    if (!st || !st.k) return;
+    const q = String(typeof st.q === "function" ? "" : st.q || "").replace(/<[^>]+>/g, "");
+    const it = items[st.k] || (items[st.k] = { k: st.k, t: st.t, q, o: {}, c: st.c });
+    if (st.o && typeof st.o !== "function") it.o[g] = st.o;
+    if (!it.q && q) it.q = q;
+  };
+  a.steps.forEach(st => { scan(st, "A"); scan(st, "B"); });
+  return Object.values(items);
+}
+
+function profView() {
+  let code = PARAMS.get("s") || store.get("prof_code");
+  if (!/^\d{4}$/.test(code || "")) code = String(1000 + Math.floor(Math.random() * 9000));
+  store.set("prof_code", code);
+  let cur = null, reveal = false, stopA = null, answers = {}, joined = 0;
+  document.body.style.padding = "16px";
+  $app.style.maxWidth = "1400px";
+
+  const qrBox = (size) => { const d = document.createElement("div"); try { new QRCode(d, { text: joinUrl(code), width: size, height: size, colorDark: "#0b1020", colorLight: "#ffffff" }); } catch (e) { d.textContent = joinUrl(code); } return d; };
+
+  const shell = () => {
+    $app.innerHTML = `<div class="top" style="gap:16px;flex-wrap:wrap">
+        <div><span class="huge" style="font-size:2rem">INSEE<span style="color:var(--acc2)">Clap</span></span> <span class="mut">écran du prof</span></div>
+        <div class="card" style="margin:0;display:flex;gap:14px;align-items:center"><div id="qrs" style="background:#fff;padding:6px;border-radius:8px"></div>
+          <div><div class="mut">Code</div><div class="big" style="margin:0;letter-spacing:.15em">${code}</div><div class="mut" style="font-size:.75rem">${esc(joinUrl(code))}</div></div></div>
+        <div class="card center" style="margin:0"><div class="mut">Connectés</div><div class="big" style="margin:0" id="nj">${joined}</div></div>
+        <div><button class="btn" style="width:auto;padding:10px 16px" id="bigqr">Grand QR</button><button class="btn ghost" style="width:auto;padding:10px 16px" id="pause">Écran d'attente</button>
+          <button class="btn ghost" style="width:auto;padding:10px 16px" id="newc">Nouvelle session</button></div></div>
+      <div style="display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:16px">
+        <div class="card" style="max-height:75vh;overflow:auto" id="list"></div>
+        <div class="card" id="main"><h2>Choisis une activité à gauche, puis « Lancer sur les téléphones ».</h2></div></div>`;
+    document.getElementById("qrs").appendChild(qrBox(90));
+    document.getElementById("bigqr").onclick = showBigQR;
+    document.getElementById("pause").onclick = () => { put(`sessions/${code}/state`, { act: 0, step: 0, t: Date.now() }); };
+    document.getElementById("newc").onclick = () => { store.set("prof_code", ""); location.href = location.pathname + "?prof"; };
+    let html = "", cat = "";
+    ACTS.forEach(a => { if (a.cat !== cat) { cat = a.cat; html += `<div class="cat">${esc(cat)}</div>`; }
+      html += `<div class="chip" style="display:block;cursor:pointer;margin:4px 0" data-n="${a.n}">${a.n}. ${a.emoji} ${esc(a.title)}${a.prof ? " 👀" : ""}</div>`; });
+    const L = document.getElementById("list"); L.innerHTML = html;
+    L.querySelectorAll("[data-n]").forEach(d => d.onclick = () => select(+d.dataset.n));
+  };
+
+  const showBigQR = () => {
+    const ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;background:#0b1020;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;cursor:pointer";
+    ov.innerHTML = `<div class="huge" style="font-size:3rem">INSEE<span style="color:var(--acc2)">Clap</span></div><div id="qb" style="background:#fff;padding:16px;border-radius:16px"></div>
+      <div class="big" style="letter-spacing:.2em">Code : ${code}</div><div class="mut">${esc(joinUrl(code))} · clique pour fermer</div>`;
+    document.body.appendChild(ov); ov.querySelector("#qb").appendChild(qrBox(Math.min(420, innerHeight * 0.55))); ov.onclick = () => ov.remove();
+  };
+
+  const select = (n) => {
+    cur = ACTS.find(a => a.n === n); reveal = false; answers = {};
+    if (stopA) stopA();
+    stopA = listen(`sessions/${code}/answers/a${n}`, refresh);
+    refresh();
+  };
+
+  async function refresh() {
+    if (!cur) return;
+    answers = (await get(`sessions/${code}/answers/a${cur.n}`)) || {};
+    drawMain();
+  }
+
+  const bar = (label, n, tot, color, good) => `<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>${good ? "✅ " : ""}${label}</span><b>${n} (${tot ? Math.round(100 * n / tot) : 0} %)</b></div>
+    <div class="progress" style="height:14px"><i style="width:${tot ? 100 * n / tot : 0}%;background:${color}"></i></div></div>`;
+  const mean = arr => arr.length ? (arr.reduce((s, x) => s + x, 0) / arr.length) : NaN;
+  const fmt = x => isNaN(x) ? "–" : (Math.round(x * 10) / 10).toString().replace(".", ",");
+
+  function drawMain() {
+    const M = document.getElementById("main"); if (!M || !cur) return;
+    const rows = Object.values(answers);
+    const gl = GL[cur.n] || ["Groupe A", "Groupe B"];
+    let h = `<div class="top"><h2>${cur.n}. ${cur.emoji} ${esc(cur.title)}</h2><span class="mut">${cur.dur || ""}</span></div>
+      <div class="row" style="gap:10px"><button class="btn" id="launch">🚀 Lancer sur les téléphones</button>
+      <button class="btn ghost" id="rev">${reveal ? "🙈 Masquer les résultats" : "📊 Révéler les résultats"}</button></div>
+      <div class="big">${rows.length} réponse${rows.length > 1 ? "s" : ""}</div>`;
+    if (!reveal) { h += `<p class="center mut">Les résultats sont masqués pour ne pas influencer la salle. Clique sur « Révéler » quand tout le monde a fini.</p>`; }
+    else {
+      const items = meta(cur); const seen = new Set();
+      items.forEach(it => {
+        seen.add(it.k); seen.add(it.k + "_txt");
+        const vals = rows.filter(r => r[it.k] !== undefined);
+        if (!vals.length) return;
+        h += `<div class="card"><b>${esc(it.q || it.k)}</b>`;
+        if (it.t === "mcq") {
+          const groups = cur.g ? ["A", "B"] : ["A"];
+          h += `<div style="display:grid;grid-template-columns:repeat(${groups.length},1fr);gap:16px">` + groups.map(g => {
+            const sub = cur.g ? vals.filter(r => r.g === g) : vals; const o = it.o[g] || it.o.A || [];
+            return `<div>${cur.g ? `<p class="mut">Groupe ${g} : ${esc(gl[g === "A" ? 0 : 1])} (${sub.length})</p>` : ""}${o.map((txt, j) =>
+              bar(String(txt).replace(/<[^>]+>/g, ""), sub.filter(r => r[it.k] === j).length, sub.length, j === it.c ? "var(--ok)" : "var(--acc)", j === it.c)).join("")}</div>`; }).join("") + `</div>`;
+        } else if (it.t === "multi") {
+          const o = it.o.A || [];
+          h += o.map((txt, j) => bar(txt, vals.filter(r => (r[it.k] || []).includes(j)).length, vals.length, "var(--acc2)")).join("");
+        } else if (it.t === "num" || it.t === "scale") {
+          const nums = r => r.map(x => +x[it.k]).filter(x => isFinite(x));
+          h += cur.g ? `<div class="row"><div class="center"><div class="mut">${esc(gl[0])}</div><div class="big">${fmt(mean(nums(vals.filter(r => r.g === "A"))))}</div></div>
+            <div class="center"><div class="mut">${esc(gl[1])}</div><div class="big">${fmt(mean(nums(vals.filter(r => r.g === "B"))))}</div></div></div><p class="center mut">moyennes</p>`
+            : `<div class="big">${fmt(mean(nums(vals)))}</div><p class="center mut">moyenne de la salle</p>`;
+        } else if (it.t === "free") {
+          h += `<div>${vals.slice(-24).map(r => `<span class="chip">${esc(r[it.k])}</span>`).join("")}</div>`;
+        }
+        h += `</div>`;
+      });
+      // Autres mesures chiffrées (mini-jeux : Stroop, temps, scores…)
+      const extra = {};
+      rows.forEach(r => Object.entries(r).forEach(([k, v]) => { if (!seen.has(k) && k !== "t" && k !== "g" && typeof v === "number") (extra[k] = extra[k] || []).push(v); }));
+      const ek = Object.keys(extra);
+      if (ek.length) h += `<div class="card"><b>Mesures des mini-jeux (moyennes de la salle)</b><table class="t">${ek.map(k => `<tr><td>${esc(k)}</td><td><b>${fmt(mean(extra[k]))}</b></td></tr>`).join("")}</table></div>`;
+    }
+    M.innerHTML = h;
+    document.getElementById("launch").onclick = () => put(`sessions/${code}/state`, { act: cur.n, step: 0, t: Date.now() });
+    document.getElementById("rev").onclick = () => { reveal = !reveal; drawMain(); };
+  }
+
+  shell();
+  // Nombre de téléphones connectés, en direct
+  const upJ = async () => { const j = await get(`sessions/${code}/answers/_join`); joined = j ? Object.keys(j).length : 0; const e = document.getElementById("nj"); if (e) e.textContent = joined; };
+  listen(`sessions/${code}/answers/_join`, upJ); upJ();
+}
+
+
+// ---------- Démarrage (lien direct #a12 possible) ----------
+(function boot() {
+  if (PARAMS.has("prof")) return profView();                         // écran du prof
+  if (/^\d{4}$/.test(PARAMS.get("s") || "")) return studentJoin(PARAMS.get("s")); // téléphone qui a scanné le QR
+  const m = (location.hash || "").match(/^#a(\d+)$/);
+  const a = m && ACTS.find(x => x.n === +m[1]);
+  a ? start(a) : askCode();
+})();
+</script>
+</body>
+</html>
