@@ -1222,19 +1222,35 @@ const get = path => fetch(`${DB}/${path}.json`).then(r => r.json()).catch(() => 
 // Indicateur de connexion : bandeau « Reconnexion… » si un flux est coupé
 const NET = new Set();
 const netShow = () => { try { document.body.classList.toggle("offline", NET.size > 0); } catch (e) {} };
-// Écoute en direct (flux Firebase), avec regroupement des changements et reconnexion
-function listen(path, onChange, delay = 350) {
-  let es, timer, dead = false;
-  const fire = () => { clearTimeout(timer); timer = setTimeout(onChange, delay); };
-  const open = () => {
-    if (dead) return;
-    try { es = new EventSource(`${DB}/${path}.json`); } catch (e) { return; }
-    es.addEventListener("put", fire); es.addEventListener("patch", fire);
-    es.onopen = () => { NET.delete(path); netShow(); };
-    es.onerror = () => { es.close(); NET.add(path); netShow(); setTimeout(open, 3000); };
+// Écoute en direct (flux Firebase).
+// Un navigateur n'ouvre que ~6 flux en direct par site : on partage donc UN SEUL flux par session
+// (« hub ») et on distribue chaque changement aux abonnés concernés.
+const HUBS = {};
+function makeHub(root) {
+  const hub = { subs: new Set(), es: null, dead: false };
+  const deliver = (changed) => hub.subs.forEach(s => { if (changed === null || (changed + "/").startsWith(s.p + "/") || (s.p + "/").startsWith(changed + "/")) s.fire(); });
+  const onEv = (kind) => (e) => {
+    let d = null; try { d = JSON.parse(e.data); } catch (x) {}
+    if (!d || typeof d.path !== "string") return deliver(null);
+    const base = d.path === "/" ? "" : d.path.replace(/\/$/, "");
+    if (kind === "patch" && d.data && typeof d.data === "object") Object.keys(d.data).forEach(k => deliver(base + "/" + k)); else deliver(base);
   };
-  open();
-  return () => { dead = true; es && es.close(); };
+  const open = () => {
+    if (hub.dead) return;
+    try { hub.es = new EventSource(`${DB}/${root}.json`); } catch (e) { return; }
+    hub.es.addEventListener("put", onEv("put")); hub.es.addEventListener("patch", onEv("patch"));
+    hub.es.onopen = () => { NET.delete(root); netShow(); };
+    hub.es.onerror = () => { hub.es.close(); NET.add(root); netShow(); setTimeout(open, 3000); };
+  };
+  hub.close = () => { hub.dead = true; hub.es && hub.es.close(); NET.delete(root); netShow(); };
+  open(); return hub;
+}
+function listen(path, onChange, delay = 350) {
+  const m = path.match(/^(sessions\/[^/]+)(\/.*)?$/); if (!m) return () => {};
+  const root = m[1], hub = HUBS[root] || (HUBS[root] = makeHub(root));
+  let timer; const sub = { p: m[2] || "", fire: () => { clearTimeout(timer); timer = setTimeout(onChange, delay); } };
+  hub.subs.add(sub);
+  return () => { clearTimeout(timer); hub.subs.delete(sub); if (!hub.subs.size) { hub.close(); delete HUBS[root]; } };
 }
 
 // Petite pluie de confettis (emojis)
