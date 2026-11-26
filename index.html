@@ -54,6 +54,92 @@
   .mark-ok { background:#173d28; } .mark-ko { background:#3d1717; }
   table.t { width:100%; border-collapse:collapse; font-size:.95rem; }
   table.t td { padding:6px; border-bottom:1px solid var(--line); }
+
+  /* ===================== INSEEClap v2 : design ===================== */
+  body { background: radial-gradient(1200px 600px at 10% -10%, #1b1f4a 0%, transparent 60%), radial-gradient(900px 500px at 110% 10%, #3a1240 0%, transparent 55%), var(--bg); background-attachment: fixed; }
+  .logo { font-weight: 800; letter-spacing: -.02em; color: #fff; } .logo b { background: linear-gradient(90deg, var(--acc2), var(--acc)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .card { background: rgba(21,28,51,.72); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .btn { transition: transform .08s, filter .2s; background: linear-gradient(90deg, var(--acc), #6ff0ff); }
+  .btn:active { transform: scale(.97); } .btn:hover { filter: brightness(1.08); }
+  .btn.sm { width: auto; display: inline-block; padding: 9px 14px; margin: 0; font-size: .9rem; }
+  .btn.ghost { background: rgba(255,255,255,.04); }
+  label { display: block; margin: 10px 0 4px; }
+  .pulse { animation: pls 1.6s ease-in-out infinite; } @keyframes pls { 50% { transform: scale(1.15); } }
+
+  /* --- Étudiant --- */
+  .me { display: flex; align-items: center; gap: 8px; padding: 6px 4px; } .me .av { font-size: 1.6rem; }
+  .kind { text-align: center; color: var(--acc2); font-weight: 800; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
+  h1.q { font-size: 1.35rem; text-align: center; margin: 10px 0 14px; }
+  .opts { display: grid; gap: 10px; }
+  .opt { display: flex; align-items: center; gap: 12px; text-align: left; padding: 16px; border-radius: 14px; border: 0; color: #fff; font: 600 1.05rem Inter, sans-serif; cursor: pointer; background: #1d2645; transition: transform .08s; }
+  .opt:active { transform: scale(.97); } .opt span { min-width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.18); font-weight: 800; }
+  .opt.c0 { background: linear-gradient(135deg,#0e7a91,#22b8d9); } .opt.c1 { background: linear-gradient(135deg,#8f1f86,#d93dcc); } .opt.c2 { background: linear-gradient(135deg,#9a7a10,#d9ad22); }
+  .opt.c3 { background: linear-gradient(135deg,#17823f,#2bd46b); } .opt.c4 { background: linear-gradient(135deg,#a3501f,#ff8c42); } .opt.c5 { background: linear-gradient(135deg,#4b36a8,#9b7bff); }
+  .opt.ranked { background: linear-gradient(135deg,#0e7a91,#22b8d9); }
+  .qtimer { height: 8px; background: #1d2645; border-radius: 99px; overflow: hidden; margin: 0 0 12px; } .qtimer i { display: block; height: 100%; background: linear-gradient(90deg,var(--ko),var(--yel)); transition: width .1s linear; }
+  .avs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; } .avb { font-size: 1.6rem; background: #1d2645; border: 2px solid transparent; border-radius: 12px; padding: 4px 6px; cursor: pointer; } .avb.sel { border-color: var(--acc); }
+  body.has-tb { padding-bottom: 140px; }
+  #tb { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(11,16,32,.94); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 8px 10px calc(env(safe-area-inset-bottom) + 8px); }
+  #tb .tb-r { display: flex; justify-content: space-around; } #tb .tb-r button { font-size: 1.6rem; background: none; border: 0; cursor: pointer; transition: transform .15s; } #tb .tb-r button.pop { transform: scale(1.6); }
+  #tb .tb-a { display: flex; gap: 8px; margin-top: 6px; } #tb .tb-a button { flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: #151c33; color: var(--txt); font: 600 .9rem Inter, sans-serif; cursor: pointer; }
+  #tb #lost.on { background: var(--ko); color: #fff; border-color: var(--ko); }
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 60; display: flex; align-items: flex-end; }
+  .sheet-in { background: var(--bg); width: 100%; max-height: 85vh; overflow: auto; border-radius: 20px 20px 0 0; padding: 16px; border-top: 1px solid var(--line); }
+  .qa { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: #151c33; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+  .qa.done { opacity: .5; } .qa.big { font-size: 1.3rem; padding: 16px 20px; }
+  .vote { background: #1d2645; border: 1px solid var(--line); color: var(--txt); border-radius: 10px; padding: 8px 10px; font-weight: 800; cursor: pointer; } .vote.on { background: var(--acc2); color: #fff; }
+  .aic { line-height: 2.1; } .sent { padding: 3px 6px; border-radius: 6px; cursor: pointer; border: 2px solid transparent; transition: background .2s; }
+  .sent.flag { background: rgba(255,61,242,.35); } .sent.bad { border-color: var(--ko); } .aic.big { font-size: 1.45rem; } .sent sup { color: var(--acc2); font-weight: 800; }
+  .reveal.good { border-color: var(--ok); box-shadow: 0 0 40px rgba(43,212,107,.35); } .reveal.bad { border-color: var(--ko); }
+  .show-green { border-color: var(--ok); box-shadow: 0 0 50px rgba(43,212,107,.35); } .show-orange { border-color: #ff8c42; box-shadow: 0 0 50px rgba(255,140,66,.35); } .show-red { border-color: var(--ko); box-shadow: 0 0 50px rgba(255,90,90,.35); }
+
+  /* --- Prof --- */
+  body.prof { padding: 0; } body.prof #app { max-width: none; }
+  .ph { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: rgba(11,16,32,.7); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 30; flex-wrap: wrap; }
+  .pcode { display: flex; align-items: center; gap: 10px; background: #151c33; border: 1px solid var(--line); border-radius: 14px; padding: 6px 12px; cursor: pointer; } .pcode #qrs { background: #fff; padding: 4px; border-radius: 6px; }
+  .code { font-weight: 800; font-size: 1.8rem; letter-spacing: .18em; }
+  .pstat { background: #151c33; border: 1px solid var(--line); border-radius: 14px; padding: 6px 14px; text-align: center; min-width: 96px; } .pstat .n { font-size: 1.6rem; font-weight: 800; }
+  .pstat.alert { border-color: var(--ko); animation: pls 1s infinite; } .gauge { height: 5px; background: #1d2645; border-radius: 99px; overflow: hidden; } .gauge i { display: block; height: 100%; width: 0; }
+  .pbtns { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pmain { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 90px); }
+  .side { border-right: 1px solid var(--line); padding: 12px; overflow: auto; max-height: calc(100vh - 90px); position: sticky; top: 90px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; } .tabs button { flex: 1 0 auto; background: #151c33; border: 1px solid var(--line); color: var(--mut); padding: 8px; border-radius: 10px; font: 600 .85rem Inter, sans-serif; cursor: pointer; }
+  .tabs button.on { background: linear-gradient(90deg, var(--acc2), #9b3dff); color: #fff; border-color: transparent; } .tabs b { background: var(--ko); color: #fff; border-radius: 99px; padding: 0 6px; font-size: .75rem; }
+  .dk { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; cursor: pointer; border: 1px solid transparent; margin: 2px 0; } .dk:hover { background: #151c33; } .dk.on { background: #151c33; border-color: var(--acc); }
+  .dk > span { font-size: 1.3rem; } .dk > div { flex: 1; font-size: .92rem; } .dk .x { opacity: .4; } .dk:hover .x { opacity: 1; }
+  .kgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .kgrid.big { grid-template-columns: repeat(4, 1fr); max-width: 900px; margin: 30px auto; }
+  .kb { background: #151c33; border: 1px solid var(--line); color: var(--txt); border-radius: 14px; padding: 12px 8px; cursor: pointer; font: 600 .85rem Inter, sans-serif; text-align: center; } .kb b { display: block; font-size: 1.7rem; margin-bottom: 4px; }
+  .kb:hover { border-color: var(--acc2); }
+  .stage { padding: 20px 28px; overflow: auto; } .stop { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  h1.st { font-size: 2.1rem; margin: 0 0 6px; line-height: 1.2; } .count { color: var(--mut); margin: 6px 0 14px; font-size: 1.1rem; }
+  .hero { text-align: center; padding: 6vh 0; color: var(--mut); font-size: 1.2rem; }
+  .hidden-res { text-align: center; padding: 30px; color: var(--mut); } .avwall { font-size: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; } .avwall span { animation: pop .4s; }
+  @keyframes pop { from { transform: scale(0); } }
+  .bar { margin: 14px 0; font-size: 1.3rem; } .bl { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; } .bt { height: 26px; background: #1d2645; border-radius: 10px; overflow: hidden; } .bt i { display: block; height: 100%; border-radius: 10px; transition: width .6s cubic-bezier(.2,1,.3,1); }
+  .cloud { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 22px; padding: 30px; min-height: 300px; font-weight: 800; } .cloud span { animation: pop .5s; }
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; } .post { background: #fff7c2; color: #222; border-radius: 6px; padding: 14px; font-size: 1.1rem; box-shadow: 0 6px 18px rgba(0,0,0,.3); transform: rotate(-.6deg); animation: pop .4s; }
+  .post:nth-child(2n) { transform: rotate(.8deg); background: #c9f7ff; } .post:nth-child(3n) { background: #ffd6f6; } .post .mut { color: #555; } .post.top { outline: 4px solid var(--yel); }
+  .hist { display: flex; align-items: flex-end; gap: 6px; height: 220px; margin-top: 16px; } .hist div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; } .hist i { width: 100%; background: linear-gradient(0deg, var(--acc2), var(--acc)); border-radius: 6px 6px 0 0; transition: height .6s; } .hist span { color: var(--mut); margin-top: 4px; }
+  .giant { font-size: 9rem; font-weight: 800; text-align: center; margin: 30px 0; } .giant.hurry { color: var(--ko); animation: pls 1s infinite; }
+  .nbar { position: relative; height: 40px; background: #1d2645; border-radius: 12px; overflow: hidden; } .nbar i { display: block; height: 100%; transition: width .1s; } .nbar s { position: absolute; top: 0; bottom: 0; width: 4px; background: #fff; }
+  .lights { display: flex; gap: 20px; justify-content: center; margin: 20px 0; } .light { width: 200px; height: 200px; border-radius: 50%; font-size: 4rem; border: 4px solid var(--line); background: #151c33; color: #fff; cursor: pointer; opacity: .45; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .light span { font-size: 1rem; font-weight: 800; } .light.on { opacity: 1; transform: scale(1.08); } .light.red.on { box-shadow: 0 0 60px var(--ko); } .light.orange.on { box-shadow: 0 0 60px #ff8c42; } .light.green.on { box-shadow: 0 0 60px var(--ok); }
+  .podium { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 14px; max-width: 760px; margin: 20px auto; text-align: center; }
+  .pod .pav { font-size: 3.4rem; } .pod .step { background: linear-gradient(180deg, var(--acc2), #6a1f8f); border-radius: 12px 12px 0 0; font-size: 2.6rem; font-weight: 800; margin-top: 8px; }
+  .pod.p1 .step { height: 180px; background: linear-gradient(180deg, var(--yel), #b8860b); } .pod.p2 .step { height: 130px; } .pod.p3 .step { height: 95px; background: linear-gradient(180deg, #ff8c42, #8a3c12); }
+  .qrov { position: fixed; inset: 0; background: rgba(11,16,32,.97); z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; cursor: pointer; }
+  #floats { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden; }
+  .float { position: absolute; bottom: -60px; font-size: 3rem; animation: flt 3s ease-out forwards; } @keyframes flt { to { transform: translateY(-85vh) scale(1.4); opacity: 0; } }
+  @media (max-width: 900px) { .pmain { grid-template-columns: 1fr; } .side { position: static; max-height: none; } .kgrid.big { grid-template-columns: 1fr 1fr; } .giant { font-size: 5rem; } }
+  /* v2.1 */
+  .dko { display: flex; gap: 2px; } .dko .x { padding: 2px 4px; font-size: .75rem; background: none; border: 0; color: inherit; cursor: pointer; }
+  .x.hide { background: none; border: 0; cursor: pointer; opacity: .35; font-size: .9rem; } .x.hide:hover { opacity: 1; }
+  body.pres .side { display: none; } body.pres .pmain { grid-template-columns: 1fr !important; } body.pres .pbtns .btn:not(#pres) { display: none; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #151c33; border: 1px solid var(--acc); color: #fff; padding: 12px 18px; border-radius: 14px; z-index: 1000; box-shadow: 0 10px 30px #0008; max-width: 90vw; }
+  body.offline::after { content: "📡 Connexion perdue — reconnexion…"; position: fixed; top: 0; left: 0; right: 0; background: var(--ko); color: #fff; text-align: center; padding: 6px; z-index: 2000; font-weight: 700; }
+  .bar.mine .bt i { background: var(--acc2); } .bar .bt i:not([style*="background"]) { background: var(--acc); }
+  @media (max-width: 900px) { body.prof .pmain { grid-template-columns: 1fr; } body.prof .ph { flex-wrap: wrap; gap: 8px; } }
+
 </style>
 </head>
 <body>
@@ -79,7 +165,7 @@ let S = null;       // réponses de l'étudiant pour cette activité
 let STEPS = [];     // étapes de l'activité
 let I = 0;          // numéro de l'étape en cours
 let TIMERS = [];    // minuteries à couper quand on change d'écran
-const clearTimers = () => { TIMERS.forEach(t => { clearTimeout(t); clearInterval(t); }); TIMERS = []; };
+const clearTimers = () => { TIMERS.forEach(t => { if (typeof t === "function") { try { t(); } catch (e) {} } else { clearTimeout(t); clearInterval(t); } }); TIMERS = []; };
 
 // ---------- Écran d'accueil ----------
 function home() {
@@ -1096,211 +1182,785 @@ const ACTS = [
 
 
 /* =========================================================
-   INSEEClap — la couche « en direct » (Firebase Realtime Database)
-   ?prof          → écran du prof (QR, lancement, résultats en direct)
-   ?s=1234        → téléphone étudiant connecté à la session 1234
-   (rien)         → mode libre, sans connexion
+   INSEEClap v2 — couche « en direct » (Firebase Realtime Database)
+   ?prof → écran du prof · ?s=1234 → téléphone étudiant · (rien) → rejoindre / mode libre
    ========================================================= */
-const DB = "https://inseeclap-default-rtdb.europe-west1.firebasedatabase.app";   // adresse de la base
-const PARAMS = new URLSearchParams(location.search);                             // paramètres de l'adresse
-let LIVE = null;                                                                  // session en cours côté étudiant
-const UID = store.get("labo_uid") || (() => { const u = "u" + Math.random().toString(36).slice(2, 10); store.set("labo_uid", u); return u; })(); // identifiant anonyme du téléphone
-const joinUrl = code => location.origin + location.pathname + "?s=" + code;      // lien que les étudiants scannent
+const DB = "https://inseeclap-default-rtdb.europe-west1.firebasedatabase.app";
+const PARAMS = new URLSearchParams(location.search);
+let LIVE = null;
+const UID = store.get("labo_uid") || (() => { const u = "u" + Math.random().toString(36).slice(2, 10); store.set("labo_uid", u); return u; })();
+const joinUrl = code => location.origin + location.pathname + "?s=" + code;
+const now = () => Date.now();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
-// Libellés des groupes A / B pour l'écran du prof
 const GL = { 2: ["a vu « 9 ans »", "a vu « 140 ans »"], 10: ["a vu les exemples de l'IA", "sans exemple"], 11: ["a écrit son slogan", "slogan tout fait"],
   12: ["a relu", "s'est testé"], 18: ["« emplois sauvés »", "« emplois perdus »"], 20: ["voyait 4 réponses « C »", "sans pression"],
   22: ["a lu", "s'est demandé pourquoi"], 28: ["étiquette « IA »", "étiquette « prof »"], 32: ["« les contraires s'attirent »", "« qui se ressemble s'assemble »"],
   33: ["« fracassées »", "« touchées »"], 40: ["sans contrainte", "avec « parapluie »"], 44: ["2 offres", "3 offres (leurre)"], 47: ["a choisi son numéro", "numéro imposé"] };
 
-// ---------- Aplatir les réponses pour la base (pas de . # $ [ ] / dans les clés) ----------
+// Pseudos et avatars rigolos
+const AVATARS = ["🥐", "🦊", "🐙", "🦉", "🐼", "🦄", "🐸", "🐯", "🐨", "🦖", "🐝", "🐧", "🦁", "🐳", "🍕", "🚀", "🎧", "🌵", "🍩", "⚡"];
+const NOUNS = ["Canelé", "Renard", "Pieuvre", "Hibou", "Panda", "Licorne", "Grenouille", "Tigre", "Koala", "Dino", "Abeille", "Pingouin", "Lion", "Baleine", "Pizza", "Fusée", "Casque", "Cactus", "Donut", "Éclair"];
+const ADJS = ["Rusé", "Curieux", "Turbo", "Zen", "Malin", "Cosmique", "Rapide", "Sage", "Électrique", "Joyeux", "Audacieux", "Mystère"];
+const randomPseudo = () => { const k = Math.floor(Math.random() * NOUNS.length); return { name: NOUNS[k] + " " + pick(ADJS), av: AVATARS[k] }; };
+
 function flat(o, pre = "", out = {}) {
   for (const [k0, v] of Object.entries(o || {})) {
     const k = (pre ? pre + "_" : "") + String(k0).replace(/[.#$\[\]\/]/g, "_");
     if (v === null || v === undefined) continue;
-    if (Array.isArray(v)) { if (v.every(x => typeof x !== "object")) out[k] = v.slice(0, 20); }
+    if (Array.isArray(v)) { if (v.every(x => typeof x !== "object")) out[k] = v.slice(0, 30); }
     else if (typeof v === "object") flat(v, k, out);
     else if (typeof v === "number") { if (isFinite(v)) out[k] = Math.round(v * 1000) / 1000; }
-    else out[k] = String(v).slice(0, 300);
+    else out[k] = String(v).slice(0, 400);
   }
   return out;
 }
 const put = (path, data) => fetch(`${DB}/${path}.json`, { method: "PUT", body: JSON.stringify(data) }).catch(() => {});
 const get = path => fetch(`${DB}/${path}.json`).then(r => r.json()).catch(() => null);
 
-// Écoute en direct d'un chemin de la base (flux d'événements Firebase)
-function listen(path, onChange) {
-  let es, timer;
-  const fire = () => { clearTimeout(timer); timer = setTimeout(onChange, 400); };          // regroupe les changements rapprochés
+// Indicateur de connexion : bandeau « Reconnexion… » si un flux est coupé
+const NET = new Set();
+const netShow = () => { try { document.body.classList.toggle("offline", NET.size > 0); } catch (e) {} };
+// Écoute en direct (flux Firebase), avec regroupement des changements et reconnexion
+function listen(path, onChange, delay = 350) {
+  let es, timer, dead = false;
+  const fire = () => { clearTimeout(timer); timer = setTimeout(onChange, delay); };
   const open = () => {
+    if (dead) return;
     try { es = new EventSource(`${DB}/${path}.json`); } catch (e) { return; }
     es.addEventListener("put", fire); es.addEventListener("patch", fire);
-    es.onerror = () => { es.close(); setTimeout(open, 3000); };                        // reconnexion automatique
+    es.onopen = () => { NET.delete(path); netShow(); };
+    es.onerror = () => { es.close(); NET.add(path); netShow(); setTimeout(open, 3000); };
   };
   open();
-  return () => es && es.close();
+  return () => { dead = true; es && es.close(); };
 }
+
+// Petite pluie de confettis (emojis)
+function confetti(n = 40) {
+  for (let i = 0; i < n; i++) {
+    const e = document.createElement("div");
+    e.textContent = pick(["🎉", "✨", "🎊", "⭐", "💥"]);
+    e.style.cssText = `position:fixed;left:${Math.random() * 100}vw;top:-40px;font-size:${18 + Math.random() * 22}px;z-index:999;pointer-events:none;transition:transform ${1.6 + Math.random()}s cubic-bezier(.2,.6,.4,1),opacity 2.6s`;
+    document.body.appendChild(e);
+    requestAnimationFrame(() => { e.style.transform = `translate(${(Math.random() - .5) * 200}px,${innerHeight + 80}px) rotate(${Math.random() * 720}deg)`; e.style.opacity = "0.2"; });
+    setTimeout(() => e.remove(), 2800);
+  }
+}
+
+// Logo
+const LOGO = (s = 1) => `<span class="logo" style="font-size:${2 * s}rem">INSEE<b>Clap</b></span>`;
 
 /* ================= CÔTÉ ÉTUDIANT ================= */
-async function sendAnswers() {
+let ME = store.get("labo_me", null);          // { name, av }
+let CUR = null;                                // interaction en cours (état reçu du prof)
+let MYANS = {};                                // mes réponses par interaction
+
+async function sendAnswers() {                 // réponses d'une activité du Labo
   if (!LIVE || !ACT) return;
-  await put(`sessions/${LIVE.code}/answers/a${ACT.n}/${UID}`, { t: Date.now(), g: S.g, ...flat(S.ans) });
+  await put(`sessions/${LIVE.code}/answers/a${ACT.n}/${UID}`, { t: now(), g: S.g, name: ME?.name || "", ...flat(S.ans) });
+}
+const answer = (key, data) => { MYANS[key] = data; return put(`sessions/${LIVE.code}/answers/${key}/${UID}`, { t: now(), name: ME?.name || "", av: ME?.av || "", ...data }); };
+
+// ---------- Barre d'outils fixe (réactions, je suis perdu, questions) ----------
+function toolbar() {
+  if (document.getElementById("tb")) return;
+  const tb = document.createElement("div"); tb.id = "tb";
+  tb.innerHTML = `<div class="tb-r">${["👏", "😂", "😮", "❤️", "🤯", "🔥"].map(e => `<button data-e="${e}">${e}</button>`).join("")}</div>
+    <div class="tb-a"><button id="lost">🆘 Je suis perdu</button><button id="ask">❓ Question</button></div>`;
+  document.body.appendChild(tb); document.body.classList.add("has-tb");
+  tb.querySelectorAll("[data-e]").forEach(b => b.onclick = () => {
+    put(`sessions/${LIVE.code}/answers/_react/${UID}`, { t: now(), e: b.dataset.e }); vib(15);
+    b.classList.add("pop"); setTimeout(() => b.classList.remove("pop"), 300);
+  });
+  let lost = 0;
+  const L = document.getElementById("lost");
+  L.onclick = () => { lost = 1 - lost; L.classList.toggle("on", !!lost); L.textContent = lost ? "✋ Perdu (touche si ça va mieux)" : "🆘 Je suis perdu";
+    put(`sessions/${LIVE.code}/answers/_lost/${UID}`, { t: now(), v: lost }); vib(20); };
+  document.getElementById("ask").onclick = qaPanel;
 }
 
+// ---------- Questions anonymes au prof, avec votes ----------
+async function qaPanel() {
+  const ov = document.createElement("div"); ov.className = "sheet";
+  ov.innerHTML = `<div class="sheet-in"><div class="top"><h2>❓ Questions au prof</h2><button class="x" id="cl">Fermer ✕</button></div>
+    <textarea id="qq" placeholder="Ta question (anonyme si tu veux)…" maxlength="280"></textarea>
+    <label class="mut"><input type="checkbox" id="anon" checked> Anonyme</label>
+    <button class="btn" id="qs">Envoyer</button><div id="ql" class="mut">Chargement…</div></div>`;
+  document.body.appendChild(ov);
+  document.getElementById("cl").onclick = () => { stop(); ov.remove(); };
+  const myVotes = new Set(store.get("qa_votes_" + LIVE.code, []));
+  const draw = async () => {
+    const hid = ((await get(`sessions/${LIVE.code}/answers/_hidden/prof`)) || {}).ids || [];
+    const qs = (await get(`sessions/${LIVE.code}/answers/_qa`)) || {}, vs = (await get(`sessions/${LIVE.code}/answers/_qav`)) || {}, done = (await get(`sessions/${LIVE.code}/answers/_qadone/prof`)) || {};
+    const cnt = {}; Object.values(vs).forEach(v => (v.ids || []).forEach(id => cnt[id] = (cnt[id] || 0) + 1));
+    const list = Object.entries(qs).filter(([id]) => !hid.includes("qa/" + id)).map(([id, q]) => ({ id, ...q, n: cnt[id] || 0, ok: (done.ids || []).includes(id) })).sort((a, b) => b.n - a.n || b.t - a.t);
+    const el = document.getElementById("ql"); if (!el) return;
+    el.innerHTML = list.length ? list.map(q => `<div class="qa ${q.ok ? "done" : ""}"><div>${esc(q.q)}<div class="mut">${q.anon ? "Anonyme" : esc(q.name)}${q.ok ? " · ✅ répondu" : ""}</div></div>
+      <button class="vote ${myVotes.has(q.id) ? "on" : ""}" data-id="${esc(q.id)}">▲ ${q.n}</button></div>`).join("") : "Aucune question pour l'instant.";
+    el.querySelectorAll("[data-id]").forEach(b => b.onclick = () => { const id = b.dataset.id; myVotes.has(id) ? myVotes.delete(id) : myVotes.add(id);
+      store.set("qa_votes_" + LIVE.code, [...myVotes]); put(`sessions/${LIVE.code}/answers/_qav/${UID}`, { t: now(), ids: [...myVotes] }); draw(); });
+  };
+  const stop = listen(`sessions/${LIVE.code}/answers/_qa`, draw);
+  document.getElementById("qs").onclick = async () => {
+    const q = document.getElementById("qq").value.trim(); if (!q) return;
+    await put(`sessions/${LIVE.code}/answers/_qa/${UID}_${now()}`, { t: now(), q, name: ME.name, anon: document.getElementById("anon").checked ? 1 : 0 });
+    document.getElementById("qq").value = ""; vib(20); draw();
+  };
+  draw();
+}
+
+// ---------- Écrans de base ----------
+function header() { return `<div class="me"><span class="av">${esc(ME?.av || "🙂")}</span><b>${esc(ME?.name || "")}</b><span class="mut">· session ${esc(LIVE.code)}</span></div>`; }
+
 function waiting(msg) {
-  clearTimers(); ACT = null;
-  $app.innerHTML = `<div class="center" style="margin-top:12vh"><div class="huge" style="font-size:2.6rem">INSEE<span style="color:var(--acc2)">Clap</span></div>
-    <div class="card"><p>✅ Connecté à la session <b>${esc(LIVE.code)}</b></p><p class="mut">${msg || "Le prof va lancer la prochaine activité… Garde cette page ouverte."}</p></div>
-    <div class="big">⏳</div></div>`;
+  clearTimers(); ACT = null; CUR = null;
+  $app.innerHTML = header() + `<div class="center" style="margin-top:8vh">${LOGO(1.3)}
+    <div class="card"><div class="big pulse">⏳</div><p>${msg || "Le prof va lancer la prochaine activité…"}</p><p class="mut">Garde cette page ouverte. Tu peux envoyer des réactions ou poser une question en bas de l'écran.</p></div></div>`;
+}
+
+function chooseIdentity(code, then) {
+  const p = ME || randomPseudo(); let av = p.av;
+  $app.innerHTML = `<div class="center" style="margin-top:6vh">${LOGO(1.4)}<p class="mut">Session ${esc(code)}</p>
+    <div class="card"><h2>Choisis ton pseudo</h2><input id="nm" type="text" maxlength="24" value="${esc(p.name)}" style="text-align:center;font-size:1.2rem">
+    <p class="mut">Pas ton vrai nom complet, un pseudo suffit 😉</p><div class="avs">${AVATARS.map(a => `<button class="avb ${a === av ? "sel" : ""}" data-a="${a}">${a}</button>`).join("")}</div>
+    <button class="btn" id="go">C'est parti ! 🚀</button></div></div>`;
+  $app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { av = b.dataset.a; $app.querySelectorAll(".avb").forEach(x => x.classList.toggle("sel", x === b)); });
+  document.getElementById("go").onclick = () => { ME = { name: (document.getElementById("nm").value.trim() || p.name).slice(0, 24), av }; store.set("labo_me", ME); then(); };
 }
 
 function studentJoin(code) {
-  LIVE = { code, lastT: 0 };
-  put(`sessions/${code}/answers/_join/${UID}`, { t: Date.now() });                       // je signale ma présence
-  waiting();
-  const sync = async () => {
-    const st = await get(`sessions/${code}/state`);
-    if (!st || st.t === LIVE.lastT) return;
-    LIVE.lastT = st.t;
-    const a = ACTS.find(x => x.n === st.act);
-    if (a) start(a); else waiting();
-  };
-  listen(`sessions/${code}/state`, sync);
-  sync();
+  LIVE = { code, lastT: 0, lastRv: 0 };
+  chooseIdentity(code, () => {
+    put(`sessions/${code}/answers/_join/${UID}`, { t: now(), name: ME.name, av: ME.av });
+    toolbar(); waiting();
+    const sync = async () => {
+      const st = await get(`sessions/${code}/state`);
+      if (!st) return;
+      if (st.t !== LIVE.lastT) { LIVE.lastT = st.t; LIVE.lastRv = st.rv || 0; route(st); }
+      else if ((st.rv || 0) !== LIVE.lastRv) { LIVE.lastRv = st.rv || 0; CUR = st; onReveal(st); }
+    };
+    listen(`sessions/${code}/state`, sync, 150); sync();
+  });
 }
 
 function askCode() {
-  $app.innerHTML = `<div class="center" style="margin-top:10vh"><div class="huge" style="font-size:2.6rem">INSEE<span style="color:var(--acc2)">Clap</span></div>
-    <div class="card"><h2>Code de la session</h2><input id="c" type="number" inputmode="numeric" placeholder="ex. 4827" style="text-align:center;font-size:1.6rem">
-    <button class="btn" id="j">Rejoindre</button></div><button class="btn ghost" id="free">Mode libre (sans prof)</button></div>`;
-  document.getElementById("j").onclick = () => { const c = document.getElementById("c").value.trim(); if (/^\d{4}$/.test(c)) { history.replaceState(null, "", "?s=" + c); studentJoin(c); } };
+  $app.innerHTML = `<div class="center" style="margin-top:9vh">${LOGO(1.6)}<p class="mut">Le Labo du cerveau · interactions en direct</p>
+    <div class="card"><h2>Code de la session</h2><input id="c" type="number" inputmode="numeric" placeholder="ex. 4827" style="text-align:center;font-size:1.8rem;letter-spacing:.2em">
+    <button class="btn" id="j">Rejoindre</button></div><button class="btn ghost" id="free">🧠 Mode libre : les 67 expériences, sans prof</button>
+    <p class="mut" style="margin-top:20px">Tu es prof ? <a href="?prof" style="color:var(--acc)">Ouvrir l'écran prof</a></p></div>`;
+  const go = () => { const c = document.getElementById("c").value.trim(); if (/^\d{4}$/.test(c)) { history.replaceState(null, "", "?s=" + c); studentJoin(c); } };
+  document.getElementById("j").onclick = go; document.getElementById("c").onkeydown = e => { if (e.key === "Enter") go(); };
   document.getElementById("free").onclick = home;
 }
 
-/* ================= CÔTÉ PROF ================= */
-// Récupère la liste des questions d'une activité (pour étiqueter les résultats)
-function meta(a) {
-  const items = {};
-  const scan = (st, g) => {
-    if (typeof st === "function") { try { st = st({ g, ans: {} }); } catch (e) { return; } }
-    if (!st || !st.k) return;
-    const q = String(typeof st.q === "function" ? "" : st.q || "").replace(/<[^>]+>/g, "");
-    const it = items[st.k] || (items[st.k] = { k: st.k, t: st.t, q, o: {}, c: st.c });
-    if (st.o && typeof st.o !== "function") it.o[g] = st.o;
-    if (!it.q && q) it.q = q;
-  };
-  a.steps.forEach(st => { scan(st, "A"); scan(st, "B"); });
-  return Object.values(items);
+// ---------- Aiguillage selon ce que le prof lance ----------
+function route(st) {
+  vib([30, 40, 30]);
+  if (st.kind === "act" || (!st.kind && typeof st.act === "number")) { const a = ACTS.find(x => x.n === +st.act); return a ? start(a) : waiting(); }
+  if (st.kind === "wait" || !st.kind) return waiting();
+  CUR = st; renderItem(st);
+  if (st.rv) onReveal(st);                                  // arrivé après la révélation : on montre directement la correction
 }
+
+const thanks = (extra = "") => `<div class="card center"><div class="big">✅</div><p>Réponse envoyée !</p>${extra}<p class="mut">Regarde l'écran du prof…</p></div>`;
+
+function renderItem(st) {
+  clearTimers(); ACT = null;
+  const c = st.cfg || {}, key = st.act, K = st.kind;
+  const B = (h) => { $app.innerHTML = header() + `<div class="kind">${KIND_LABEL[K] || ""}</div>` + h; window.scrollTo(0, 0); };
+  if (MYANS[key] && !["show", "timer", "groups", "open"].includes(K)) return B(`<h1 class="q">${esc(c.q || "")}</h1>` + thanks());
+
+  if (K === "poll" || K === "quiz") {
+    const t0 = performance.now(); let tl = c.time || 0;
+    B(`<h1 class="q">${esc(c.q)}</h1>${K === "quiz" && tl ? `<div class="qtimer"><i id="qt" style="width:100%"></i></div>` : ""}
+      <div class="opts">${(c.o || []).map((x, j) => `<button class="opt c${j % 6}" data-j="${j}"><span>${"ABCDEF"[j]}</span>${esc(x)}</button>`).join("")}</div>`);
+    if (K === "quiz" && tl) { const end = (st.t || now()) + tl * 1000;
+      TIMERS.push(setInterval(() => { const left = Math.max(0, end - now()); const q = document.getElementById("qt"); if (q) q.style.width = (100 * left / (tl * 1000)) + "%";
+        if (!left) { clearTimers(); if (!MYANS[key]) B(`<h1 class="q">${esc(c.q)}</h1><div class="card center"><div class="big">⏰</div><p>Temps écoulé !</p></div>`); } }, 100)); }
+    $app.querySelectorAll("[data-j]").forEach(b => b.onclick = async () => {
+      const v = +b.dataset.j, ms = Math.round(performance.now() - t0); clearTimers();
+      if (K === "quiz" && c.bet) return betStep(key, c, v, ms, B);
+      if (K === "poll" && c.predict) return predictStep(key, c, v, B);
+      await answer(key, { v, ms }); B(`<h1 class="q">${esc(c.q)}</h1>` + thanks(`<p>Tu as choisi <b>${esc(c.o[v])}</b></p>`));
+    });
+  }
+  else if (K === "cloud") {
+    B(`<h1 class="q">${esc(c.q)}</h1><div class="card"><input id="w1" type="text" maxlength="25" placeholder="Mot 1"><input id="w2" type="text" maxlength="25" placeholder="Mot 2 (facultatif)" style="margin-top:8px"><input id="w3" type="text" maxlength="25" placeholder="Mot 3 (facultatif)" style="margin-top:8px"></div><button class="btn" id="ok">Envoyer ☁️</button>`);
+    document.getElementById("ok").onclick = async () => { const w = ["w1", "w2", "w3"].map(i => document.getElementById(i).value.trim()).filter(Boolean); if (!w.length) return; await answer(key, { w }); B(`<h1 class="q">${esc(c.q)}</h1>` + thanks()); };
+  }
+  else if (K === "open") openWall(st, B);
+  else if (K === "scale") {
+    const lo = c.lo ?? 0, hi = c.hi ?? 10, mid = Math.round((lo + hi) / 2);
+    B(`<h1 class="q">${esc(c.q)}</h1><div class="card"><div class="huge" id="sv">${mid}</div><input id="v" type="range" min="${lo}" max="${hi}" value="${mid}">
+      <div class="row mut"><span>${esc(c.loL || lo)}</span><span style="text-align:right">${esc(c.hiL || hi)}</span></div></div><button class="btn" id="ok">Valider</button>`);
+    const v = document.getElementById("v"); v.oninput = () => document.getElementById("sv").textContent = v.value;
+    document.getElementById("ok").onclick = async () => { await answer(key, { v: +v.value }); B(`<h1 class="q">${esc(c.q)}</h1>` + thanks(`<p>Ta réponse : <b>${v.value}</b></p>`)); };
+  }
+  else if (K === "rank") {
+    const order = [];
+    const draw = () => { B(`<h1 class="q">${esc(c.q)}</h1><p class="mut center">Touche les éléments dans ton ordre de préférence (1er = le plus important)</p>
+      <div class="opts">${(c.o || []).map((x, j) => { const p = order.indexOf(j); return `<button class="opt ${p >= 0 ? "ranked" : ""}" data-j="${j}"><span>${p >= 0 ? p + 1 : "·"}</span>${esc(x)}</button>`; }).join("")}</div>
+      <div class="row"><button class="btn ghost" id="rz">Recommencer</button><button class="btn" id="ok" ${order.length < (c.o || []).length ? "disabled" : ""}>Valider</button></div>`);
+      $app.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { const j = +b.dataset.j; if (!order.includes(j)) { order.push(j); vib(10); draw(); } });
+      document.getElementById("rz").onclick = () => { order.length = 0; draw(); };
+      document.getElementById("ok").onclick = async () => { await answer(key, { r: order }); B(`<h1 class="q">${esc(c.q)}</h1>` + thanks()); }; };
+    draw();
+  }
+  else if (K === "aicheck") {
+    const flags = new Set();
+    const draw = () => { B(`<h1 class="q">${esc(c.q || "Trouve les erreurs de l'IA")}</h1><p class="mut center">Touche les phrases que tu crois <b>fausses ou inventées</b> 🕵️</p>
+      <div class="card aic">${(c.s || []).map((x, j) => `<span class="sent ${flags.has(j) ? "flag" : ""}" data-j="${j}">${esc(x)}</span>`).join(" ")}</div>
+      <button class="btn" id="ok">Envoyer mes ${flags.size} signalement(s)</button>`);
+      $app.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { const j = +b.dataset.j; flags.has(j) ? flags.delete(j) : flags.add(j); vib(8); draw(); });
+      document.getElementById("ok").onclick = async () => { await answer(key, { f: [...flags] }); B(`<h1 class="q">Enquête envoyée 🕵️</h1>` + thanks()); }; };
+    draw();
+  }
+  else if (K === "show") B(`<div class="card center show-${esc(c.light || "none")}"><div class="huge">${esc(c.icon || "📣")}</div><h1>${esc(c.msg || "")}</h1></div>`);
+  else if (K === "timer") {
+    B(`<div class="card center"><p class="mut">${esc(c.label || "Minuteur")}</p><div class="huge" id="tm" style="font-size:4rem">--:--</div></div>`);
+    TIMERS.push(setInterval(() => { const s = Math.max(0, Math.round((c.end - now()) / 1000)); const e = document.getElementById("tm"); if (e) e.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); if (!s) { clearTimers(); vib([200, 100, 200]); } }, 250));
+  }
+  else if (K === "groups") {
+    const g = (c.map || {})[UID];
+    const mates = g ? Object.entries(c.map).filter(([u, x]) => x === g && u !== UID).map(([u]) => c.names?.[u] || "?") : [];
+    B(g ? `<div class="card center"><div class="huge">👥</div><h1>Tu es dans le groupe ${g}</h1><p>Avec : <b>${mates.map(esc).join(", ") || "personne d'autre"}</b></p></div>`
+        : `<div class="card center"><p>Tu n'es dans aucun groupe (tu t'es connecté après le tirage).</p></div>`);
+  }
+  else if (K === "winner") {
+    const me = c.uid === UID;
+    B(`<div class="card center"><div class="huge">${me ? "🎯" : "🎡"}</div><h1>${me ? "C'est toi !" : esc(c.name) + " a été tiré au sort"}</h1></div>`); if (me) { confetti(); vib([100, 50, 100]); }
+  }
+  else waiting();
+}
+
+const KIND_LABEL = { poll: "📊 Sondage", quiz: "⚡ Quiz", cloud: "☁️ Nuage de mots", open: "💡 Mur d'idées", scale: "🎚️ Échelle", rank: "🏆 Classement", aicheck: "🕵️ Détecteur d'hallucinations", show: "📣 Consigne", timer: "⏱️ Minuteur", groups: "👥 Groupes", winner: "🎡 Tirage au sort" };
+
+// Quiz avec mise (pari de confiance)
+function betStep(key, c, v, ms, B) {
+  B(`<h1 class="q">${esc(c.q)}</h1><div class="card center"><p>Tu as répondu <b>${esc(c.o[v])}</b></p><h2>Combien tu paries ? 🎲</h2>
+    <p class="mut">Bonne réponse : points × mise. Mauvaise réponse : tu perds des points si tu as misé gros.</p></div>
+    <div class="opts">${[[1, "😐 Pas sûr (×1)"], [2, "🙂 Plutôt sûr (×2)"], [3, "😎 Certain (×3)"]].map(([m, l]) => `<button class="opt" data-m="${m}">${l}</button>`).join("")}</div>`);
+  $app.querySelectorAll("[data-m]").forEach(b => b.onclick = async () => { await answer(key, { v, ms, bet: +b.dataset.m }); B(`<h1 class="q">${esc(c.q)}</h1>` + thanks(`<p>Mise : ×${b.dataset.m}</p>`)); });
+}
+// Sondage + « prédis la salle »
+function predictStep(key, c, v, B) {
+  B(`<h1 class="q">${esc(c.q)}</h1><div class="card"><p>Tu as choisi <b>${esc(c.o[v])}</b>.</p><h2>🔮 Selon toi, quel % de la salle a choisi comme toi ?</h2>
+    <div class="huge" id="pv">50 %</div><input id="p" type="range" min="0" max="100" value="50"></div><button class="btn" id="ok">Valider ma prédiction</button>`);
+  const p = document.getElementById("p"); p.oninput = () => document.getElementById("pv").textContent = p.value + " %";
+  document.getElementById("ok").onclick = async () => { await answer(key, { v, p: +p.value }); B(`<h1 class="q">${esc(c.q)}</h1>` + thanks(`<p>Ta prédiction : <b>${p.value} %</b></p>`)); };
+}
+// Mur d'idées : écrire puis aimer les idées des autres
+function openWall(st, B) {
+  const c = st.cfg || {}, key = st.act;
+  const likes = new Set(store.get("likes_" + key, []));
+  const draw = async () => {
+    const all = (await get(`sessions/${LIVE.code}/answers/${key}`)) || {};
+    const hid = ((await get(`sessions/${LIVE.code}/answers/_hidden/prof`)) || {}).ids || [];
+    const ideas = Object.entries(all).filter(([u]) => u !== UID && !hid.includes(key + "/" + u)).map(([u, a]) => ({ u, ...a })).sort((a, b) => b.t - a.t).slice(0, 40);
+    const W = document.getElementById("wall"); if (!W) return;
+    W.innerHTML = ideas.length ? ideas.map(i => `<div class="qa"><div>${esc(i.txt)}<div class="mut">${esc(i.av || "")} ${esc(i.name || "")}</div></div><button class="vote ${likes.has(i.u) ? "on" : ""}" data-u="${esc(i.u)}">❤️</button></div>`).join("") : `<p class="mut">Les idées des autres apparaîtront ici.</p>`;
+    W.querySelectorAll("[data-u]").forEach(b => b.onclick = () => { const u = b.dataset.u; likes.has(u) ? likes.delete(u) : likes.add(u); store.set("likes_" + key, [...likes]);
+      put(`sessions/${LIVE.code}/answers/${key}_likes/${UID}`, { t: now(), ids: [...likes] }); vib(8); draw(); });
+  };
+  B(`<h1 class="q">${esc(c.q)}</h1>${MYANS[key] ? `<div class="card">✅ Ton idée : <b>${esc(MYANS[key].txt)}</b></div>` : `<div class="card"><textarea id="tx" maxlength="200" placeholder="Ton idée…"></textarea><button class="btn" id="ok">Publier 💡</button></div>`}
+    <h2>❤️ Aime les meilleures idées</h2><div id="wall"></div>`);
+  const ok = document.getElementById("ok");
+  if (ok) ok.onclick = async () => { const txt = document.getElementById("tx").value.trim(); if (!txt) return; await answer(key, { txt }); openWall(st, B); };
+  const stop = listen(`sessions/${LIVE.code}/answers/${key}`, draw), stopH = listen(`sessions/${LIVE.code}/answers/_hidden`, draw);
+  TIMERS.push(stop, stopH); draw();
+}
+
+// Révélation (le prof affiche la bonne réponse)
+async function onReveal(st) {
+  const c = st.cfg || {}, my = MYANS[st.act];
+  if (["poll", "scale", "rank"].includes(st.kind) && st.rv) {      // sondage / échelle / classement : on montre les résultats de la salle
+    const rows = Object.values((await get(`sessions/${LIVE.code}/answers/${st.act}`)) || {}); const n = rows.length;
+    if (CUR !== st && CUR && CUR.t !== st.t) return;
+    let h = "";
+    if (st.kind === "poll") h = (c.o || []).map((o, j) => { const k = rows.filter(r => r.v === j).length, p = n ? Math.round(100 * k / n) : 0;
+      return `<div class="bar ${my && my.v === j ? "mine" : ""}"><div class="bl"><span>${my && my.v === j ? "👉 " : ""}${esc(o)}</span><b>${p} %</b></div><div class="bt"><i style="width:${p}%"></i></div></div>`; }).join("")
+      + (my && my.p !== undefined ? `<p class="mut">🔮 Tu avais prédit ${my.p} % ; en vrai : ${n ? Math.round(100 * rows.filter(r => r.v === my.v).length / n) : 0} %.</p>` : "");
+    else if (st.kind === "scale") { const vals = rows.map(r => r.v).filter(x => typeof x === "number"); const m = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+      h = `<div class="huge">${String(Math.round(m * 10) / 10).replace(".", ",")}</div><p class="center mut">moyenne de la salle${my ? ` · toi : <b>${my.v}</b>` : ""}</p>`; }
+    else { const k = (c.o || []).length; h = (c.o || []).map((x, j) => ({ x, s: rows.reduce((t, r) => { const p = (r.r || []).indexOf(j); return t + (p >= 0 ? k - p : 0); }, 0) })).sort((a, b) => b.s - a.s)
+      .map((o, i) => `<div class="bar"><div class="bl"><span>${["🥇", "🥈", "🥉"][i] || (i + 1) + "."} ${esc(o.x)}</span></div></div>`).join(""); }
+    $app.innerHTML = header() + `<div class="kind">📊 Résultats de la salle (${n})</div><h1 class="q">${esc(c.q || "")}</h1><div class="card">${h}</div>`;
+    return;
+  }
+  if (st.kind === "quiz" && st.c !== undefined) {
+    const ok = my && my.v === st.c;
+    $app.innerHTML = header() + `<div class="card center reveal ${ok ? "good" : "bad"}"><div class="huge">${ok ? "🎉" : my ? "😬" : "⏰"}</div>
+      <h1>${ok ? "Bonne réponse !" : my ? "Raté…" : "Pas de réponse"}</h1><p>La bonne réponse : <b>${esc((c.o || [])[st.c])}</b></p>${my && my.bet ? `<p class="mut">Ta mise : ×${my.bet}</p>` : ""}</div>`;
+    if (ok) { confetti(); vib([60, 40, 60]); } else vib(200);
+  } else if (st.kind === "aicheck" && st.bad) {
+    const f = new Set((my && my.f) || []), bad = new Set(st.bad);
+    const found = [...bad].filter(j => f.has(j)).length, falseA = [...f].filter(j => !bad.has(j)).length;
+    $app.innerHTML = header() + `<div class="card center"><div class="huge">🕵️</div><h1>${found}/${bad.size} hallucination(s) trouvée(s)</h1>${falseA ? `<p class="mut">${falseA} phrase(s) vraie(s) accusée(s) à tort</p>` : ""}</div>
+      <div class="card aic">${(c.s || []).map((x, j) => `<span class="sent ${bad.has(j) ? "bad" : ""} ${f.has(j) ? "flag" : ""}">${esc(x)}</span>`).join(" ")}</div><p class="mut center">En rouge : les vraies erreurs de l'IA.</p>`;
+    if (found === bad.size && !falseA) confetti();
+  }
+}
+
+/* ================= CÔTÉ PROF ================= */
+// Types d'interactions disponibles dans le créateur
+const KINDS = [
+  ["poll", "📊", "Sondage", "Choix multiple, résultats en barres. Option « Prédis la salle »."],
+  ["quiz", "⚡", "Quiz chrono", "Bonne réponse, chrono, points et podium. Option « Pari de confiance »."],
+  ["cloud", "☁️", "Nuage de mots", "Chacun envoie 1 à 3 mots."],
+  ["open", "💡", "Mur d'idées", "Idées libres que la salle peut aimer ❤️."],
+  ["scale", "🎚️", "Échelle", "Curseur de 0 à 10 (ou autre), moyenne et répartition."],
+  ["rank", "🏆", "Classement", "Les étudiants ordonnent des éléments."],
+  ["aicheck", "🕵️", "Détecteur d'hallucinations", "Un texte d'IA : la salle repère les phrases fausses. Inédit !"],
+  ["show", "📣", "Consigne", "Un message ou un feu tricolore affiché sur tous les téléphones."]
+];
+
+// Préréglages pour ton show sur l'IA (modifiables)
+const PRESETS = [
+  { id: "p1", kind: "cloud", q: "En un mot : l'IA pour toi, c'est…" },
+  { id: "p2", kind: "poll", q: "Utilises-tu l'IA pour tes devoirs ?", o: ["Jamais", "Parfois", "Souvent", "Tout le temps 😅"], predict: true },
+  { id: "p3", kind: "scale", q: "À quel point fais-tu confiance aux réponses de l'IA ?", lo: 0, hi: 10, loL: "Pas du tout", hiL: "Totalement" },
+  { id: "p4", kind: "quiz", q: "Une IA qui invente une info avec aplomb, ça s'appelle…", o: ["Une hallucination", "Un bug", "Un deepfake", "Une fake news"], c: 0, time: 20, bet: true },
+  { id: "p5", kind: "quiz", q: "Le meilleur prompt pour réviser ?", o: ["« Fais mon devoir »", "« Résume le cours »", "« Pose-moi 5 questions sur ce chapitre »", "« Explique tout »"], c: 2, time: 20 },
+  { id: "p6", kind: "aicheck", q: "Voici la biographie d'un économiste écrite par une IA. Trouve les erreurs !",
+    s: ["Adam Smith est un philosophe et économiste écossais.", "Il a publié « La Richesse des nations » en 1776.", "Il est célèbre pour l'image de la « main invisible ».", "Il a reçu le prix Nobel d'économie en 1901.", "Il a enseigné à l'université de Glasgow.", "Il a fondé la banque HSBC en 1865."], bad: [3, 5] },
+  { id: "p7", kind: "rank", q: "Classe ces usages de l'IA, du plus utile au moins utile pour apprendre", o: ["Me poser des questions", "Résumer un cours", "Faire mon devoir à ma place", "M'expliquer une notion autrement"] },
+  { id: "p8", kind: "open", q: "Une règle d'or pour bien utiliser l'IA en cours ?" },
+  { id: "p9", kind: "show", msg: "Travail en binôme : 5 minutes", icon: "🟢", light: "green" }
+];
 
 function profView() {
   let code = PARAMS.get("s") || store.get("prof_code");
   if (!/^\d{4}$/.test(code || "")) code = String(1000 + Math.floor(Math.random() * 9000));
   store.set("prof_code", code);
-  let cur = null, reveal = false, stopA = null, answers = {}, joined = 0;
-  document.body.style.padding = "16px";
-  $app.style.maxWidth = "1400px";
+  document.body.classList.add("prof");
+  const P = `sessions/${code}/answers`;
+  let deck = store.get("inseeclap_deck", null) || PRESETS.slice();
+  const saveDeck = () => store.set("inseeclap_deck", deck);
+  let runs = store.get("runs_" + code, {});                    // nombre de lancements par interaction
+  let quizRuns = store.get("quizruns_" + code, []);            // historique des quiz (pour le classement)
+  let cur = null, curKey = null, reveal = false, stopCur = null, stopLikes = null, answers = {}, likes = {};
+  let people = {}, lost = {}, tab = "create", panel = null;    // panel : outil affiché sur la scène
+  let stateNow = null;
 
+  // ---------- Squelette ----------
+  $app.innerHTML = `<header class="ph">
+      <div>${LOGO(1.4)}</div>
+      <div class="pcode" id="pcode" title="Afficher le grand QR"><div id="qrs"></div><div><div class="mut">Rejoindre</div><div class="code">${code}</div></div></div>
+      <div class="pstat"><div class="mut">Connectés</div><div class="n" id="nj">0</div></div>
+      <div class="pstat" id="plost" title="Étudiants qui ont touché « Je suis perdu »"><div class="mut">🆘 Perdus</div><div class="n" id="nl">0</div><div class="gauge"><i id="gl"></i></div></div>
+      <div class="pbtns"><button class="btn sm" id="wait">⏸ Écran d'attente</button><button class="btn sm ghost" id="pres" title="Raccourci : P">🎬 Présentation</button><button class="btn sm ghost" id="fs">⛶ Plein écran</button><button class="btn sm ghost" id="csv" title="Toutes les réponses de la session dans un fichier Excel/CSV">📥 Export</button><button class="btn sm ghost" id="help" title="Raccourcis clavier">⌨️</button><button class="btn sm ghost" id="newc">🔄 Nouvelle session</button></div>
+    </header>
+    <div class="pmain"><nav class="side"><div class="tabs">
+        <button data-tab="create" class="on">➕ Créer</button><button data-tab="labo">🧠 Labo</button><button data-tab="tools">🧰 Outils</button>
+        <button data-tab="qa">❓ Q&R <b id="nq"></b></button><button data-tab="board">🏆 Podium</button></div><div id="side"></div></nav>
+      <section class="stage" id="stage"></section></div><div id="floats"></div>`;
   const qrBox = (size) => { const d = document.createElement("div"); try { new QRCode(d, { text: joinUrl(code), width: size, height: size, colorDark: "#0b1020", colorLight: "#ffffff" }); } catch (e) { d.textContent = joinUrl(code); } return d; };
+  document.getElementById("qrs").appendChild(qrBox(64));
+  document.getElementById("pcode").onclick = bigQR;
+  document.getElementById("wait").onclick = () => { setState({ act: "wait", step: 0, t: now(), kind: "wait" }); };
+  document.getElementById("fs").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+  document.getElementById("pres").onclick = () => document.body.classList.toggle("pres");
+  document.getElementById("csv").onclick = exportCSV;
+  document.getElementById("help").onclick = () => alert("Raccourcis clavier\n\nL : lancer\nEspace ou R : révéler / masquer\n→ ou N : interaction suivante\n← : précédente\nP : mode présentation (cache le menu)\nQ : grand QR code\nW : écran d'attente\nF : plein écran");
+  document.getElementById("newc").onclick = () => { store.set("prof_code", ""); location.href = location.pathname + "?prof"; };
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b)); drawSide(); });
+  const setState = (st) => { stateNow = st; return put(`sessions/${code}/state`, st); };
+  get(`sessions/${code}/state`).then(s => { if (s && !stateNow) { stateNow = s; drawStage(); } });   // reprise après rechargement
 
-  const shell = () => {
-    $app.innerHTML = `<div class="top" style="gap:16px;flex-wrap:wrap">
-        <div><span class="huge" style="font-size:2rem">INSEE<span style="color:var(--acc2)">Clap</span></span> <span class="mut">écran du prof</span></div>
-        <div class="card" style="margin:0;display:flex;gap:14px;align-items:center"><div id="qrs" style="background:#fff;padding:6px;border-radius:8px"></div>
-          <div><div class="mut">Code</div><div class="big" style="margin:0;letter-spacing:.15em">${code}</div><div class="mut" style="font-size:.75rem">${esc(joinUrl(code))}</div></div></div>
-        <div class="card center" style="margin:0"><div class="mut">Connectés</div><div class="big" style="margin:0" id="nj">${joined}</div></div>
-        <div><button class="btn" style="width:auto;padding:10px 16px" id="bigqr">Grand QR</button><button class="btn ghost" style="width:auto;padding:10px 16px" id="pause">Écran d'attente</button>
-          <button class="btn ghost" style="width:auto;padding:10px 16px" id="newc">Nouvelle session</button></div></div>
-      <div style="display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:16px">
-        <div class="card" style="max-height:75vh;overflow:auto" id="list"></div>
-        <div class="card" id="main"><h2>Choisis une activité à gauche, puis « Lancer sur les téléphones ».</h2></div></div>`;
-    document.getElementById("qrs").appendChild(qrBox(90));
-    document.getElementById("bigqr").onclick = showBigQR;
-    document.getElementById("pause").onclick = () => { put(`sessions/${code}/state`, { act: 0, step: 0, t: Date.now() }); };
-    document.getElementById("newc").onclick = () => { store.set("prof_code", ""); location.href = location.pathname + "?prof"; };
-    let html = "", cat = "";
-    ACTS.forEach(a => { if (a.cat !== cat) { cat = a.cat; html += `<div class="cat">${esc(cat)}</div>`; }
-      html += `<div class="chip" style="display:block;cursor:pointer;margin:4px 0" data-n="${a.n}">${a.n}. ${a.emoji} ${esc(a.title)}${a.prof ? " 👀" : ""}</div>`; });
-    const L = document.getElementById("list"); L.innerHTML = html;
-    L.querySelectorAll("[data-n]").forEach(d => d.onclick = () => select(+d.dataset.n));
-  };
-
-  const showBigQR = () => {
-    const ov = document.createElement("div");
-    ov.style.cssText = "position:fixed;inset:0;background:#0b1020;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;cursor:pointer";
-    ov.innerHTML = `<div class="huge" style="font-size:3rem">INSEE<span style="color:var(--acc2)">Clap</span></div><div id="qb" style="background:#fff;padding:16px;border-radius:16px"></div>
-      <div class="big" style="letter-spacing:.2em">Code : ${code}</div><div class="mut">${esc(joinUrl(code))} · clique pour fermer</div>`;
-    document.body.appendChild(ov); ov.querySelector("#qb").appendChild(qrBox(Math.min(420, innerHeight * 0.55))); ov.onclick = () => ov.remove();
-  };
-
-  const select = (n) => {
-    cur = ACTS.find(a => a.n === n); reveal = false; answers = {};
-    if (stopA) stopA();
-    stopA = listen(`sessions/${code}/answers/a${n}`, refresh);
-    refresh();
-  };
-
-  async function refresh() {
-    if (!cur) return;
-    answers = (await get(`sessions/${code}/answers/a${cur.n}`)) || {};
-    drawMain();
+  function bigQR() {
+    const ov = document.createElement("div"); ov.className = "qrov";
+    ov.innerHTML = `${LOGO(2.4)}<div id="qb" style="background:#fff;padding:18px;border-radius:20px"></div><div class="code" style="font-size:4rem">${code}</div>
+      <div class="mut">${esc(joinUrl(code))}</div><div class="big"><span id="qn">0</span> connectés</div><p class="mut">Clique pour fermer</p>`;
+    document.body.appendChild(ov); ov.querySelector("#qb").appendChild(qrBox(Math.min(380, innerHeight * 0.45)));
+    const t = setInterval(() => { const e = document.getElementById("qn"); if (e) e.textContent = Object.keys(people).length; else clearInterval(t); }, 500);
+    ov.onclick = () => ov.remove();
   }
 
-  const bar = (label, n, tot, color, good) => `<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>${good ? "✅ " : ""}${label}</span><b>${n} (${tot ? Math.round(100 * n / tot) : 0} %)</b></div>
-    <div class="progress" style="height:14px"><i style="width:${tot ? 100 * n / tot : 0}%;background:${color}"></i></div></div>`;
-  const mean = arr => arr.length ? (arr.reduce((s, x) => s + x, 0) / arr.length) : NaN;
+  // ---------- Panneau latéral ----------
+  function drawSide() {
+    const S2 = document.getElementById("side");
+    if (tab === "create") {
+      S2.innerHTML = `<p class="mut">Ta liste d'interactions. Clique pour afficher, puis « Lancer ».</p>
+        <div id="deck">${deck.map((it, i) => `<div class="dk ${cur && cur.id === it.id ? "on" : ""}" data-i="${i}"><span>${(KINDS.find(k => k[0] === it.kind) || [])[1] || "•"}</span><div>${esc(it.q || it.msg || "")}</div>
+          <span class="dko"><button class="x" data-up="${i}" title="Monter">▲</button><button class="x" data-dn="${i}" title="Descendre">▼</button><button class="x" data-dup="${i}" title="Dupliquer">⧉</button><button class="x" data-del="${i}" title="Supprimer">✕</button></span></div>`).join("")}</div>
+        <h3>Nouvelle interaction</h3><div class="kgrid">${KINDS.map(k => `<button class="kb" data-k="${k[0]}"><b>${k[1]}</b>${k[2]}</button>`).join("")}</div>
+        <div class="row" style="margin-top:10px"><button class="btn sm ghost" id="exj">💾 Sauver ma liste</button><button class="btn sm ghost" id="imj">📂 Charger une liste</button></div>
+        <button class="btn sm ghost" id="rst">Restaurer les exemples du show IA</button>`;
+      S2.querySelectorAll("[data-i]").forEach(d => d.onclick = (e) => { if (e.target.closest(".dko")) return; select(deck[+d.dataset.i]); });
+      S2.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if (!confirm("Supprimer cette interaction ?")) return; deck.splice(+b.dataset.del, 1); saveDeck(); drawSide(); });
+      const mv = (i, d) => { const j = i + d; if (j < 0 || j >= deck.length) return; [deck[i], deck[j]] = [deck[j], deck[i]]; saveDeck(); drawSide(); };
+      S2.querySelectorAll("[data-up]").forEach(b => b.onclick = () => mv(+b.dataset.up, -1));
+      S2.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => mv(+b.dataset.dn, 1));
+      S2.querySelectorAll("[data-dup]").forEach(b => b.onclick = () => { const i = +b.dataset.dup; const c = JSON.parse(JSON.stringify(deck[i])); c.id = "i" + now().toString(36); deck.splice(i + 1, 0, c); saveDeck(); drawSide(); });
+      document.getElementById("exj").onclick = () => download("inseeclap-liste.json", JSON.stringify(deck, null, 1), "application/json");
+      document.getElementById("imj").onclick = () => { const f = document.createElement("input"); f.type = "file"; f.accept = ".json,application/json";
+        f.onchange = () => { const rd = new FileReader(); rd.onload = () => { try { const d = JSON.parse(rd.result); if (!Array.isArray(d) || !d.every(x => x && x.id && KINDS.find(k => k[0] === x.kind))) throw 0; deck = d; saveDeck(); drawSide(); } catch (e) { alert("Fichier non reconnu."); } }; rd.readAsText(f.files[0]); };
+        f.click(); };
+      S2.querySelectorAll("[data-k]").forEach(b => b.onclick = () => editor({ id: "i" + now().toString(36), kind: b.dataset.k }));
+      document.getElementById("rst").onclick = () => { deck = PRESETS.slice().concat(deck.filter(d => !PRESETS.find(p => p.id === d.id))); saveDeck(); drawSide(); };
+    } else if (tab === "labo") {
+      let h = "", cat = "";
+      ACTS.forEach(a => { if (a.cat !== cat) { cat = a.cat; h += `<div class="cat">${esc(cat)}</div>`; }
+        h += `<div class="dk ${curKey === "a" + a.n ? "on" : ""}" data-n="${a.n}"><span>${a.emoji}</span><div>${a.n}. ${esc(a.title)}${a.prof ? " 👀" : ""}</div></div>`; });
+      S2.innerHTML = `<p class="mut">Les 67 expériences de psychologie. 👀 = avec toi en salle.</p>` + h;
+      S2.querySelectorAll("[data-n]").forEach(d => d.onclick = () => selectLabo(+d.dataset.n));
+    } else if (tab === "tools") {
+      S2.innerHTML = `<div class="kgrid">
+        <button class="kb" data-t="timer"><b>⏱️</b>Minuteur</button><button class="kb" data-t="wheel"><b>🎡</b>Roue des noms</button>
+        <button class="kb" data-t="groups"><b>👥</b>Groupes au hasard</button><button class="kb" data-t="noise"><b>🔊</b>Sonomètre</button>
+        <button class="kb" data-t="light"><b>🚦</b>Feu tricolore</button><button class="kb" data-t="pulse"><b>💓</b>Pouls de la salle</button>
+        <button class="kb" data-t="dice"><b>🎲</b>Dés</button><button class="kb" data-t="qr"><b>🔳</b>Grand QR</button></div>`;
+      S2.querySelectorAll("[data-t]").forEach(b => b.onclick = () => b.dataset.t === "qr" ? bigQR() : tool(b.dataset.t));
+    } else if (tab === "qa") { panel = "qa"; drawQA(); S2.innerHTML = `<p class="mut">Les questions des étudiants s'affichent sur la scène, triées par votes.</p>`; }
+    else if (tab === "board") { panel = "board"; drawBoard(); S2.innerHTML = `<p class="mut">Classement cumulé de tous les quiz de la session (rapidité × justesse × mise).</p>`; }
+  }
+
+  // ---------- Éditeur d'interaction ----------
+  function editor(it) {
+    panel = null; const isNew = !deck.find(d => d.id === it.id);
+    const St = document.getElementById("stage");
+    const K = it.kind, k = KINDS.find(x => x[0] === K);
+    const opts = (it.o || ["", "", "", ""]).map((x, j) => `<div class="row"><input type="text" class="eo" value="${esc(x)}" placeholder="Option ${j + 1}">${K === "quiz" ? `<label class="mut"><input type="radio" name="c" value="${j}" ${it.c === j ? "checked" : ""}> bonne</label>` : ""}</div>`).join("");
+    St.innerHTML = `<div class="card"><h2>${k[1]} ${k[2]}</h2><p class="mut">${k[3]}</p>
+      ${K !== "show" ? `<label>Question</label><input id="eq" type="text" value="${esc(it.q || "")}" placeholder="Ta question…">` : ""}
+      ${["poll", "quiz", "rank"].includes(K) ? `<label>Options</label><div id="eos">${opts}</div><button class="btn sm ghost" id="addo">+ option</button>` : ""}
+      ${K === "quiz" ? `<label>Durée (secondes)</label><input id="et" type="number" value="${it.time || 20}"><label><input type="checkbox" id="eb" ${it.bet ? "checked" : ""}> 🎲 Pari de confiance (les étudiants misent ×1, ×2 ou ×3)</label>` : ""}
+      ${K === "poll" ? `<label><input type="checkbox" id="ep" ${it.predict ? "checked" : ""}> 🔮 « Prédis la salle » (chacun devine le % de la salle qui pense comme lui)</label>` : ""}
+      ${K === "scale" ? `<div class="row"><div><label>Min</label><input id="elo" type="number" value="${it.lo ?? 0}"></div><div><label>Max</label><input id="ehi" type="number" value="${it.hi ?? 10}"></div></div>
+        <div class="row"><input id="eloL" type="text" value="${esc(it.loL || "")}" placeholder="Libellé du min"><input id="ehiL" type="text" value="${esc(it.hiL || "")}" placeholder="Libellé du max"></div>` : ""}
+      ${K === "aicheck" ? `<label>Texte de l'IA (une phrase par ligne). Coche les phrases fausses.</label><div id="ess">${(it.s || ["", "", "", ""]).map((x, j) => `<div class="row"><input type="text" class="es" value="${esc(x)}"><label class="mut"><input type="checkbox" class="eb2" ${(it.bad || []).includes(j) ? "checked" : ""}> fausse</label></div>`).join("")}</div><button class="btn sm ghost" id="adds">+ phrase</button>` : ""}
+      ${K === "show" ? `<label>Message</label><input id="em" type="text" value="${esc(it.msg || "")}"><label>Feu / icône</label><div class="row">${[["green", "🟢", "Travail"], ["orange", "🟠", "Chuchoter"], ["red", "🔴", "Silence"], ["none", "📣", "Info"]].map(([l, i, t]) => `<label class="chip"><input type="radio" name="li" value="${l}|${i}" ${it.light === l ? "checked" : ""}> ${i} ${t}</label>`).join("")}</div>` : ""}
+      <div class="row" style="margin-top:12px"><button class="btn" id="sv">💾 ${isNew ? "Ajouter à ma liste" : "Enregistrer"}</button><button class="btn ghost" id="svl">🚀 Enregistrer et lancer</button></div></div>`;
+    const addRow = (box, html) => { const d = document.createElement("div"); d.innerHTML = html; document.getElementById(box).appendChild(d.firstElementChild); };
+    const ao = document.getElementById("addo"); if (ao) ao.onclick = () => addRow("eos", `<div class="row"><input type="text" class="eo" placeholder="Option">${K === "quiz" ? `<label class="mut"><input type="radio" name="c" value="${document.querySelectorAll(".eo").length}"> bonne</label>` : ""}</div>`);
+    const as = document.getElementById("adds"); if (as) as.onclick = () => addRow("ess", `<div class="row"><input type="text" class="es"><label class="mut"><input type="checkbox" class="eb2"> fausse</label></div>`);
+    const collect = () => {
+      const v = id => document.getElementById(id)?.value;
+      const o = []; let ci = 0;                                       // on saute les options vides SANS décaler la bonne réponse
+      document.querySelectorAll("#eos .row").forEach(row => { const t = row.querySelector(".eo").value.trim(); if (!t) return;
+        if (row.querySelector("input[name=c]")?.checked) ci = o.length; o.push(t); });
+      const r = { id: it.id, kind: K, q: (v("eq") || "").trim() };
+      if (["poll", "quiz", "rank"].includes(K)) r.o = o;
+      if (K === "quiz") { r.c = ci; r.time = Math.max(5, +v("et") || 20); r.bet = document.getElementById("eb").checked; }
+      if (K === "poll") r.predict = document.getElementById("ep").checked;
+      if (K === "scale") Object.assign(r, { lo: +v("elo"), hi: +v("ehi"), loL: v("eloL"), hiL: v("ehiL") });
+      if (K === "aicheck") { const rows = [...document.querySelectorAll("#ess .row")]; r.s = []; r.bad = [];
+        rows.forEach(row => { const t = row.querySelector(".es").value.trim(); if (t) { if (row.querySelector(".eb2").checked) r.bad.push(r.s.length); r.s.push(t); } }); }
+      if (K === "show") { const l = (document.querySelector("input[name=li]:checked")?.value || "none|📣").split("|"); Object.assign(r, { msg: v("em"), light: l[0], icon: l[1] }); }
+      return r;
+    };
+    const save = () => { const r = collect();
+      if (["poll", "quiz", "rank"].includes(K) && r.o.length < 2) { alert("Il faut au moins 2 options."); throw new Error("options"); } const i = deck.findIndex(d => d.id === r.id); i >= 0 ? deck[i] = r : deck.push(r); saveDeck(); tab = "create"; drawSide(); return r; };
+    document.getElementById("sv").onclick = () => select(save());
+    document.getElementById("svl").onclick = () => { const r = save(); select(r); launch(); };
+  }
+
+  // ---------- Afficher / lancer une interaction ----------
+  function select(it) {
+    panel = null; cur = it; reveal = false; const n = runs[it.id] || 0;
+    curKey = n ? it.id + "_r" + n : null; watch(); drawSide(); drawStage();
+  }
+  function selectLabo(n) { panel = null; cur = { id: "a" + n, kind: "act", n }; curKey = "a" + n; reveal = false; watch(); drawSide(); drawStage(); }
+  function watch() {
+    if (stopCur) stopCur(); if (stopLikes) stopLikes(); answers = {}; likes = {};
+    if (!curKey) return;
+    stopCur = listen(`${P}/${curKey}`, async () => { answers = (await get(`${P}/${curKey}`)) || {}; drawStage(); });
+    if (cur.kind === "open") stopLikes = listen(`${P}/${curKey}_likes`, async () => { likes = (await get(`${P}/${curKey}_likes`)) || {}; drawStage(); });
+    get(`${P}/${curKey}`).then(a => { answers = a || {}; drawStage(); });
+  }
+  function launch() {
+    if (!cur) return;
+    if (cur.kind === "act") { setState({ act: cur.n, step: 0, t: now(), kind: "act" }); return drawStage(); }
+    runs[cur.id] = (runs[cur.id] || 0) + 1; store.set("runs_" + code, runs);
+    curKey = cur.id + "_r" + runs[cur.id]; reveal = false;
+    const cfg = Object.assign({}, cur); delete cfg.c; delete cfg.bad;               // la bonne réponse reste secrète jusqu'à la révélation
+    const t = now();
+    setState({ act: curKey, step: runs[cur.id], t, kind: cur.kind, cfg, rv: 0 });
+    if (cur.kind === "quiz") { quizRuns.push({ key: curKey, c: cur.c, time: cur.time || 20, t0: t }); store.set("quizruns_" + code, quizRuns); }
+    watch(); drawStage();
+  }
+  function doReveal() {
+    reveal = !reveal;
+    if (reveal && stateNow && stateNow.act === curKey && ["quiz", "aicheck", "poll", "scale", "rank"].includes(cur.kind)) setState(Object.assign({}, stateNow, { rv: now(), c: cur.c, bad: cur.bad }));
+    drawStage();
+  }
+
+  // ---------- Scène : résultats en direct ----------
+  const bar = (label, n, tot, color, good, extra = "") => `<div class="bar"><div class="bl"><span>${good ? "✅ " : ""}${label}</span><b>${n} · ${tot ? Math.round(100 * n / tot) : 0} %${extra}</b></div>
+    <div class="bt"><i style="width:${tot ? 100 * n / tot : 0}%;background:${color}"></i></div></div>`;
+  const COLORS = ["#22e3ff", "#ff3df2", "#ffd23f", "#2bd46b", "#ff8c42", "#9b7bff"];
+  const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN;
   const fmt = x => isNaN(x) ? "–" : (Math.round(x * 10) / 10).toString().replace(".", ",");
 
-  function drawMain() {
-    const M = document.getElementById("main"); if (!M || !cur) return;
+  function drawStage() {
+    if (panel === "qa") return drawQA();
+    if (panel === "board") return drawBoard();
+    if (panel) return;                                             // un outil occupe la scène
+    const St = document.getElementById("stage"); if (!St) return;
+    if (!cur) { St.innerHTML = `<div class="hero">${LOGO(3)}<p>Crée ou choisis une interaction à gauche, puis lance-la sur les téléphones.</p>
+      <div class="kgrid big">${KINDS.map(k => `<div class="kb"><b>${k[1]}</b>${k[2]}</div>`).join("")}</div></div>`; return; }
     const rows = Object.values(answers);
-    const gl = GL[cur.n] || ["Groupe A", "Groupe B"];
-    let h = `<div class="top"><h2>${cur.n}. ${cur.emoji} ${esc(cur.title)}</h2><span class="mut">${cur.dur || ""}</span></div>
-      <div class="row" style="gap:10px"><button class="btn" id="launch">🚀 Lancer sur les téléphones</button>
-      <button class="btn ghost" id="rev">${reveal ? "🙈 Masquer les résultats" : "📊 Révéler les résultats"}</button></div>
-      <div class="big">${rows.length} réponse${rows.length > 1 ? "s" : ""}</div>`;
-    if (!reveal) { h += `<p class="center mut">Les résultats sont masqués pour ne pas influencer la salle. Clique sur « Révéler » quand tout le monde a fini.</p>`; }
-    else {
-      const items = meta(cur); const seen = new Set();
-      items.forEach(it => {
-        seen.add(it.k); seen.add(it.k + "_txt");
-        const vals = rows.filter(r => r[it.k] !== undefined);
-        if (!vals.length) return;
-        h += `<div class="card"><b>${esc(it.q || it.k)}</b>`;
-        if (it.t === "mcq") {
-          const groups = cur.g ? ["A", "B"] : ["A"];
-          h += `<div style="display:grid;grid-template-columns:repeat(${groups.length},1fr);gap:16px">` + groups.map(g => {
-            const sub = cur.g ? vals.filter(r => r.g === g) : vals; const o = it.o[g] || it.o.A || [];
-            return `<div>${cur.g ? `<p class="mut">Groupe ${g} : ${esc(gl[g === "A" ? 0 : 1])} (${sub.length})</p>` : ""}${o.map((txt, j) =>
-              bar(String(txt).replace(/<[^>]+>/g, ""), sub.filter(r => r[it.k] === j).length, sub.length, j === it.c ? "var(--ok)" : "var(--acc)", j === it.c)).join("")}</div>`; }).join("") + `</div>`;
-        } else if (it.t === "multi") {
-          const o = it.o.A || [];
-          h += o.map((txt, j) => bar(txt, vals.filter(r => (r[it.k] || []).includes(j)).length, vals.length, "var(--acc2)")).join("");
-        } else if (it.t === "num" || it.t === "scale") {
-          const nums = r => r.map(x => +x[it.k]).filter(x => isFinite(x));
-          h += cur.g ? `<div class="row"><div class="center"><div class="mut">${esc(gl[0])}</div><div class="big">${fmt(mean(nums(vals.filter(r => r.g === "A"))))}</div></div>
-            <div class="center"><div class="mut">${esc(gl[1])}</div><div class="big">${fmt(mean(nums(vals.filter(r => r.g === "B"))))}</div></div></div><p class="center mut">moyennes</p>`
-            : `<div class="big">${fmt(mean(nums(vals)))}</div><p class="center mut">moyenne de la salle</p>`;
-        } else if (it.t === "free") {
-          h += `<div>${vals.slice(-24).map(r => `<span class="chip">${esc(r[it.k])}</span>`).join("")}</div>`;
-        }
-        h += `</div>`;
-      });
-      // Autres mesures chiffrées (mini-jeux : Stroop, temps, scores…)
-      const extra = {};
-      rows.forEach(r => Object.entries(r).forEach(([k, v]) => { if (!seen.has(k) && k !== "t" && k !== "g" && typeof v === "number") (extra[k] = extra[k] || []).push(v); }));
-      const ek = Object.keys(extra);
-      if (ek.length) h += `<div class="card"><b>Mesures des mini-jeux (moyennes de la salle)</b><table class="t">${ek.map(k => `<tr><td>${esc(k)}</td><td><b>${fmt(mean(extra[k]))}</b></td></tr>`).join("")}</table></div>`;
-    }
-    M.innerHTML = h;
-    document.getElementById("launch").onclick = () => put(`sessions/${code}/state`, { act: cur.n, step: 0, t: Date.now() });
-    document.getElementById("rev").onclick = () => { reveal = !reveal; drawMain(); };
+    const isLabo = cur.kind === "act";
+    const title = isLabo ? (() => { const a = ACTS.find(x => x.n === cur.n); return `${a.emoji} ${a.n}. ${esc(a.title)}`; })() : `${(KINDS.find(k => k[0] === cur.kind) || [])[1] || ""} ${esc(cur.q || cur.msg || "")}`;
+    const live = stateNow && (stateNow.act === curKey || (isLabo && stateNow.act === cur.n));
+    let h = `<div class="stop"><h1 class="st">${title}</h1><div class="row" style="flex:0 0 auto;gap:8px">
+      ${!isLabo ? `<button class="btn sm ghost" id="ed">✏️ Modifier</button>` : ""}
+      <button class="btn sm ghost" id="prv" title="Précédente (←)">◀</button><button class="btn sm ghost" id="nxt" title="Suivante (→)">▶</button>
+      <button class="btn sm" id="ln">🚀 ${live ? "Relancer" : "Lancer"}</button>
+      ${cur.kind !== "show" ? `<button class="btn sm ${reveal ? "" : "ghost"}" id="rv">${reveal ? "🙈 Masquer" : "📊 Révéler"}</button>` : ""}</div></div>
+      <div class="count">${live ? "🟢 En direct · " : ""}<b>${rows.length}</b> réponse${rows.length > 1 ? "s" : ""} / ${Object.keys(people).length} connectés</div>`;
+    if (cur.kind === "show") h += `<div class="card center show-${esc(cur.light)}"><div class="huge">${esc(cur.icon || "📣")}</div><h1>${esc(cur.msg || "")}</h1></div>`;
+    else if (!reveal) h += `<div class="hidden-res"><div class="huge">🙈</div><p>Résultats masqués pour ne pas influencer la salle.</p>
+      <div class="avwall">${rows.slice(-60).map(r => `<span title="${esc(r.name || "")}">${esc(r.av || "🙂")}</span>`).join("")}</div></div>`;
+    else h += isLabo ? laboResults(rows) : results(rows);
+    // Comparaison avant / après si l'interaction a été lancée plusieurs fois
+    if (!isLabo && reveal && (runs[cur.id] || 0) > 1 && ["poll", "quiz", "scale"].includes(cur.kind)) h += `<div id="cmp" class="card"><p class="mut">Chargement de la comparaison avant / après…</p></div>`;
+    St.innerHTML = h;
+    const ed = document.getElementById("ed"); if (ed) ed.onclick = () => editor(cur);
+    document.getElementById("ln").onclick = launch;
+    document.getElementById("prv").onclick = () => nav(-1); document.getElementById("nxt").onclick = () => nav(1);
+    const rv = document.getElementById("rv"); if (rv) rv.onclick = doReveal;
+    if (document.getElementById("cmp")) compare();
+    St.querySelectorAll("[data-hide]").forEach(b => b.onclick = () => hide(b.dataset.hide));
   }
 
-  shell();
-  // Nombre de téléphones connectés, en direct
-  const upJ = async () => { const j = await get(`sessions/${code}/answers/_join`); joined = j ? Object.keys(j).length : 0; const e = document.getElementById("nj"); if (e) e.textContent = joined; };
-  listen(`sessions/${code}/answers/_join`, upJ); upJ();
+  function results(rows) {
+    const c = cur;
+    if (c.kind === "poll" || c.kind === "quiz") {
+      const n = rows.length; let h = `<div class="card">`;
+      (c.o || []).forEach((txt, j) => {
+        const sub = rows.filter(r => r.v === j);
+        let extra = "";
+        if (c.kind === "poll" && c.predict && sub.length) extra = ` · 🔮 prédit : ${fmt(mean(sub.map(r => r.p).filter(x => x !== undefined)))} %`;
+        h += bar(esc(txt), sub.length, n, COLORS[j % 6], c.kind === "quiz" && j === c.c, extra);
+      });
+      if (c.kind === "quiz") { const ok = rows.filter(r => r.v === c.c); h += `<p class="mut">Temps moyen des bonnes réponses : ${fmt(mean(ok.map(r => r.ms / 1000)))} s · ${ok.length}/${n} justes</p>`;
+        if (c.bet) { const cal = [1, 2, 3].map(m => { const s = rows.filter(r => r.bet === m); return `×${m} : ${s.length ? Math.round(100 * s.filter(r => r.v === c.c).length / s.length) : "–"} % justes (${s.length})`; }); h += `<p class="mut">🎲 Calibration de la confiance — ${cal.join(" · ")}</p>`; } }
+      if (c.kind === "poll" && c.predict) h += `<p class="mut">🔮 Pour chaque option : % réel de la salle, et % que ses partisans avaient prédit. Si le prédit dépasse le réel, c'est l'effet de faux consensus !</p>`;
+      return h + `</div>`;
+    }
+    if (c.kind === "cloud") {
+      const cnt = {}; rows.forEach(r => (r.w || []).forEach(w => { const k = norm(w).trim(); if (k) { cnt[k] = cnt[k] || { n: 0, w }; cnt[k].n++; } }));
+      const list = Object.values(cnt).sort((a, b) => b.n - a.n).slice(0, 60); const mx = list[0]?.n || 1;
+      return `<div class="cloud">${list.sort(() => Math.random() - .5).map((x, i) => `<span style="font-size:${1 + 3.2 * x.n / mx}rem;color:${COLORS[i % 6]}">${esc(x.w)}</span>`).join("")}</div>`;
+    }
+    if (c.kind === "open") {
+      const lc = {}; Object.values(likes).forEach(l => (l.ids || []).forEach(u => lc[u] = (lc[u] || 0) + 1));
+      const list = Object.entries(answers).filter(([u]) => !hidden.includes(curKey + "/" + u)).map(([u, a]) => ({ ...a, u, n: lc[u] || 0 })).sort((a, b) => b.n - a.n || b.t - a.t);
+      return `<div class="wall">${list.map((i, k) => `<div class="post ${k < 3 && i.n ? "top" : ""}"><p>${esc(i.txt)}</p><div class="mut">${esc(i.av || "")} ${esc(i.name || "")} · ❤️ ${i.n} <button class="x hide" data-hide="${esc(curKey + "/" + i.u)}" title="Masquer ce message pour tous">🚫</button></div></div>`).join("")}</div>`;
+    }
+    if (c.kind === "scale") {
+      const vals = rows.map(r => r.v).filter(x => typeof x === "number"); const lo = c.lo ?? 0, hi = c.hi ?? 10; const bins = []; for (let v = lo; v <= hi; v++) bins.push(vals.filter(x => x === v).length);
+      const mx = Math.max(1, ...bins);
+      return `<div class="card"><div class="huge">${fmt(mean(vals))}</div><p class="center mut">moyenne de la salle</p><div class="hist">${bins.map((b, i) => `<div><i style="height:${100 * b / mx}%"></i><span>${lo + i}</span></div>`).join("")}</div>
+        <div class="row mut"><span>${esc(c.loL || "")}</span><span style="text-align:right">${esc(c.hiL || "")}</span></div></div>`;
+    }
+    if (c.kind === "rank") {
+      const n = (c.o || []).length; const sc = (c.o || []).map((x, j) => ({ x, s: rows.reduce((t, r) => { const p = (r.r || []).indexOf(j); return t + (p >= 0 ? n - p : 0); }, 0) })).sort((a, b) => b.s - a.s);
+      const mx = sc[0]?.s || 1;
+      return `<div class="card">${sc.map((o, i) => `<div class="bar"><div class="bl"><span>${["🥇", "🥈", "🥉"][i] || (i + 1) + "."} ${esc(o.x)}</span><b>${o.s} pts</b></div><div class="bt"><i style="width:${100 * o.s / mx}%;background:${COLORS[i % 6]}"></i></div></div>`).join("")}<p class="mut">Score de Borda : 1re place = ${n} points, 2e = ${n - 1}…</p></div>`;
+    }
+    if (c.kind === "aicheck") {
+      const n = rows.length || 1; const bad = new Set(c.bad || []);
+      return `<div class="card aic big">${(c.s || []).map((s, j) => { const k = rows.filter(r => (r.f || []).includes(j)).length; const p = Math.round(100 * k / n);
+        return `<span class="sent ${bad.has(j) ? "bad" : ""}" style="background:rgba(255,61,242,${p / 130})">${esc(s)} <sup>${p} %</sup></span>`; }).join(" ")}</div>
+        <p class="mut">Rose = % de la salle qui a signalé la phrase · Encadré rouge = vraie erreur de l'IA (visible après révélation sur les téléphones).</p>`;
+    }
+    return "";
+  }
+
+  // Comparaison « avant / après » entre les deux derniers lancements
+  async function compare() {
+    const n = runs[cur.id]; const a = Object.values((await get(`${P}/${cur.id}_r${n - 1}`)) || {}), b = Object.values((await get(`${P}/${cur.id}_r${n}`)) || {});
+    const el = document.getElementById("cmp"); if (!el) return;
+    if (cur.kind === "scale") { el.innerHTML = `<h3>📈 Avant / Après</h3><div class="row center"><div><div class="mut">Avant (lancement ${n - 1})</div><div class="big">${fmt(mean(a.map(r => r.v)))}</div></div><div class="big">→</div><div><div class="mut">Après (lancement ${n})</div><div class="big">${fmt(mean(b.map(r => r.v)))}</div></div></div>`; return; }
+    el.innerHTML = `<h3>📈 Avant / Après</h3><table class="t"><tr><td></td><td>Avant</td><td>Après</td></tr>${(cur.o || []).map((o, j) => {
+      const pa = a.length ? Math.round(100 * a.filter(r => r.v === j).length / a.length) : 0, pb = b.length ? Math.round(100 * b.filter(r => r.v === j).length / b.length) : 0;
+      return `<tr><td>${cur.kind === "quiz" && j === cur.c ? "✅ " : ""}${esc(o)}</td><td>${pa} %</td><td><b>${pb} %</b> ${pb > pa ? "⬆️" : pb < pa ? "⬇️" : ""}</td></tr>`; }).join("")}</table>`;
+  }
+
+  // Résultats des expériences du Labo (générique)
+  function laboResults(rows) {
+    const a = ACTS.find(x => x.n === cur.n); const gl = GL[a.n] || ["Groupe A", "Groupe B"];
+    const items = {}; const scan = (st, g) => { if (typeof st === "function") { try { st = st({ g, ans: {} }); } catch (e) { return; } } if (!st || !st.k) return;
+      const it = items[st.k] || (items[st.k] = { k: st.k, t: st.t, q: String(typeof st.q === "function" ? "" : st.q || "").replace(/<[^>]+>/g, ""), o: {}, c: st.c }); if (st.o && typeof st.o !== "function") it.o[g] = st.o; };
+    a.steps.forEach(st => { scan(st, "A"); scan(st, "B"); });
+    const seen = new Set(); let h = "";
+    Object.values(items).forEach(it => {
+      seen.add(it.k); seen.add(it.k + "_txt"); const vals = rows.filter(r => r[it.k] !== undefined); if (!vals.length) return;
+      h += `<div class="card"><b>${esc(it.q || it.k)}</b>`;
+      if (it.t === "mcq") { const gs = a.g ? ["A", "B"] : ["A"];
+        h += `<div style="display:grid;grid-template-columns:repeat(${gs.length},1fr);gap:16px">` + gs.map(g => { const sub = a.g ? vals.filter(r => r.g === g) : vals; const o = it.o[g] || it.o.A || [];
+          return `<div>${a.g ? `<p class="mut">${esc(gl[g === "A" ? 0 : 1])} (${sub.length})</p>` : ""}${o.map((t, j) => bar(String(t).replace(/<[^>]+>/g, ""), sub.filter(r => r[it.k] === j).length, sub.length, j === it.c ? "var(--ok)" : COLORS[j % 6], j === it.c)).join("")}</div>`; }).join("") + `</div>`; }
+      else if (it.t === "multi") h += (it.o.A || []).map((t, j) => bar(t, vals.filter(r => (r[it.k] || []).includes(j)).length, vals.length, "var(--acc2)")).join("");
+      else if (it.t === "num" || it.t === "scale") { const nums = r => r.map(x => +x[it.k]).filter(isFinite);
+        h += a.g ? `<div class="row center"><div><div class="mut">${esc(gl[0])}</div><div class="big">${fmt(mean(nums(vals.filter(r => r.g === "A"))))}</div></div><div><div class="mut">${esc(gl[1])}</div><div class="big">${fmt(mean(nums(vals.filter(r => r.g === "B"))))}</div></div></div>`
+          : `<div class="big">${fmt(mean(nums(vals)))}</div><p class="center mut">moyenne</p>`; }
+      else if (it.t === "free") h += `<div>${vals.slice(-24).map(r => `<span class="chip">${esc(r[it.k])}</span>`).join("")}</div>`;
+      h += `</div>`;
+    });
+    const extra = {}; rows.forEach(r => Object.entries(r).forEach(([k, v]) => { if (!seen.has(k) && !["t", "g"].includes(k) && typeof v === "number") (extra[k] = extra[k] || []).push(v); }));
+    if (Object.keys(extra).length) h += `<div class="card"><b>Mesures des mini-jeux (moyennes)</b><table class="t">${Object.entries(extra).map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${fmt(mean(v))}</b></td></tr>`).join("")}</table></div>`;
+    return h || `<p class="mut">Pas encore de réponses.</p>`;
+  }
+
+  // ---------- Q&R ----------
+  let qa = {}, qav = {}, qadone = [];
+  async function drawQA() {
+    const St = document.getElementById("stage"); if (!St || panel !== "qa") return;
+    const cnt = {}; Object.values(qav).forEach(v => (v.ids || []).forEach(id => cnt[id] = (cnt[id] || 0) + 1));
+    const list = Object.entries(qa).filter(([id]) => !hidden.includes("qa/" + id)).map(([id, q]) => ({ id, ...q, n: cnt[id] || 0, ok: qadone.includes(id) })).sort((a, b) => a.ok - b.ok || b.n - a.n || b.t - a.t);
+    St.innerHTML = `<div class="stop"><h1 class="st">❓ Questions de la salle</h1></div>${list.length ? list.map(q => `<div class="qa big ${q.ok ? "done" : ""}"><div>${esc(q.q)}<div class="mut">${q.anon ? "Anonyme" : esc(q.name)}</div></div>
+      <div class="center"><div class="big" style="margin:0">▲ ${q.n}</div><button class="btn sm ${q.ok ? "ghost" : ""}" data-ok="${esc(q.id)}">${q.ok ? "↩︎" : "✅ Répondu"}</button> <button class="x hide" data-hide="qa/${esc(q.id)}" title="Masquer pour tous">🚫</button></div></div>`).join("") : `<div class="hero"><div class="huge">❓</div><p>Les étudiants peuvent poser des questions à tout moment avec le bouton « ❓ Question ».</p></div>`}`;
+    St.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => { const id = b.dataset.ok; qadone = qadone.includes(id) ? qadone.filter(x => x !== id) : [...qadone, id]; put(`${P}/_qadone/prof`, { t: now(), ids: qadone }); drawQA(); });
+    St.querySelectorAll("[data-hide]").forEach(b => b.onclick = () => hide(b.dataset.hide));
+  }
+  listen(`${P}/_qa`, async () => { qa = (await get(`${P}/_qa`)) || {}; const nq = Object.keys(qa).length - qadone.length; const e = document.getElementById("nq"); if (e) e.textContent = nq > 0 ? nq : ""; drawQA(); });
+  listen(`${P}/_qav`, async () => { qav = (await get(`${P}/_qav`)) || {}; drawQA(); });
+  get(`${P}/_qadone/prof`).then(d => { qadone = (d && d.ids) || []; });
+
+  // ---------- Podium des quiz ----------
+  async function drawBoard() {
+    const St = document.getElementById("stage"); if (!St || panel !== "board") return;
+    const score = {};
+    for (const q of quizRuns) {
+      const ans = (await get(`${P}/${q.key}`)) || {};
+      Object.entries(ans).forEach(([u, a]) => { const ok = a.v === q.c; const bet = a.bet || 1;
+        const pts = ok ? Math.round((1000 - 500 * Math.min(1, (a.ms || 0) / (q.time * 1000))) * bet) : -250 * (bet - 1);
+        score[u] = score[u] || { name: a.name || people[u]?.name || "?", av: a.av || people[u]?.av || "🙂", p: 0, ok: 0 }; score[u].p += pts; score[u].ok += ok ? 1 : 0; });
+    }
+    const list = Object.values(score).sort((a, b) => b.p - a.p);
+    if (panel !== "board") return;
+    St.innerHTML = `<div class="stop"><h1 class="st">🏆 Podium</h1><span class="mut">${quizRuns.length} quiz joués</span></div>
+      ${list.length ? `<div class="podium">${[1, 0, 2].map(i => list[i] ? `<div class="pod p${i + 1}"><div class="pav">${esc(list[i].av)}</div><b>${esc(list[i].name)}</b><div>${list[i].p} pts</div><div class="step">${i + 1}</div></div>` : `<div></div>`).join("")}</div>
+      <table class="t">${list.slice(3, 15).map((s, i) => `<tr><td>${i + 4}.</td><td>${esc(s.av)} ${esc(s.name)}</td><td><b>${s.p} pts</b></td><td class="mut">${s.ok} bonnes</td></tr>`).join("")}</table>` : `<div class="hero"><div class="huge">🏆</div><p>Lance des quiz pour remplir le podium.</p></div>`}`;
+    if (list.length) confetti(30);
+  }
+
+  // ---------- Outils de classe ----------
+  function tool(t) {
+    panel = t; const St = document.getElementById("stage"); clearTimers();
+    if (t === "timer") {
+      St.innerHTML = `<div class="stop"><h1 class="st">⏱️ Minuteur</h1></div><div class="center"><div class="row" style="max-width:600px;margin:auto">${[1, 2, 3, 5, 10].map(m => `<button class="btn sm ghost" data-m="${m}">${m} min</button>`).join("")}</div>
+        <div class="row" style="max-width:420px;margin:12px auto"><input id="cm" type="number" placeholder="minutes" value="4"><input id="lb" type="text" placeholder="Libellé (facultatif)"><button class="btn sm" id="go">▶</button></div>
+        <label class="mut"><input type="checkbox" id="ph" checked> Afficher aussi sur les téléphones</label><div class="giant" id="tm">--:--</div></div>`;
+      const run = (min) => { const end = now() + min * 60000; const label = document.getElementById("lb").value || "Minuteur";
+        if (document.getElementById("ph").checked) setState({ act: "timer", step: 0, t: now(), kind: "timer", cfg: { end, label } });
+        clearTimers(); TIMERS.push(setInterval(() => { const s = Math.max(0, Math.round((end - now()) / 1000)); const e = document.getElementById("tm"); if (!e) return clearTimers();
+          e.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); e.classList.toggle("hurry", s <= 10 && s > 0); if (!s) { clearTimers(); e.textContent = "⏰"; beep(); } }, 250)); };
+      St.querySelectorAll("[data-m]").forEach(b => b.onclick = () => run(+b.dataset.m)); document.getElementById("go").onclick = () => run(+document.getElementById("cm").value || 1);
+    }
+    else if (t === "wheel") {
+      const ppl = Object.entries(people);
+      St.innerHTML = `<div class="stop"><h1 class="st">🎡 Roue des noms</h1><button class="btn sm" id="spin">Tourner !</button></div>
+        <div class="giant" id="wn" style="font-size:5rem">${ppl.length ? "🎡" : "Personne n'est connecté"}</div><label class="mut"><input type="checkbox" id="tell" checked> Prévenir le gagnant sur son téléphone</label>`;
+      document.getElementById("spin").onclick = () => { if (!ppl.length) return; let k = 0; const total = 25 + Math.floor(Math.random() * 15);
+        const step = () => { const [u, p] = ppl[Math.floor(Math.random() * ppl.length)]; const e = document.getElementById("wn"); if (!e) return; e.textContent = `${p.av || ""} ${p.name}`; k++;
+          if (k < total) TIMERS.push(setTimeout(step, 40 + k * k / 3)); else { confetti(); beep(); if (document.getElementById("tell").checked) setState({ act: "win" + now(), step: 0, t: now(), kind: "winner", cfg: { uid: u, name: p.name } }); } };
+        step(); };
+    }
+    else if (t === "groups") {
+      St.innerHTML = `<div class="stop"><h1 class="st">👥 Groupes au hasard</h1><div class="row" style="flex:0 0 auto"><input id="gs" type="number" value="4" style="width:90px"><span class="mut" style="align-self:center">par groupe</span><button class="btn sm" id="mk">Créer</button></div></div><div id="gr" class="wall"></div>`;
+      document.getElementById("mk").onclick = () => { const sz = Math.max(2, +document.getElementById("gs").value || 4); const ids = Object.keys(people).sort(() => Math.random() - .5);
+        const map = {}, names = {}; ids.forEach((u, i) => { map[u] = Math.floor(i / sz) + 1; names[u] = people[u].name; });
+        const ng = Math.ceil(ids.length / sz) || 0;
+        document.getElementById("gr").innerHTML = Array.from({ length: ng }, (_, g) => `<div class="post"><h2>Groupe ${g + 1}</h2>${ids.filter(u => map[u] === g + 1).map(u => `<div>${esc(people[u].av || "")} ${esc(people[u].name)}</div>`).join("")}</div>`).join("") || `<p class="mut">Personne n'est connecté.</p>`;
+        if (ng) setState({ act: "grp" + now(), step: 0, t: now(), kind: "groups", cfg: { map, names } }); };
+    }
+    else if (t === "noise") {
+      St.innerHTML = `<div class="stop"><h1 class="st">🔊 Sonomètre</h1><label class="mut">Seuil <input id="th" type="range" min="10" max="90" value="55"></label></div><div class="giant" id="ne">🙂</div><div class="nbar"><i id="nb"></i><s id="nt"></s></div><p class="center mut">Utilise le micro de cet ordinateur (autorisation demandée).</p>`;
+      try { navigator.mediaDevices.getUserMedia({ audio: true }).then(s => { const ac = new (window.AudioContext || window.webkitAudioContext)(); const an = ac.createAnalyser(); ac.createMediaStreamSource(s).connect(an); const d = new Uint8Array(an.fftSize);
+        TIMERS.push(setInterval(() => { const nb = document.getElementById("nb"); if (!nb) { s.getTracks().forEach(x => x.stop()); return clearTimers(); } an.getByteTimeDomainData(d); let m = 0; d.forEach(v => m = Math.max(m, Math.abs(v - 128))); const lvl = Math.min(100, m / 1.28);
+          const th = +document.getElementById("th").value; nb.style.width = lvl + "%"; document.getElementById("nt").style.left = th + "%"; nb.style.background = lvl > th ? "var(--ko)" : lvl > th * .7 ? "var(--yel)" : "var(--ok)";
+          document.getElementById("ne").textContent = lvl > th ? "🤫 Chuuut !" : lvl > th * .7 ? "😐" : "🙂"; }, 120)); }).catch(() => { document.getElementById("ne").textContent = "🎤❌ Micro refusé"; }); } catch (e) {}
+    }
+    else if (t === "light") {
+      St.innerHTML = `<div class="stop"><h1 class="st">🚦 Feu tricolore</h1></div><div class="lights">${[["red", "🔴", "Silence"], ["orange", "🟠", "On chuchote"], ["green", "🟢", "On peut parler"]].map(([l, i, m]) => `<button class="light ${l}" data-l="${l}|${i}|${m}">${i}<span>${m}</span></button>`).join("")}</div>
+        <label class="mut"><input type="checkbox" id="ph" checked> Afficher aussi sur les téléphones</label>`;
+      St.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { St.querySelectorAll(".light").forEach(x => x.classList.toggle("on", x === b)); const [l, i, m] = b.dataset.l.split("|");
+        if (document.getElementById("ph").checked) setState({ act: "show" + now(), step: 0, t: now(), kind: "show", cfg: { msg: m, icon: i, light: l } }); });
+    }
+    else if (t === "pulse") {
+      St.innerHTML = `<div class="stop"><h1 class="st">💓 Pouls de la salle</h1></div><p class="mut">% d'étudiants qui ont activé « Je suis perdu », mesuré toutes les 5 secondes.</p><svg viewBox="0 0 600 200" id="pl" style="background:#0f1528;border-radius:12px"></svg><div class="giant" id="pv">0 %</div>`;
+      const pts = store.get("pulse_" + code, []);
+      const drawP = () => { const svg = document.getElementById("pl"); if (!svg) return clearTimers(); const n = Object.keys(people).length || 1; const p = Math.round(100 * Object.values(lost).filter(x => x.v).length / n);
+        pts.push(p); if (pts.length > 120) pts.shift(); store.set("pulse_" + code, pts); document.getElementById("pv").textContent = p + " %";
+        svg.innerHTML = `<polyline fill="none" stroke="#ff3df2" stroke-width="3" points="${pts.map((v, i) => `${i * 600 / 119},${195 - v * 1.9}`).join(" ")}"/><line x1="0" x2="600" y1="138" y2="138" stroke="#ff5a5a" stroke-dasharray="4"/><text x="5" y="133" fill="#ff5a5a" font-size="11">30 % : alerte</text>`; };
+      drawP(); TIMERS.push(setInterval(drawP, 5000));
+    }
+    else if (t === "dice") {
+      St.innerHTML = `<div class="stop"><h1 class="st">🎲 Dés</h1><button class="btn sm" id="roll">Lancer</button></div><div class="giant" id="dd">🎲</div>`;
+      document.getElementById("roll").onclick = () => { let k = 0; const f = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"]; const r = () => { document.getElementById("dd").textContent = pick(f) + " " + pick(f); if (++k < 12) TIMERS.push(setTimeout(r, 70)); }; r(); };
+    }
+  }
+  function beep() { try { const ac = new (window.AudioContext || window.webkitAudioContext)(); [660, 880, 660].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = .15; o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + i * .25); o.stop(ac.currentTime + i * .25 + .2); }); } catch (e) {} }
+
+  // ---------- Présence, « perdus », réactions flottantes ----------
+  let warned = false;
+  const upPeople = async () => { people = (await get(`${P}/_join`)) || {}; const n = Object.keys(people).length; document.getElementById("nj").textContent = n; upLost(); drawStage();
+    if (n >= 90 && !warned) { warned = true; toast("⚠️ " + n + " connectés : la base gratuite accepte environ 100 téléphones en même temps."); } };
+  const upLost = () => { const n = Object.keys(people).length || 1; const k = Object.values(lost).filter(x => x.v).length; const p = Math.round(100 * k / n);
+    document.getElementById("nl").textContent = k; const g = document.getElementById("gl"); g.style.width = Math.min(100, p) + "%"; g.style.background = p >= 30 ? "var(--ko)" : p >= 15 ? "var(--yel)" : "var(--ok)";
+    document.getElementById("plost").classList.toggle("alert", p >= 30); };
+  listen(`${P}/_join`, upPeople); upPeople();
+  listen(`${P}/_lost`, async () => { lost = (await get(`${P}/_lost`)) || {}; upLost(); });
+  let seenR = {}, firstR = true;
+  listen(`${P}/_react`, async () => {
+    const r = (await get(`${P}/_react`)) || {};
+    Object.entries(r).forEach(([u, x]) => { if (!firstR && seenR[u] !== x.t) floatEmoji(x.e); seenR[u] = x.t; }); firstR = false;
+  }, 60);
+  function floatEmoji(e) {
+    const d = document.createElement("div"); d.className = "float"; d.textContent = e; d.style.left = (5 + Math.random() * 85) + "vw";
+    document.getElementById("floats").appendChild(d); setTimeout(() => d.remove(), 3200);
+  }
+
+  // ---------- Modération ----------
+  let hidden = [];
+  function hide(id) { if (!confirm("Masquer ce message pour toute la salle ?")) return; hidden = [...new Set([...hidden, id])]; put(`${P}/_hidden/prof`, { t: now(), ids: hidden }); drawStage(); drawQA(); }
+  listen(`${P}/_hidden`, async () => { hidden = ((await get(`${P}/_hidden/prof`)) || {}).ids || []; drawStage(); drawQA(); });
+
+  // ---------- Navigation ◀ ▶ ----------
+  function nav(d) {
+    if (!cur) return deck[0] && select(deck[0]);
+    if (cur.kind === "act") { const i = ACTS.findIndex(a => a.n === cur.n) + d; if (ACTS[i]) selectLabo(ACTS[i].n); return; }
+    const i = deck.findIndex(x => x.id === cur.id) + d; if (deck[i]) select(deck[i]);
+  }
+
+  // ---------- Export CSV de toute la session ----------
+  async function exportCSV() {
+    const all = (await get(P)) || {}; const lines = [["interaction", "type", "question", "etudiant_id", "pseudo", "champ", "valeur", "heure"]];
+    const label = (k) => { const id = k.replace(/_r\d+$/, ""); const d = deck.find(x => x.id === id); if (d) return [d.kind, d.q || d.msg || ""];
+      const a = /^a(\d+)$/.test(k) && ACTS.find(x => x.n === +k.slice(1)); return a ? ["labo", a.title] : ["", ""]; };
+    Object.entries(all).forEach(([k, byU]) => { if (/^_(join|react|lost|qav|qadone|hidden)$/.test(k) || /_likes$/.test(k)) return;
+      Object.entries(byU || {}).forEach(([u, a]) => { const [kind, q] = k === "_qa" ? ["question", ""] : label(k); const who = people[u.split("_")[0]] || {};
+        Object.entries(a || {}).forEach(([f, v]) => { if (["t", "name", "av"].includes(f)) return;
+          lines.push([k, kind, q, u, a.name || who.name || "", f, typeof v === "object" ? JSON.stringify(v) : v, a.t ? new Date(a.t).toLocaleString("fr-FR") : ""]); }); }); });
+    const csv = "\ufeff" + lines.map(l => l.map(x => `"${String(x ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+    download(`inseeclap-${code}-${new Date().toISOString().slice(0, 10)}.csv`, csv, "text/csv;charset=utf-8");
+    toast(`📥 ${lines.length - 1} lignes exportées`);
+  }
+  function download(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  function toast(msg) { const d = document.createElement("div"); d.className = "toast"; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 4500); }
+
+  // ---------- Raccourcis clavier ----------
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase(), click = id => { const b = document.getElementById(id); if (b) { b.click(); return true; } };
+    if (document.querySelector(".qrov") && k !== "q") { if (k === "escape") document.querySelector(".qrov").remove(); return; }
+    if (k === " " || k === "r") { if (click("rv")) e.preventDefault(); }
+    else if (k === "l") click("ln");
+    else if (k === "arrowright" || k === "n") nav(1);
+    else if (k === "arrowleft") nav(-1);
+    else if (k === "p") document.body.classList.toggle("pres");
+    else if (k === "q") { const o = document.querySelector(".qrov"); o ? o.remove() : bigQR(); }
+    else if (k === "w") click("wait");
+    else if (k === "f") click("fs");
+  });
+
+  drawSide(); drawStage();
 }
 
 
