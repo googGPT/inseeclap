@@ -1545,6 +1545,16 @@ const PRESETS = [
   { id: "p8", kind: "open", q: "Une règle d'or pour bien utiliser l'IA en cours ?" },
   { id: "p9", kind: "show", msg: "Travail en binôme : 5 minutes", icon: "🟢", light: "green" }
 ];
+// Le show de 45 min (immersion Brémontier) : le robot provoque, l'expérience répond, finale Blooket
+const RB = (part, q) => ({ id: "r_" + part, kind: "robot", part, q });
+const AC = (n) => ({ id: "a" + n, kind: "act", n });
+const SHOW45 = [
+  RB("intro", "🤖 Le robot prend la place du prof"), RB("t57", "🤖 « On dit pain au chocolat… »"), AC(57),
+  RB("t1", "🤖 « Répondez aussi vite que moi »"), AC(1), RB("t3", "🤖 « En me lisant, vous comprenez tout »"), AC(3),
+  RB("t19", "🤖 « Laissez-moi penser à votre place »"), AC(19), RB("t6", "🤖 « Je rédige tout pour vous »"), AC(6),
+  RB("t12", "🤖 « Relisez mes résumés dix fois »"), AC(12),
+  { id: "p8", kind: "open", q: "Une règle d'or pour bien utiliser l'IA en cours ?" }, RB("finale", "🤖 Grande finale Blooket")
+];
 
 function profView() {
   let code = PARAMS.get("s") || store.get("prof_code");
@@ -1599,22 +1609,24 @@ function profView() {
     const S2 = document.getElementById("side");
     if (tab === "create") {
       S2.innerHTML = `<p class="mut">Ta liste d'interactions. Clique pour afficher, puis « Lancer ».</p>
-        <div id="deck">${deck.map((it, i) => `<div class="dk ${cur && cur.id === it.id ? "on" : ""}" data-i="${i}"><span>${(KINDS.find(k => k[0] === it.kind) || [])[1] || "•"}</span><div>${esc(it.q || it.msg || "")}</div>
+        <div id="deck">${deck.map((it, i) => `<div class="dk ${cur && cur.id === it.id ? "on" : ""}" data-i="${i}"><span>${it.kind === "robot" ? "🤖" : it.kind === "act" ? (ACTS.find(a => a.n === it.n) || {}).emoji || "🧠" : (KINDS.find(k => k[0] === it.kind) || [])[1] || "•"}</span><div>${it.kind === "act" ? "Labo n°" + it.n + " · " + esc((ACTS.find(a => a.n === it.n) || {}).title || "") : esc((it.kind === "robot" ? it.q.replace(/^🤖 /, "") : it.q) || it.msg || "")}</div>
           <span class="dko"><button class="x" data-up="${i}" title="Monter">▲</button><button class="x" data-dn="${i}" title="Descendre">▼</button><button class="x" data-dup="${i}" title="Dupliquer">⧉</button><button class="x" data-del="${i}" title="Supprimer">✕</button></span></div>`).join("")}</div>
         <h3>Nouvelle interaction</h3><div class="kgrid">${KINDS.map(k => `<button class="kb" data-k="${k[0]}"><b>${k[1]}</b>${k[2]}</button>`).join("")}</div>
         <div class="row" style="margin-top:10px"><button class="btn sm ghost" id="exj">💾 Sauver ma liste</button><button class="btn sm ghost" id="imj">📂 Charger une liste</button></div>
-        <button class="btn sm ghost" id="rst">Restaurer les exemples du show IA</button>`;
+        <button class="btn sm ghost" id="rst">Restaurer les exemples du show IA</button>
+        <button class="btn sm" id="s45" style="margin-top:8px">🎬 Charger le show 45 min (robot + 6 expériences + Blooket)</button>`;
       S2.querySelectorAll("[data-i]").forEach(d => d.onclick = (e) => { if (e.target.closest(".dko")) return; select(deck[+d.dataset.i]); });
       S2.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if (!confirm("Supprimer cette interaction ?")) return; deck.splice(+b.dataset.del, 1); saveDeck(); drawSide(); });
       const mv = (i, d) => { const j = i + d; if (j < 0 || j >= deck.length) return; [deck[i], deck[j]] = [deck[j], deck[i]]; saveDeck(); drawSide(); };
       S2.querySelectorAll("[data-up]").forEach(b => b.onclick = () => mv(+b.dataset.up, -1));
       S2.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => mv(+b.dataset.dn, 1));
-      S2.querySelectorAll("[data-dup]").forEach(b => b.onclick = () => { const i = +b.dataset.dup; const c = JSON.parse(JSON.stringify(deck[i])); c.id = "i" + now().toString(36); deck.splice(i + 1, 0, c); saveDeck(); drawSide(); });
+      S2.querySelectorAll("[data-dup]").forEach(b => b.onclick = () => { const i = +b.dataset.dup; const c = JSON.parse(JSON.stringify(deck[i])); if (!["act", "robot"].includes(c.kind)) c.id = "i" + now().toString(36); deck.splice(i + 1, 0, c); saveDeck(); drawSide(); });
       document.getElementById("exj").onclick = () => download("inseeclap-liste.json", JSON.stringify(deck, null, 1), "application/json");
       document.getElementById("imj").onclick = () => { const f = document.createElement("input"); f.type = "file"; f.accept = ".json,application/json";
-        f.onchange = () => { const rd = new FileReader(); rd.onload = () => { try { const d = JSON.parse(rd.result); if (!Array.isArray(d) || !d.every(x => x && x.id && KINDS.find(k => k[0] === x.kind))) throw 0; deck = d; saveDeck(); drawSide(); } catch (e) { alert("Fichier non reconnu."); } }; rd.readAsText(f.files[0]); };
+        f.onchange = () => { const rd = new FileReader(); rd.onload = () => { try { const d = JSON.parse(rd.result); if (!Array.isArray(d) || !d.every(x => x && x.id && (["robot", "act"].includes(x.kind) || KINDS.find(k => k[0] === x.kind)))) throw 0; deck = d; saveDeck(); drawSide(); } catch (e) { alert("Fichier non reconnu."); } }; rd.readAsText(f.files[0]); };
         f.click(); };
       S2.querySelectorAll("[data-k]").forEach(b => b.onclick = () => editor({ id: "i" + now().toString(36), kind: b.dataset.k }));
+      document.getElementById("s45").onclick = () => { if (deck.length && !confirm("Remplacer ta liste actuelle par le show de 45 min ? (pense à « Sauver ma liste » avant si besoin)")) return; deck = SHOW45.map(x => Object.assign({}, x)); saveDeck(); drawSide(); select(deck[0]); };
       document.getElementById("rst").onclick = () => { deck = PRESETS.slice().concat(deck.filter(d => !PRESETS.find(p => p.id === d.id))); saveDeck(); drawSide(); };
     } else if (tab === "labo") {
       let h = "", cat = "";
@@ -1675,6 +1687,9 @@ function profView() {
 
   // ---------- Afficher / lancer une interaction ----------
   function select(it) {
+    if (it.kind === "act") return selectLabo(it.n);
+    if (it.kind === "robot") { panel = null; cur = it; curKey = null; reveal = false; watch(); drawSide(); drawStage();
+      setState({ act: "robot" + now(), step: 0, t: now(), kind: "show", cfg: { msg: "Regardez l'écran : le Professeur Ammari 2.0 a pris le contrôle !", icon: "🤖", light: "none" } }); return; }
     panel = null; cur = it; reveal = false; const n = runs[it.id] || 0;
     curKey = n ? it.id + "_r" + n : null; watch(); drawSide(); drawStage();
   }
@@ -1688,6 +1703,7 @@ function profView() {
   }
   function launch() {
     if (!cur) return;
+    if (cur.kind === "robot") return select(cur);
     if (cur.kind === "act") { setState({ act: cur.n, step: 0, t: now(), kind: "act" }); return drawStage(); }
     runs[cur.id] = (runs[cur.id] || 0) + 1; store.set("runs_" + code, runs);
     curKey = cur.id + "_r" + runs[cur.id]; reveal = false;
@@ -1717,6 +1733,15 @@ function profView() {
     const St = document.getElementById("stage"); if (!St) return;
     if (!cur) { St.innerHTML = `<div class="hero">${LOGO(3)}<p>Crée ou choisis une interaction à gauche, puis lance-la sur les téléphones.</p>
       <div class="kgrid big">${KINDS.map(k => `<div class="kb"><b>${k[1]}</b>${k[2]}</div>`).join("")}</div></div>`; return; }
+    if (cur.kind === "robot") {
+      const f = document.getElementById("robotf"); if (f && f.dataset.part === cur.part) return;   // ne pas recharger le robot à chaque réponse
+      St.innerHTML = `<div class="stop"><h1 class="st">🤖 ${esc(cur.q.replace(/^🤖 /, ""))}</h1><div class="row" style="flex:0 0 auto;gap:8px">
+        <button class="btn sm ghost" id="prv" title="Précédente">◀</button><button class="btn sm ghost" id="nxt" title="Suivante">▶</button></div></div>
+        <p class="mut">Clique sur le robot pour le démarrer, puis ESPACE (ou clic) pour chaque réplique. Les téléphones affichent « Regardez l'écran ». Touche H dans le robot = tes répliques.</p>
+        <iframe id="robotf" data-part="${esc(cur.part)}" src="robot.html#${encodeURIComponent(cur.part)}" allow="autoplay; fullscreen" style="width:100%;height:min(72vh,760px);border:0;border-radius:18px;background:#000"></iframe>`;
+      document.getElementById("prv").onclick = () => nav(-1); document.getElementById("nxt").onclick = () => nav(1);
+      return;
+    }
     const rows = Object.values(answers);
     const isLabo = cur.kind === "act";
     const title = isLabo ? (() => { const a = ACTS.find(x => x.n === cur.n); return `${a.emoji} ${a.n}. ${esc(a.title)}`; })() : `${(KINDS.find(k => k[0] === cur.kind) || [])[1] || ""} ${esc(cur.q || cur.msg || "")}`;
@@ -1940,8 +1965,9 @@ function profView() {
   // ---------- Navigation ◀ ▶ ----------
   function nav(d) {
     if (!cur) return deck[0] && select(deck[0]);
-    if (cur.kind === "act") { const i = ACTS.findIndex(a => a.n === cur.n) + d; if (ACTS[i]) selectLabo(ACTS[i].n); return; }
-    const i = deck.findIndex(x => x.id === cur.id) + d; if (deck[i]) select(deck[i]);
+    const di = deck.findIndex(x => x.id === cur.id);
+    if (di >= 0) { if (deck[di + d]) select(deck[di + d]); return; }
+    if (cur.kind === "act") { const i = ACTS.findIndex(a => a.n === cur.n) + d; if (ACTS[i]) selectLabo(ACTS[i].n); }
   }
 
   // ---------- Export CSV de toute la session ----------

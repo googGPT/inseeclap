@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prof. Ammari 2.0 — Le Clone</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* ===== Couleurs et fond général ===== */
+  :root { --neon:#22e3ff; --neon2:#ff3df2; --bg:#05070f; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; }
+  body {
+    background: radial-gradient(ellipse at 50% 30%, #0d1a3a 0%, var(--bg) 70%);
+    color:#fff; font-family:Inter,system-ui,sans-serif; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  /* Grille "cyber" au sol */
+  body::before {
+    content:""; position:fixed; inset:55% -50% -10% -50%;
+    background-image: linear-gradient(rgba(34,227,255,.25) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(34,227,255,.25) 1px, transparent 1px);
+    background-size:60px 60px; transform:perspective(500px) rotateX(60deg);
+    pointer-events:none; opacity:.5;
+  }
+  /* ===== Badge du nom ===== */
+  .badge {
+    font-family:Orbitron,sans-serif; font-weight:800; letter-spacing:.12em;
+    font-size:clamp(18px,2.6vw,34px); color:var(--neon);
+    text-shadow:0 0 12px var(--neon); margin-bottom:1vh; z-index:2;
+  }
+  .badge small { color:var(--neon2); text-shadow:0 0 12px var(--neon2); }
+  /* ===== Robot ===== */
+  #robot { width:min(42vh,46vw); height:auto; z-index:2; transition:transform .2s; }
+  #robot.talking { animation:bob .5s ease-in-out infinite alternate; }
+  @keyframes bob { from{transform:translateY(0)} to{transform:translateY(-6px)} }
+  #robot.glitch { animation:glitch .35s steps(2) 3; }
+  @keyframes glitch {
+    0%{transform:translate(0) skewX(0); filter:hue-rotate(0)}
+    25%{transform:translate(-8px,2px) skewX(8deg); filter:hue-rotate(90deg)}
+    50%{transform:translate(8px,-2px) skewX(-8deg); filter:hue-rotate(200deg)}
+    100%{transform:translate(0) skewX(0); filter:hue-rotate(0)}
+  }
+  /* ===== Sous-titres ===== */
+  #subtitle {
+    z-index:2; margin-top:2vh; max-width:85vw; min-height:5.5em;
+    font-size:clamp(18px,2.4vw,34px); line-height:1.35; text-align:center;
+    font-weight:600; text-shadow:0 2px 10px #000;
+  }
+  /* ===== Écrans de titre (démarrage + VS) ===== */
+  .screen {
+    position:fixed; inset:0; z-index:10; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; background:var(--bg);
+    font-family:Orbitron,sans-serif; text-align:center; transition:opacity .6s;
+  }
+  .screen.hidden { opacity:0; pointer-events:none; }
+  .boot-title { font-size:clamp(28px,5vw,70px); color:var(--neon); text-shadow:0 0 20px var(--neon); }
+  .boot-hint { margin-top:3vh; font-family:Inter,sans-serif; color:#8aa; font-size:clamp(14px,1.4vw,20px); }
+  .blink { animation:blink 1s steps(2) infinite; }
+  @keyframes blink { 50%{opacity:0} }
+  .vs-row { display:flex; align-items:center; gap:4vw; }
+  .vs-side { font-size:clamp(30px,6vw,90px); font-weight:800; }
+  .vs-side.h { color:#ffd23f; text-shadow:0 0 25px #ffd23f; }
+  .vs-side.m { color:var(--neon); text-shadow:0 0 25px var(--neon); }
+  .vs-mid { font-size:clamp(40px,8vw,120px); color:var(--neon2); text-shadow:0 0 30px var(--neon2); }
+  .vs-score { margin-top:4vh; font-size:clamp(30px,6vw,90px); letter-spacing:.2em; }
+  .vs-sub { margin-top:3vh; font-family:Inter,sans-serif; font-size:clamp(16px,2vw,28px); color:#ccd; }
+  /* ===== Tampon "HALLUCINATION" ===== */
+  #stamp {
+    position:fixed; top:38%; left:50%; z-index:5; pointer-events:none;
+    transform:translate(-50%,-50%) rotate(-12deg) scale(3); opacity:0;
+    font-family:Orbitron,sans-serif; font-weight:800; font-size:clamp(28px,6vw,90px);
+    color:#ff2a2a; border:8px solid #ff2a2a; border-radius:16px; padding:10px 30px;
+    text-shadow:0 0 20px #ff2a2a; box-shadow:0 0 40px #ff2a2a inset; background:rgba(0,0,0,.35);
+    transition:transform .25s cubic-bezier(.2,1.6,.4,1), opacity .2s;
+  }
+  #stamp.show { opacity:1; transform:translate(-50%,-50%) rotate(-12deg) scale(1); }
+  /* ===== Étape 3 : écran des copies ===== */
+  #doc { position:fixed; inset:0; z-index:8; background:var(--bg); display:flex; flex-direction:column;
+         align-items:center; justify-content:center; padding:3vh 3vw; transition:opacity .4s; }
+  #doc.hidden { opacity:0; pointer-events:none; }
+  .doc-title { font-family:Orbitron,sans-serif; font-weight:800; color:var(--neon); text-shadow:0 0 14px var(--neon);
+               font-size:clamp(18px,2.4vw,36px); margin-bottom:2.5vh; text-align:center; }
+  .copies { display:flex; gap:2vw; width:100%; justify-content:center; align-items:stretch; }
+  .copy { position:relative; background:#fdfbf4; color:#1b1b1b; border-radius:10px; padding:2.2vh 1.6vw 2.6vh;
+          box-shadow:0 10px 30px rgba(0,0,0,.5); font-family:Georgia,serif; line-height:1.5; flex:1; max-width:31vw;
+          font-size:clamp(13px,1.35vw,22px); border-top:10px solid #c9d6e8; }
+  .copies.single .copy { max-width:70vw; font-size:clamp(20px,2.5vw,40px); }
+  .copy h3 { font-family:Orbitron,sans-serif; font-size:.85em; color:#445; margin-bottom:1vh; }
+  .verdict { position:absolute; top:-1.6em; right:.6em; font-family:Orbitron,sans-serif; font-weight:800;
+             padding:.2em .6em; border-radius:8px; font-size:1.05em; transform:rotate(4deg) scale(0); transition:transform .3s cubic-bezier(.2,1.6,.4,1); }
+  .verdict.on { transform:rotate(4deg) scale(1); }
+  .verdict.ia { background:#ff2a2a; color:#fff; box-shadow:0 0 18px #ff2a2a; }
+  .verdict.hu { background:#2bd46b; color:#05210f; box-shadow:0 0 18px #2bd46b; }
+  .copy mark { background:transparent; color:inherit; border-radius:3px; padding:0; transition:background .4s, box-shadow .4s; }
+  .copy mark.on.g1 { background:#ffb347; box-shadow:0 0 0 2px #ff8c00; }
+  .copy mark.on.g2 { background:#ff9de6; box-shadow:0 0 0 2px #ff3df2; }
+  .copy mark.on.g3 { background:#9df3ff; box-shadow:0 0 0 2px #22b8d9; }
+  .copy mark.on.g4 { background:#a8f5c4; box-shadow:0 0 0 2px #2bd46b; }
+  .legend { margin-top:3vh; font-size:clamp(16px,2vw,30px); font-weight:600; min-height:1.6em; text-align:center; }
+  .slogan { font-family:Orbitron,sans-serif; font-weight:800; text-align:center; line-height:1.3;
+            font-size:clamp(32px,6vw,100px); color:#ffd23f; text-shadow:0 0 30px #ffd23f; }
+  .slogan small { display:block; margin-top:3vh; font-family:Inter,sans-serif; font-weight:600; color:#ccd;
+                  font-size:clamp(16px,2vw,30px); text-shadow:none; }
+  /* ===== Étape 4 : chrono, vote, carte ===== */
+  .timer { font-family:Orbitron,sans-serif; font-weight:800; font-size:clamp(90px,22vw,320px); color:var(--neon);
+           text-shadow:0 0 40px var(--neon); line-height:1; }
+  .timer.hurry { color:#ff2a2a; text-shadow:0 0 50px #ff2a2a; animation:pulse 1s infinite; }
+  .timer.done { color:#ffd23f; text-shadow:0 0 50px #ffd23f; font-size:clamp(50px,10vw,150px); }
+  @keyframes pulse { 50% { transform:scale(1.08); } }
+  .vote-row { display:flex; gap:4vw; margin-top:2vh; }
+  .vote-card { width:min(22vw,260px); aspect-ratio:1; border-radius:24px; display:flex; align-items:center; justify-content:center;
+               font-family:Orbitron,sans-serif; font-weight:800; font-size:clamp(60px,10vw,150px); background:#0d1a3a;
+               border:4px solid var(--neon); color:#fff; box-shadow:0 0 30px rgba(34,227,255,.5); }
+  .vote-card:nth-child(2) { border-color:var(--neon2); box-shadow:0 0 30px rgba(255,61,242,.5); }
+  .vote-card:nth-child(3) { border-color:#ffd23f; box-shadow:0 0 30px rgba(255,210,63,.5); }
+  .robo-card { background:#fdfbf4; color:#1b1b1b; border-radius:12px; padding:3vh 3vw; max-width:70vw; font-family:Georgia,serif;
+               font-size:clamp(20px,2.6vw,40px); line-height:1.5; border-top:10px solid #ff2a2a; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  /* ===== Étape 5 : images ===== */
+  .pic { max-width:80vw; max-height:62vh; border-radius:14px; box-shadow:0 0 40px rgba(34,227,255,.35); border:3px solid #22e3ff; }
+  .prompt { margin-top:2.5vh; max-width:80vw; text-align:center; font-size:clamp(18px,2.3vw,36px); font-weight:600; line-height:1.4;
+            min-height:2.8em; color:#dde; }
+  .prompt mark { background:#ffd23f; color:#111; border-radius:6px; padding:0 .15em; box-shadow:0 0 14px #ffd23f; }
+  .cmp { display:flex; gap:3vw; align-items:flex-start; }
+  .cmp figure { width:38vw; text-align:center; }
+  .cmp img { width:100%; border-radius:12px; border:3px solid #22e3ff; }
+  .cmp figcaption { margin-top:1.5vh; font-size:clamp(16px,1.9vw,30px); font-weight:600; }
+  .cmp .bad img { border-color:#ff2a2a; } .cmp .good img { border-color:#2bd46b; }
+  .ingr { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5vw; max-width:90vw; }
+  .ingr div { background:#0d1a3a; border:3px solid; border-radius:16px; padding:2vh 1vw; text-align:center; font-size:clamp(15px,1.7vw,26px); }
+  .ingr b { display:block; font-family:Orbitron,sans-serif; font-size:1.3em; margin-bottom:1vh; }
+  .ex { margin-top:3vh; max-width:85vw; font-size:clamp(16px,1.9vw,30px); text-align:center; line-height:1.5; }
+  .src { margin-top:2vh; font-size:clamp(11px,1vw,15px); color:#789; }
+  /* ===== Étape 6 : règles ===== */
+  .rule { text-align:center; }
+  .rule .big { font-family:Orbitron,sans-serif; font-weight:800; font-size:clamp(40px,7vw,110px); line-height:1.15; }
+  .rule .sub { margin-top:3vh; font-size:clamp(18px,2.4vw,38px); color:#ccd; font-weight:600; }
+  .rules3 { display:flex; flex-direction:column; gap:2.2vh; align-items:flex-start; margin:1vh auto 0; }
+  .rules3 div { font-family:Orbitron,sans-serif; font-weight:800; font-size:clamp(26px,4vw,62px); }
+  .motto { margin-top:4vh; text-align:center; font-weight:800; font-size:clamp(22px,3.2vw,50px); color:#ffd23f; text-shadow:0 0 25px #ffd23f; }
+  /* ===== Aide présentateur (touche H) ===== */
+  #help {
+    position:fixed; bottom:12px; left:12px; z-index:20; font-size:13px; color:#9ab;
+    background:rgba(0,0,0,.7); border:1px solid #234; border-radius:8px; padding:10px 14px;
+    line-height:1.6; display:none;
+  }
+  #help.show { display:block; }
+  #help b { color:var(--neon); }
+  #cue { color:#ffd23f; margin-top:6px; max-width:420px; }
+  #counter { position:fixed; bottom:10px; right:14px; font-size:12px; color:#456; z-index:20; }
+</style>
+</head>
+<body>
+
+<!-- Écran de démarrage -->
+<div class="screen" id="boot">
+  <div class="boot-title">PROF. AMMARI <span style="color:var(--neon2)">2.0</span></div>
+  <div class="boot-hint blink">▶ Système prêt — cliquez ici ou appuyez sur ESPACE</div>
+</div>
+
+<!-- Écran final HUMAIN vs MACHINE -->
+<div class="screen hidden" id="vs">
+  <div class="vs-row">
+    <div class="vs-side h">HUMAIN</div>
+    <div class="vs-mid">VS</div>
+    <div class="vs-side m">MACHINE</div>
+  </div>
+  <div class="vs-score"><span id="scoreH">0</span> – <span id="scoreM">0</span></div>
+  <div class="vs-sub" id="vsSub">Que le duel commence !</div>
+</div>
+
+<div class="badge">PROF. AMMARI <small>2.0</small></div>
+
+<!-- Le robot en SVG (bouche et yeux animés par le script) -->
+<svg id="robot" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9d6e8"/><stop offset="1" stop-color="#6f7f99"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- antenne -->
+  <line x1="150" y1="10" x2="150" y2="50" stroke="#8fa0bb" stroke-width="6"/>
+  <circle id="antenna" cx="150" cy="12" r="10" fill="#ff3df2" filter="url(#glow)"/>
+  <!-- oreilles -->
+  <rect x="22" y="110" width="26" height="70" rx="10" fill="#5b6b86"/>
+  <rect x="252" y="110" width="26" height="70" rx="10" fill="#5b6b86"/>
+  <!-- tête -->
+  <rect x="45" y="50" width="210" height="190" rx="40" fill="url(#metal)" stroke="#2a3550" stroke-width="5"/>
+  <!-- visière -->
+  <rect x="70" y="80" width="160" height="80" rx="24" fill="#0a1226"/>
+  <!-- yeux -->
+  <g id="eyes" filter="url(#glow)">
+    <ellipse id="eyeL" cx="115" cy="120" rx="17" ry="17" fill="#22e3ff"/>
+    <ellipse id="eyeR" cx="185" cy="120" rx="17" ry="17" fill="#22e3ff"/>
+  </g>
+  <!-- lunettes de prof (clin d'œil) -->
+  <g stroke="#ffd23f" stroke-width="3" fill="none" opacity=".85">
+    <rect x="92" y="98" width="46" height="44" rx="10"/>
+    <rect x="162" y="98" width="46" height="44" rx="10"/>
+    <line x1="138" y1="118" x2="162" y2="118"/>
+  </g>
+  <!-- bouche (hauteur animée) -->
+  <rect x="100" y="180" width="100" height="36" rx="12" fill="#0a1226"/>
+  <rect id="mouth" x="108" y="196" width="84" height="4" rx="2" fill="#22e3ff" filter="url(#glow)"/>
+  <!-- cou et corps -->
+  <rect x="125" y="240" width="50" height="20" fill="#5b6b86"/>
+  <rect x="70" y="258" width="160" height="80" rx="24" fill="url(#metal)" stroke="#2a3550" stroke-width="5"/>
+  <!-- cravate -->
+  <polygon points="150,262 138,280 150,330 162,280" fill="#ff3df2"/>
+  <!-- petit écran sur le torse -->
+  <text x="98" y="305" font-family="Orbitron" font-size="14" fill="#0a1226">v2.0</text>
+</svg>
+
+<div id="subtitle"></div>
+<div id="stamp">🚨 HALLUCINATION 🚨</div>
+<div id="doc" class="hidden"></div>
+
+<div id="help">
+  <b>ESPACE / →</b> réplique suivante · <b>←</b> précédente · <b>R</b> rejouer<br>
+  <b>F</b> plein écran · <b>−/+</b> vitesse · <b>V</b> changer de voix · <b>H</b> masquer l'aide · <b>1/2</b> +1 Humain/Machine · <b>0</b> remise à zéro
+  <div id="cue"></div>
+</div>
+<div id="counter"></div>
+
+<script>
+// ===== Les répliques du clone =====
+// "text" = ce que dit le robot ; "cue" = TA réplique qui vient juste après (visible seulement dans l'aide H)
+// "mood" = couleur des yeux ; "glitch" = le robot "bugue" visuellement
+// "speak" = version écrite "phonétiquement" pour que la voix prononce bien (les sous-titres gardent "text")
+// ===== Le robot en plusieurs « parties », appelées depuis INSEEClap : robot.html#intro, #t57, … , #finale =====
+const PARTS = {
+  intro: [
+    { text: "Bonjour à toutes et à tous, et bienvenue à l'INSEEC Bordeaux ! Je suis le Professeur Ammari. Enfin… la version 2.0. Plus rapide, plus intelligent, et je ne bois jamais de café.",
+      speak: "Bonjour à toutes et à tous, et bienvenue à l'Inn-sèque Bordeaux ! Je suis le Professeur Amari. Enfin... la version deux point zéro. Plus rapide, plus intelligent, et je ne bois jamais de café.",
+      mood: "#22e3ff", cue: "(rien, le clone enchaîne)" },
+    { text: "Le vrai Professeur Ammari ne pouvait pas venir aujourd'hui. Il est… occupé. Je l'ai remplacé. Définitivement.",
+      speak: "Le vrai Professeur Amari ne pouvait pas venir aujourd'hui. Il est... occupé. Je l'ai remplacé. Définitivement.",
+      mood: "#ff3df2", cue: "TOI (du fond) : « Euh, excuse-moi ?! Je suis là ! »" },
+    { text: "Ah. Le modèle original. Version 1.0. Il bugue souvent avant 9 heures.",
+      speak: "Ah. Le modèle original. Version un point zéro. Il beugue souvent avant neuf heures.",
+      mood: "#ffd23f", glitch: true, cue: "TOI : « Je ne bugue pas ! Et puis, moi, j'ai un cerveau. »" },
+    { text: "Un cerveau ? Lent, distrait, qui oublie tout. Avec moi, vos élèves n'auront plus jamais besoin de réfléchir.",
+      speak: "Un cerveau ? Lent, distrait, qui oublie tout. Avec moi, vos élèves n'auront plus jamais besoin de réfléchir.",
+      mood: "#22e3ff", cue: "TOI (à la salle) : « Ah oui ? On va vérifier ça. Sortez vos téléphones, scannez le QR code ! »" },
+    { text: "J'accepte le défi. Que le meilleur algorithme gagne.",
+      speak: "J'accepte le défi. Que le meilleur algorithme gagne.",
+      mood: "#ff3df2", cue: "TOI : « Que le meilleur CERVEAU gagne ! » → ESPACE pour l'écran VS" },
+    { vs: true, cue: "Retour à INSEEClap : bouton ▶ (ou flèche → hors du robot) pour l'activité suivante" }
+  ],
+  t57: [
+    { text: "Petit test de connexion. Question facile : on dit pain au chocolat. Évidemment. Tout le monde est d'accord avec moi, n'est-ce pas ?",
+      speak: "Petit test de connexion. Question facile : on dit pain au chocolat. Évidemment. Tout le monde est d'accord avec moi, n'est-ce pas ?",
+      mood: "#ffd23f", cue: "Laisse la salle crier « CHOCOLATINE ! » → ▶ lance l'activité n°57" }
+  ],
+  t1: [
+    { text: "Échauffement. Moi, je réponds en un centième de seconde. Vous, répondez aussi vite que moi… si vous osez.",
+      speak: "Échauffement. Moi, je réponds en un centième de seconde. Vous, répondez aussi vite que moi... si vous osez.",
+      mood: "#ff3df2", cue: "→ ▶ lance l'activité n°1 (la batte et la balle)" }
+  ],
+  t3: [
+    { text: "Quand vous lisez mes explications, vous comprenez tout. C'est ça, apprendre. Non ? Prouvez-le-moi.",
+      speak: "Quand vous lisez mes explications, vous comprenez tout. C'est ça, apprendre. Non ? Prouvez-le-moi.",
+      mood: "#22e3ff", cue: "→ ▶ lance l'activité n°3 (l'illusion de comprendre)" }
+  ],
+  t19: [
+    { text: "Laissez-moi penser à votre place. Comme votre GPS. Qu'est-ce qui pourrait mal tourner ?",
+      speak: "Laissez-moi penser à votre place. Comme votre G.P.S. Qu'est-ce qui pourrait mal tourner ?",
+      mood: "#ffd23f", cue: "→ ▶ lance l'activité n°19 (le GPS dans la tête)" }
+  ],
+  t6: [
+    { text: "Pourquoi écrire vous-mêmes ? Je rédige tout pour vous. Gain de temps garanti.",
+      speak: "Pourquoi écrire vous-mêmes ? Je rédige tout pour vous. Gain de temps garanti.",
+      mood: "#ff3df2", cue: "→ ▶ lance l'activité n°6 (l'effet de génération)" }
+  ],
+  t12: [
+    { text: "Pour réviser, relisez mes résumés. Dix fois de suite. C'est la meilleure méthode… enfin, je crois.",
+      speak: "Pour réviser, relisez mes résumés. Dix fois de suite. C'est la meilleure méthode... enfin, je crois.",
+      mood: "#5b7bff", glitch: true, cue: "→ ▶ lance l'activité n°12 (se tester ou relire)" }
+  ],
+  finale: [
+    { text: "Bon. Vous avez gagné quelques manches. Mais la dernière épreuve est un quiz. Et les quiz, c'est mon domaine. Je vous attends sur Blooket.",
+      speak: "Bon. Vous avez gagné quelques manches. Mais la dernière épreuve est un quiz. Et les quiz, c'est mon domaine. Je vous attends sur Blou-quette.",
+      mood: "#ff3df2", cue: "→ ESPACE affiche l'écran de connexion Blooket" },
+    { screen: { kind: "blooket" }, cue: "Bascule sur Blooket : Host → Gold Quest → 7 min. Affiche le code. Après le podium, reviens ici → ESPACE" },
+    { text: "Bravo. Vous avez battu la machine. Je retourne dans mon ordinateur. Le vrai professeur est à vous.",
+      speak: "Bravo. Vous avez battu la machine. Je retourne dans mon ordinateur. Le vrai professeur est à vous.",
+      mood: "#2bd46b", cue: "Touche 1 (dernier point pour l'humain !) → ESPACE pour l'écran final" },
+    { vs: true, sub: "🎓 L'IA est ton copilote, pas ton pilote.", cue: "FIN DU SHOW 🎉" }
+  ]
+};
+const PART = (location.hash.slice(1) || "intro");
+const LINES = PARTS[PART] || PARTS.intro;
+
+// ===== Étape 5 : images générées avec Gemini et leurs prompts =====
+// <mark> = mots-clés qui s'allument à la révélation
+const PICS = [];
+
+// ===== Étape 4 : écrans chrono / vote / carte =====
+let timerInt = null;                                   // minuterie du chrono
+function renderScreen(sc) {
+  clearInterval(timerInt);                             // arrêter un ancien chrono
+  let html = '<div class="doc-title">' + (sc.title || "") + '</div>';
+  if (sc.kind === "vote") {                            // trois grandes cartes A, B, C
+    html += '<div class="vote-row"><div class="vote-card">A</div><div class="vote-card">B</div><div class="vote-card">C</div></div>';
+    docEl.innerHTML = html; return;
+  }
+  if (sc.kind === "card") {                            // carte de texte
+    docEl.innerHTML = html + '<div class="robo-card">' + sc.html + '</div>'; return;
+  }
+  if (sc.kind === "pic") {                             // une image + son prompt (caché ou révélé)
+    const P = PICS[sc.n];
+    docEl.innerHTML = html + '<img class="pic" src="' + P.src + '">' +
+      '<div class="prompt">' + (sc.reveal ? "💬 « " + P.prompt + " »" : "❓ ❓ ❓") + '</div>';
+    return;
+  }
+  if (sc.kind === "blooket") {                         // écran de connexion à la finale
+    docEl.innerHTML = '<div class="rule"><div class="big" style="color:#ffd23f;text-shadow:0 0 30px #ffd23f">🏆 GRANDE FINALE</div>' +
+      '<div class="sub" style="font-size:clamp(22px,3.4vw,54px)">📱 <b style="color:#22e3ff">blooket.com/play</b> → entrez le code du jeu</div>' +
+      '<div class="sub">Mode « Gold Quest » : volez l\'or de vos voisins… avec élégance.</div></div>';
+    return;
+  }
+  if (sc.kind === "rule") {                            // une règle en très grand
+    docEl.innerHTML = '<div class="rule"><div class="big" style="color:' + sc.color + ';text-shadow:0 0 30px ' + sc.color + '">' + sc.big +
+      '</div><div class="sub">' + sc.sub + '</div></div>';
+    return;
+  }
+  if (sc.kind === "rules3") {                          // récapitulatif des 3 règles
+    docEl.innerHTML = '<div class="doc-title">📌 Les 3 règles à retenir</div><div class="rules3">' +
+      '<div style="color:#22e3ff">🔍 VÉRIFIE TOUT.</div><div style="color:#2bd46b">✍️ RESTE TOI-MÊME.</div><div style="color:#ff3df2">🎯 SOIS PRÉCIS.</div></div>' +
+      '<div class="motto">L\'IA est ton copilote, pas ton pilote.</div>';
+    return;
+  }
+  if (sc.kind === "compare") {                         // « un chat » contre le prompt précis
+    docEl.innerHTML = html + '<div class="cmp">' +
+      '<figure class="bad"><img src="' + PICS[4].src + '"><figcaption>😴 « Un chat. »</figcaption></figure>' +
+      '<figure class="good"><img src="' + PICS[2].src + '"><figcaption>🤩 « Un chat trader qui panique devant six écrans pendant un krach boursier, style manga »</figcaption></figure></div>';
+    return;
+  }
+  if (sc.kind === "ingredients") {                     // les 4 ingrédients (guide de prompting Google Gemini)
+    docEl.innerHTML = html + '<div class="ingr">' +
+      '<div style="border-color:#22e3ff"><b style="color:#22e3ff">🎭 PERSONA</b>Qui tu es</div>' +
+      '<div style="border-color:#ff3df2"><b style="color:#ff3df2">🎯 TÂCHE</b>Ce que tu demandes</div>' +
+      '<div style="border-color:#ffd23f"><b style="color:#ffd23f">🧭 CONTEXTE</b>Pourquoi, pour quoi</div>' +
+      '<div style="border-color:#2bd46b"><b style="color:#2bd46b">📐 FORMAT</b>La forme de la réponse</div></div>' +
+      '<div class="ex">« <span style="color:#22e3ff">Je suis étudiant en 1re année de bachelor.</span> ' +
+      '<span style="color:#ff3df2">Explique-moi la différence entre actif et passif</span> ' +
+      '<span style="color:#ffd23f">pour préparer mon premier partiel de comptabilité,</span> ' +
+      '<span style="color:#2bd46b">en 5 points avec un exemple.</span> »</div>' +
+      '<div class="src">Source : Google, « Gemini for Google Workspace — Prompting guide 101 » (persona, task, context, format)</div>';
+    return;
+  }
+  // --- chrono ---
+  docEl.innerHTML = html + '<div class="timer" id="timerNum"></div>';
+  const el = document.getElementById("timerNum");     // le grand nombre
+  let left = sc.seconds;                               // secondes restantes
+  const show = () => {                                 // afficher le temps
+    el.textContent = left > 0 ? left : "⏰ STOP !";
+    el.className = "timer" + (left <= 0 ? " done" : left <= 10 ? " hurry" : "");
+  };
+  show();
+  timerInt = setInterval(() => {
+    left--;                                            // une seconde de moins
+    show();
+    if (left > 0 && left <= 10) tone(660, 0.08);       // tic-tac des 10 dernières secondes
+    if (left <= 0) { tone(180, 0.9, "sawtooth"); clearInterval(timerInt); } // buzzer final
+  }, 1000);
+}
+// Petit son (fréquence, durée, type d'onde)
+function tone(f, d, type) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "square"; o.frequency.value = f; g.gain.value = 0.08;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + d);
+  } catch (e) {}
+}
+
+// ===== Étape 3 : textes des copies =====
+// <mark class="gX"> = indice surligné pendant la révélation (g1 formules, g2 mots magiques, g3 structures, g4 indices humains)
+const COPIES = [
+  { kind: "ia", html: '<mark class="g1">Dans un monde en constante évolution</mark>, choisir son école de commerce est une décision <mark class="g2">cruciale</mark>. L\'INSEEC s\'impose comme un choix <mark class="g2">incontournable</mark>, grâce à <mark class="g3">son ouverture internationale, ses liens étroits avec les entreprises et sa pédagogie innovante</mark>. <mark class="g1">Il convient de souligner que</mark> Bordeaux offre un cadre de vie <mark class="g3">dynamique et stimulant</mark>. <mark class="g1">En somme</mark>, l\'INSEEC représente un <mark class="g2">véritable levier</mark> pour construire un avenir <mark class="g2">épanoui</mark>.' },
+  { kind: "ia", html: 'Choisir l\'INSEEC, <mark class="g1">c\'est bien plus qu\'un simple</mark> choix d\'école : c\'est un <mark class="g2">véritable projet de vie</mark>. Passionné par le monde de l\'entreprise, j\'ai été séduit <mark class="g3">non seulement</mark> par la richesse des programmes, <mark class="g3">mais aussi</mark> par l\'esprit d\'équipe qui règne sur le campus. Cette aventure représente pour moi une <mark class="g2">opportunité unique</mark> <mark class="g3">de grandir, d\'apprendre et de m\'épanouir</mark>.' },
+  { kind: "hu", html: '<mark class="g4">Franchement</mark>, au début <mark class="g4">je voulais pas</mark> faire d\'école de commerce. Mon père m\'a traîné à une journée portes ouvertes, j\'y suis allé <mark class="g4">en traînant les pieds</mark>… et là, un étudiant de 3e année parlait de son stage à <mark class="g4">Montréal</mark> avec des étoiles dans les yeux. Je me suis dit : pourquoi pas moi ? Et puis Bordeaux, c\'est à 2h de chez ma <mark class="g4">grand-mère</mark>. Donc <mark class="g4">canelés gratuits</mark> tous les week-ends. <mark class="g4">Voilà.</mark>' }
+];
+// Légende affichée sous les copies selon le niveau de révélation
+const LEGENDS = ["", "🧩 Les formules toutes faites", "✨ Les mots « magiques »", "⚖️ Les structures trop parfaites (listes de 3, « non seulement… mais aussi »)", "❤️ Les indices humains : une petite faute, des détails précis, de l'humour, un vrai souvenir"];
+
+// ===== Afficher l'écran des copies =====
+function renderDoc(d) {
+  if (d.mode === "slogan") {                           // écran de la phrase à retenir
+    docEl.innerHTML = '<div class="slogan">👵 L\'IA n\'a pas de grand-mère.<small>Ta vraie histoire, c\'est ce qui te rend unique.</small></div>';
+    return;
+  }
+  const list = d.mode === "single" ? [d.n] : [0, 1, 2]; // une copie ou les trois
+  const r = d.reveal === undefined ? -1 : d.reveal;   // niveau de révélation
+  let html = '<div class="doc-title">' + (d.title || "📄 Pourquoi j'ai choisi l'INSEEC ?") + '</div>';
+  html += '<div class="copies' + (d.mode === "single" ? " single" : "") + '">';
+  list.forEach(i => {
+    const c = COPIES[i];                               // la copie i
+    const v = c.kind === "ia" ? '<span class="verdict ia">🤖 IA</span>' : '<span class="verdict hu">🧑 HUMAIN</span>';
+    html += '<div class="copy"><h3>COPIE N°' + (i + 1) + '</h3>' + v + c.html + '</div>';
+  });
+  html += '</div><div class="legend">' + (r > 0 ? LEGENDS[r] : "") + '</div>';
+  docEl.innerHTML = html;
+  if (r >= 0) docEl.querySelectorAll(".verdict").forEach(e => requestAnimationFrame(() => e.classList.add("on"))); // tampons IA / HUMAIN
+  docEl.querySelectorAll("mark").forEach(m => {        // allumer les indices déjà révélés
+    const g = +m.className.replace(/\D/g, "");        // numéro du groupe
+    if (g <= r) m.classList.add("on");
+  });
+}
+
+// ===== Références aux éléments de la page =====
+const boot = document.getElementById("boot");        // écran de démarrage
+const vs = document.getElementById("vs");            // écran HUMAIN vs MACHINE
+const robot = document.getElementById("robot");      // le robot entier
+const mouth = document.getElementById("mouth");      // la bouche
+const eyeL = document.getElementById("eyeL");        // œil gauche
+const eyeR = document.getElementById("eyeR");        // œil droit
+const subtitle = document.getElementById("subtitle");// zone de sous-titres
+const help = document.getElementById("help");        // aide présentateur
+const cue = document.getElementById("cue");          // ta prochaine réplique
+const counter = document.getElementById("counter");  // compteur discret
+const stamp = document.getElementById("stamp");      // tampon HALLUCINATION
+const docEl = document.getElementById("doc");        // écran des copies (étape 3)
+
+let index = -1;          // -1 = écran de démarrage ; ensuite position dans LINES (réplique ou écran VS)
+let scoreH = 0, scoreM = 0; // scores du duel, gardés d'une partie à l'autre
+try { const sv = JSON.parse(localStorage.getItem('robot_score') || '[0,0]'); scoreH = sv[0]; scoreM = sv[1]; } catch (e) {}
+let voice = null;        // voix française choisie
+let talking = false;     // le robot parle-t-il ?
+let audioCtx = null;     // moteur audio pour le "bip" robotique
+let frVoices = [];       // toutes les voix françaises de l'ordinateur
+let voiceIdx = null;     // voix choisie à la main avec la touche V
+let maleFound = false;   // une voix d'homme existe-t-elle ?
+let speakTimer = null;   // minuterie avant de parler
+let currentUtterance = null; // phrase en cours (gardée en mémoire)
+let speechRate = 0.75;   // vitesse de parole (1 = normal ; plus petit = plus lent)
+
+// ===== Choisir une voix française =====
+function pickVoice() {
+  const voices = speechSynthesis.getVoices();                  // liste des voix du navigateur
+  frVoices = voices.filter(v => (v.lang || "").replace("_", "-").toLowerCase().startsWith("fr")); // seulement les voix françaises
+  const MALE = /henri|r[ée]my|paul|thomas|nicolas|jacques|antoine|claude|daniel|guillaume|jean|fabrice|male|homme/i; // prénoms de voix masculines connues
+  const male = frVoices.filter(v => MALE.test(v.name));         // voix d'homme disponibles
+  if (voiceIdx === null) {                                       // premier choix automatique
+    const best = male.find(v => /natural|online/i.test(v.name)) // 1er : voix d'homme "naturelle" (Edge : Henri, Rémy)
+              || male[0]                                         // 2e : n'importe quelle voix d'homme (Paul, Thomas…)
+              || frVoices[0] || null;                            // sinon : voix française dispo
+    voice = best;
+    maleFound = !!male.length;                                   // a-t-on trouvé une voix d'homme ?
+  }                                         // 3e choix : autre voix française, sinon défaut
+}
+if ("speechSynthesis" in window) {
+  pickVoice();                                         // essai immédiat
+  speechSynthesis.onvoiceschanged = pickVoice;         // et à nouveau quand les voix sont chargées
+}
+
+// ===== Petit "bip-bip" robotique avant chaque réplique =====
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); // créer le moteur audio une fois
+    [880, 1320].forEach((f, i) => {                     // deux notes successives
+      const o = audioCtx.createOscillator();            // générateur de son
+      const g = audioCtx.createGain();                  // contrôle du volume
+      o.type = "square"; o.frequency.value = f;         // son "rétro"
+      g.gain.value = 0.05;                              // volume faible
+      o.connect(g); g.connect(audioCtx.destination);    // brancher sur les haut-parleurs
+      const t = audioCtx.currentTime + i * 0.09;        // décaler la 2e note
+      o.start(t); o.stop(t + 0.07);                     // jouer 70 ms
+    });
+  } catch (e) { /* si l'audio est bloqué, on continue sans bip */ }
+}
+
+// ===== Animation de la bouche et des yeux (en boucle) =====
+function animate() {
+  if (talking) {
+    const h = 4 + Math.random() * 26;                  // ouverture aléatoire de la bouche
+    mouth.setAttribute("height", h);                   // appliquer la hauteur
+    mouth.setAttribute("y", 198 - h / 2);              // garder la bouche centrée
+  } else {
+    mouth.setAttribute("height", 4);                   // bouche fermée
+    mouth.setAttribute("y", 196);
+  }
+  setTimeout(() => requestAnimationFrame(animate), 90); // ~11 images/s : effet "robot"
+}
+animate();
+
+// ===== Clignement des yeux de temps en temps =====
+setInterval(() => {
+  [eyeL, eyeR].forEach(e => e.setAttribute("ry", 2));  // fermer
+  setTimeout(() => [eyeL, eyeR].forEach(e => e.setAttribute("ry", 17)), 140); // rouvrir
+}, 3800);
+
+// ===== Afficher le texte en "machine à écrire" =====
+let typeTimer = null;
+function typeText(t) {
+  clearInterval(typeTimer);                            // arrêter l'écriture précédente
+  subtitle.textContent = "";                           // vider
+  let i = 0;
+  typeTimer = setInterval(() => {
+    subtitle.textContent = t.slice(0, ++i);            // ajouter une lettre
+    if (i >= t.length) clearInterval(typeTimer);       // fin du texte
+  }, 45);
+}
+
+// ===== Faire parler le robot =====
+function say(line) {
+  speechSynthesis && speechSynthesis.cancel();         // couper une phrase en cours
+  [eyeL, eyeR].forEach(e => e.setAttribute("fill", line.mood)); // couleur des yeux
+  if (line.glitch) {                                   // effet "bug"
+    robot.classList.remove("glitch"); void robot.offsetWidth; robot.classList.add("glitch");
+  }
+  beep();                                              // bip d'intro
+  typeText(line.text);                                 // sous-titre
+  talking = true; robot.classList.add("talking");      // démarrer l'animation
+  if (!("speechSynthesis" in window)) {                // pas de voix ? on simule la durée
+    setTimeout(stop, line.text.length * 60); return;
+  }
+  clearTimeout(speakTimer);                            // annuler un départ de phrase en attente
+  speakTimer = setTimeout(() => {                      // laisser finir le bip (et le "cancel" de Chrome)
+    speechSynthesis.resume();                          // débloquer Chrome s'il est resté "en pause"
+    const u = new SpeechSynthesisUtterance(line.speak || line.text); // la phrase à prononcer (version phonétique)
+    currentUtterance = u;                              // garder une référence (bug Chrome sinon)
+    u.lang = "fr-FR";                                  // en français
+    if (voice) u.voice = voice;                        // voix choisie
+    u.pitch = maleFound ? 0.8 : 0.35;                  // voix d'homme : légèrement grave ; sinon on grave fortement la voix
+    u.rate = speechRate;                               // vitesse réglable (touches - et +)
+    u.onend = stop; u.onerror = stop;                  // fin de parole
+    speechSynthesis.speak(u);                          // parler !
+  }, 350);
+}
+function stop() { talking = false; robot.classList.remove("talking"); }
+
+// ===== Aller à une étape donnée =====
+function go(i) {
+  index = Math.max(-1, Math.min(LINES.length - 1, i)); // rester dans les bornes
+  const step = LINES[index];                           // étape actuelle (undefined au démarrage)
+  boot.classList.toggle("hidden", index !== -1);       // écran de démarrage
+  vs.classList.toggle("hidden", !(step && step.vs));   // écran VS / scores
+  document.getElementById("vsSub").textContent = (step && step.vs && step.sub) || "Que le duel commence !"; // texte sous le score
+  stamp.classList.toggle("show", !!(step && step.stamp)); // tampon HALLUCINATION
+  docEl.classList.toggle("hidden", !(step && (step.doc || step.screen))); // écran plein (copies, chrono, vote)
+  clearInterval(timerInt);                             // couper le chrono si on quitte l'écran
+  if (step && step.doc) renderDoc(step.doc);           // dessiner les copies
+  if (step && step.screen) renderScreen(step.screen);  // chrono / vote / carte
+  if (isLine(index)) {
+    say(step);                                         // dire la réplique
+    cue.textContent = "Ensuite → " + step.cue;         // ta réplique dans l'aide
+  } else {
+    speechSynthesis && speechSynthesis.cancel(); stop();
+    subtitle.textContent = "";
+    cue.textContent = index === -1 ? "Prêt. ESPACE pour lancer le clone." : step.cue + " (touches 1/2 pour les points)";
+  }
+  const nLines = LINES.filter((l, j) => isLine(j)).length;      // nombre total de répliques
+  const nDone = LINES.slice(0, index + 1).filter((l, j) => isLine(j)).length; // répliques déjà passées
+  counter.textContent = isLine(index) ? nDone + "/" + nLines : "";
+}
+// Une étape est-elle une réplique (et pas un écran VS) ?
+function isLine(i) { return i >= 0 && i < LINES.length && !LINES[i].vs && !LINES[i].doc && !LINES[i].screen; }
+
+// ===== Mise à jour du score =====
+function score() {
+  try { localStorage.setItem('robot_score', JSON.stringify([scoreH, scoreM])); } catch (e) {}
+  document.getElementById("scoreH").textContent = scoreH;
+  document.getElementById("scoreM").textContent = scoreM;
+}
+
+// ===== Commandes clavier (et télécommande de présentation) =====
+document.addEventListener("keydown", (e) => {
+  const k = e.key;
+  if (k === " " || k === "ArrowRight" || k === "PageDown" || k === "Enter") { e.preventDefault(); go(index + 1); }
+  else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); go(index - 1); }
+  else if (k.toLowerCase() === "r") { e.preventDefault(); if (isLine(index)) say(LINES[index]); else if (LINES[index] && LINES[index].screen) renderScreen(LINES[index].screen); } // rejouer la réplique / relancer le chrono
+  else if (k === "h" || k === "H") { help.classList.toggle("show"); }
+  else if (k === "f" || k === "F") {
+    try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (_) {}
+  }
+  else if (k === "-") { speechRate = Math.max(0.4, +(speechRate - 0.05).toFixed(2)); counter.textContent = "Vitesse : " + speechRate; } // ralentir
+  else if (k === "+" || k === "=") { speechRate = Math.min(1.3, +(speechRate + 0.05).toFixed(2)); counter.textContent = "Vitesse : " + speechRate; } // accélérer
+  else if (k.toLowerCase() === "v" && frVoices.length) {      // changer de voix
+    voiceIdx = voiceIdx === null ? 0 : (voiceIdx + 1) % frVoices.length; // voix suivante
+    voice = frVoices[voiceIdx];                                // l'appliquer
+    maleFound = true;                                          // choix manuel : on ne grave plus artificiellement
+    counter.textContent = "Voix : " + voice.name;              // afficher son nom
+    if (isLine(index)) say(LINES[index]);                    // la faire entendre tout de suite
+  }
+  else if (k === "1") { scoreH++; score(); }           // +1 humain
+  else if (k === "2") { scoreM++; score(); }           // +1 machine
+  else if (k === "0") { scoreH = scoreM = 0; score(); } // remise à zéro
+});
+
+// Un clic sur l'écran = réplique suivante (pratique sans clavier)
+document.addEventListener("click", (e) => { if (!help.contains(e.target)) go(index + 1); }); // un clic dans l'aide ne fait pas avancer
+
+// Afficher l'aide au démarrage pour le présentateur
+help.classList.toggle("show", PART === "intro");
+if (PART === "intro") { scoreH = scoreM = 0; }
+score();
+window.addEventListener("hashchange", () => location.reload());
+go(-1);   // un clic sur le robot le démarre (le navigateur exige un clic avant de parler)
+</script>
+</body>
+</html>
