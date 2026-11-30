@@ -1782,7 +1782,9 @@ function profView() {
     if (panel) return;                                             // un outil occupe la scène
     const St = document.getElementById("stage"); if (!St) return;
     if (!cur) { St.innerHTML = `<div class="hero">${LOGO(3)}<p>Crée ou choisis une interaction à gauche, puis lance-la sur les téléphones.</p>
-      <div class="kgrid big">${KINDS.map(k => `<div class="kb"><b>${k[1]}</b>${k[2]}</div>`).join("")}</div></div>`; return; }
+      <div class="kgrid big">${KINDS.map(k => `<div class="kb" data-bk="${k[0]}" style="cursor:pointer"><b>${k[1]}</b>${k[2]}</div>`).join("")}</div></div>`;
+      St.querySelectorAll("[data-bk]").forEach(b => b.onclick = () => { tab = "create"; editor({ id: "i" + now().toString(36), kind: b.dataset.bk }); });
+      return; }
     if (cur.kind === "robot") {
       const f = document.getElementById("robotf"); if (f && f.dataset.part === cur.part) return;   // ne pas recharger le robot à chaque réponse
       St.innerHTML = `<div class="stop"><h1 class="st">🤖 ${esc(cur.q.replace(/^🤖 /, ""))}</h1><div class="row" style="flex:0 0 auto;gap:8px">
