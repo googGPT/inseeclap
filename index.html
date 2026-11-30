@@ -156,6 +156,18 @@
   @keyframes lbpop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
   .lb-btns { display: flex; gap: 12px; align-items: center; } .lb-btns #lbgo { font-size: 1.4rem; padding: 16px 36px; }
 
+  /* La guerre de la chocolatine */
+  .war { display: flex; flex-direction: column; gap: 18px; }
+  .war-bar { display: flex; height: 92px; border-radius: 46px; overflow: hidden; background: #ffffff12; box-shadow: 0 10px 40px #0006; }
+  .war-bar i { display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 2rem; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; animation: wargrow 1.6s cubic-bezier(.2,.9,.2,1); min-width: 0; }
+  @keyframes wargrow { from { flex-basis: 50%; width: 50% !important; } }
+  .war-title { text-align: center; font-size: clamp(1.8rem, 3.6vw, 3rem); font-weight: 900; }
+  .war-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .war-c { border: 3px solid; border-radius: 22px; padding: 18px; text-align: center; background: #ffffff08; font-size: 1.15rem; }
+  .war-e { font-size: 3rem; } .war-guess { margin-top: 8px; font-size: 1.3rem; }
+  .war-d { margin-top: 6px; font-weight: 800; color: var(--mut, #9aa3c7); } .war-d.up { color: var(--yel, #ffd23f); font-size: 1.5rem; }
+  .war-champ { text-align: center; font-size: clamp(1.3rem, 2.4vw, 2rem); font-weight: 800; background: linear-gradient(90deg, #ff9f1c33, #8b5cf633); padding: 16px; border-radius: 18px; }
+
 </style>
 </head>
 <body>
@@ -335,6 +347,7 @@ const TYPES = {
     const done = store.get("labo_done", {}); done[ACT.n] = 1; store.set("labo_done", done);
     if (LIVE) {                                                  // en session INSEEClap : on envoie les réponses au prof
       sendAnswers();
+      if (ACT.n === 57) { B.innerHTML = `<div class="card center"><div class="big">⚔️</div><h2>Réponses envoyées !</h2><p>Regarde l'écran : le prof va révéler quel camp a gagné… et quel camp s'est fait des illusions.</p></div>`; return; }
       B.innerHTML = `<div class="card center"><div class="big">✅</div><p>Réponses envoyées au prof !</p></div>
         <div class="card theory"><b>🧠 La science</b><p>${ACT.theory}</p><p class="mut">${ACT.ref}</p></div>
         <div class="card lesson"><b>🤖 La leçon pour l'IA</b><p>${ACT.lesson}</p></div>
@@ -1103,10 +1116,9 @@ const ACTS = [
   ref: "Provine (2005).",
   lesson: "On imite sans s'en rendre compte. À force de lire l'IA, on risque d'écrire comme elle (analogie, pas résultat d'étude)." },
 
-{ n: 57, cat: "Très drôle : le corps et le groupe", emoji: "🥐", title: "Pain au chocolat ou chocolatine ?", dur: "2 min",
-  steps: [ M("La vraie question : ça s'appelle…", ["Pain au chocolat", "Chocolatine"], "c"),
-    N("Selon toi, quel pourcentage de la salle a répondu comme toi ?", "p", "%"),
-    R(s => `<h2>Tu estimes ${esc(s.ans.p)} % de « ${s.ans.c_txt.toLowerCase()} »</h2><p>Le prof va faire voter la salle à main levée. En général, chaque camp <b>surestime</b> le nombre de personnes qui pensent comme lui.</p>`) ],
+{ n: 57, cat: "Très drôle : le corps et le groupe", emoji: "🥐", title: "La guerre de la chocolatine", dur: "3 min",
+  steps: [ M("⚔️ Choisis ton camp ! Ça s'appelle…", ["🥐 Chocolatine", "🍫 Pain au chocolat"], "c"),
+    N("🔮 Selon toi, quel % de la salle est dans TON camp ?", "p", "% (de 0 à 100)") ],
   theory: "On surestime la part des gens qui pensent comme nous : c'est l'effet de faux consensus.",
   ref: "Ross, Greene & House (1977).",
   lesson: "Quand l'IA est d'accord avec toi, ça ressemble à un consensus. Ce n'en est pas un." },
@@ -1507,6 +1519,17 @@ function openWall(st, B) {
 // Révélation (le prof affiche la bonne réponse)
 async function onReveal(st) {
   const c = st.cfg || {}, my = MYANS[st.act];
+  if (st.kind === "act" && st.act === 57 && st.rv) {                // la guerre de la chocolatine : résultat personnel
+    const all = (await get(`sessions/${LIVE.code}/answers/a57`)) || {}, rows = Object.values(all).filter(r => r.c === 0 || r.c === 1), me = all[UID];
+    const camps = ["🥐 Chocolatine", "🍫 Pain au chocolat"];
+    if (!me || !rows.length) { $app.innerHTML = header() + `<div class="card center"><div class="huge">⚔️</div><h2>Regarde l'écran : le résultat de la guerre est affiché !</h2></div>`; return; }
+    const real = Math.round(100 * rows.filter(r => r.c === me.c).length / rows.length), d = Math.round(+me.p - real);
+    $app.innerHTML = header() + `<div class="kind">⚔️ La guerre de la chocolatine</div><div class="card center"><div class="huge">${d > 5 ? "🎈" : "🎯"}</div>
+      <h2>Ton camp : ${camps[me.c]}</h2><p>Tu pensais être <b>${esc(me.p)} %</b>. En vrai : <b>${real} %</b>.</p>
+      <h3>${d > 5 ? `Ton cerveau a gonflé ton camp de <b>+${d} points</b> !` : d < -5 ? `Tu t'es sous-estimé de ${-d} points : modeste !` : "Bien vu, pas d'illusion !"}</h3>
+      <p class="mut">On croit que les autres pensent comme nous : l'effet de faux consensus.</p></div>`;
+    return;
+  }
   if (["poll", "scale", "rank"].includes(st.kind) && st.rv) {      // sondage / échelle / classement : on montre les résultats de la salle
     const rows = Object.values((await get(`sessions/${LIVE.code}/answers/${st.act}`)) || {}); const n = rows.length;
     if (CUR !== st && CUR && CUR.t !== st.t) return;
@@ -1765,6 +1788,7 @@ function profView() {
   }
   function doReveal() {
     reveal = !reveal;
+    if (reveal && stateNow && cur.kind === "act" && cur.n === 57 && stateNow.act === 57) setState(Object.assign({}, stateNow, { rv: now() }));
     if (reveal && stateNow && stateNow.act === curKey && ["quiz", "aicheck", "poll", "scale", "rank"].includes(cur.kind)) setState(Object.assign({}, stateNow, { rv: now(), c: cur.c, bad: cur.bad }));
     drawStage();
   }
@@ -1807,7 +1831,7 @@ function profView() {
     if (cur.kind === "show") h += `<div class="card center show-${esc(cur.light)}"><div class="huge">${esc(cur.icon || "📣")}</div><h1>${esc(cur.msg || "")}</h1></div>`;
     else if (!reveal) h += `<div class="hidden-res"><div class="huge">🙈</div><p>Résultats masqués pour ne pas influencer la salle.</p>
       <div class="avwall">${rows.slice(-60).map(r => `<span title="${esc(r.name || "")}">${esc(r.av || "🙂")}</span>`).join("")}</div></div>`;
-    else h += isLabo ? laboResults(rows) : results(rows);
+    else h += isLabo ? (cur.n === 57 ? chocoWar(rows) : laboResults(rows)) : results(rows);
     // Comparaison avant / après si l'interaction a été lancée plusieurs fois
     if (!isLabo && reveal && (runs[cur.id] || 0) > 1 && ["poll", "quiz", "scale"].includes(cur.kind)) h += `<div id="cmp" class="card"><p class="mut">Chargement de la comparaison avant / après…</p></div>`;
     St.innerHTML = h;
@@ -1875,6 +1899,22 @@ function profView() {
   }
 
   // Résultats des expériences du Labo (générique)
+  // La guerre de la chocolatine : vrai partage de la salle vs ce que chaque camp croyait
+  function chocoWar(rows) {
+    const camps = [["🥐", "Chocolatine", "#ff9f1c"], ["🍫", "Pain au chocolat", "#8b5cf6"]];
+    const n = rows.filter(r => r.c === 0 || r.c === 1).length; if (!n) return `<p class="mut">Pas encore de réponses.</p>`;
+    const S = camps.map((cp, j) => { const g = rows.filter(r => r.c === j), real = Math.round(100 * g.length / n);
+      const est = g.map(r => Math.max(0, Math.min(100, +r.p))).filter(isFinite), e = est.length ? Math.round(est.reduce((a, b) => a + b, 0) / est.length) : null;
+      return { cp, k: g.length, real, e, d: e === null ? null : e - real }; });
+    const win = S[0].real === S[1].real ? null : S[0].real > S[1].real ? S[0] : S[1];
+    const liars = S.filter(s => s.d !== null).sort((a, b) => b.d - a.d), champ = liars[0];
+    return `<div class="war"><div class="war-bar"><i style="width:${S[0].real}%;background:${S[0].cp[2]}"><span>${S[0].cp[0]} ${S[0].real} %</span></i><i style="width:${S[1].real}%;background:${S[1].cp[2]}"><span>${S[1].real} % ${S[1].cp[0]}</span></i></div>
+      <div class="war-title">${win ? `${win.cp[0]} Victoire du camp <b>${win.cp[1]}</b> !` : "⚖️ Égalité parfaite !"}</div>
+      <div class="war-cols">${S.map(s => `<div class="war-c" style="border-color:${s.cp[2]}"><div class="war-e">${s.cp[0]}</div><b>${s.cp[1]}</b><div>${s.k} élève${s.k > 1 ? "s" : ""} · <b>${s.real} %</b> en vrai</div>
+        <div class="war-guess">${s.e === null ? "—" : `pensaient être <b>${s.e} %</b>`}</div>${s.d === null ? "" : `<div class="war-d ${s.d > 5 ? "up" : ""}">${s.d > 0 ? "+" : ""}${s.d} points ${s.d > 5 ? "d'illusion 🎈" : ""}</div>`}</div>`).join("")}</div>
+      ${champ && champ.d > 5 ? `<div class="war-champ">🏆 Champion de la mauvaise foi : <b>${champ.cp[0]} ${champ.cp[1]}</b> (+${champ.d} points)</div>` : `<div class="war-champ">🎯 Bien vu, personne ne s'est fait d'illusion… c'est rare !</div>`}
+      <p class="center mut">On croit que les autres pensent comme nous : c'est l'<b>effet de faux consensus</b> (Ross, Greene & House, 1977).</p></div>`;
+  }
   function laboResults(rows) {
     const a = ACTS.find(x => x.n === cur.n); const gl = GL[a.n] || ["Groupe A", "Groupe B"];
     const items = {}; const scan = (st, g) => { if (typeof st === "function") { try { st = st({ g, ans: {} }); } catch (e) { return; } } if (!st || !st.k) return;
