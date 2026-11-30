@@ -183,6 +183,11 @@
   @keyframes hop { to { transform: translateY(-26px); } }
   .war-after { display: none; flex-direction: column; gap: 18px; } .war-after.show { display: flex; animation: lbpop .5s ease; }
 
+  .war-lesson { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .wl { background: #ffffff0d; border: 1px solid #ffffff22; border-radius: 20px; padding: 18px; text-align: center; font-size: 1.1rem; }
+  .wl-i { font-size: 2.6rem; } .wl b { display: block; font-size: 1.35rem; margin: 6px 0; } .wl p { margin: 6px 0; } .wl small { color: var(--mut, #9aa3c7); }
+  @media (max-width: 900px) { .war-lesson { grid-template-columns: 1fr; } }
+
 </style>
 </head>
 <body>
@@ -1136,7 +1141,7 @@ const ACTS = [
     N("🔮 Selon toi, quel % de la salle est dans TON camp ?", "p", "% (de 0 à 100)") ],
   theory: "On surestime la part des gens qui pensent comme nous : c'est l'effet de faux consensus.",
   ref: "Ross, Greene & House (1977).",
-  lesson: "Quand l'IA est d'accord avec toi, ça ressemble à un consensus. Ce n'en est pas un." },
+  lesson: "Les IA ont tendance à aller dans ton sens (Sharma et al., 2023) : leur accord ressemble à un consensus, mais c'est ton avis en écho. Le réflexe : demande-lui les meilleurs arguments CONTRE ton idée." },
 
 { n: 58, cat: "Très drôle : le corps et le groupe", emoji: "🔦", title: "Tout le monde me regarde !", dur: "2 min", prof: true,
   steps: [ M("As-tu remarqué quelque chose de spécial dans la tenue du prof aujourd'hui ?", ["Oui !", "Non, rien"], "v"),
@@ -1542,7 +1547,10 @@ async function onReveal(st) {
     $app.innerHTML = header() + `<div class="kind">⚔️ La guerre de la chocolatine</div><div class="card center"><div class="huge">${d > 5 ? "🎈" : "🎯"}</div>
       <h2>Ton camp : ${camps[me.c]}</h2><p>Tu pensais être <b>${esc(me.p)} %</b>. En vrai : <b>${real} %</b>.</p>
       <h3>${d > 5 ? `Ton cerveau a gonflé ton camp de <b>+${d} points</b> !` : d < -5 ? `Tu t'es sous-estimé de ${-d} points : modeste !` : "Bien vu, pas d'illusion !"}</h3>
-      <p class="mut">On croit que les autres pensent comme nous : l'effet de faux consensus.</p></div>`;
+</div>
+      <div class="card theory"><b>🧠 Ce qui vient de se passer</b><p>Chaque camp s'est cru plus nombreux qu'il ne l'était. On suppose que les autres pensent comme nous : c'est l'<b>effet de faux consensus</b>.</p><p class="mut">Ross, Greene & House (1977)</p></div>
+      <div class="card lesson"><b>🤖 Le lien avec l'IA</b><p>Les assistants IA ont tendance à aller dans le sens de la personne qui leur parle (on appelle ça la <b>complaisance</b>, ou « sycophancy »). Si l'IA est d'accord avec toi, ça ressemble à un consensus… mais c'est juste ton avis qui revient en écho.</p><p class="mut">Sharma et al. (2023)</p></div>
+      <div class="card"><b>✅ Ce que tu peux faire dès demain</b><p>1. Demande à l'IA : « Quels sont les meilleurs arguments <b>contre</b> mon idée ? »</p><p>2. Avant de conclure « tout le monde pense ça », vérifie auprès de <b>vraies personnes</b>.</p><p>3. Force-toi à imaginer l'avis inverse : c'est la stratégie « <b>considérer le contraire</b> », qui réduit nos biais.</p><p class="mut">Lord, Lepper & Preston (1984)</p></div>`;
     return;
   }
   if (["poll", "scale", "rank"].includes(st.kind) && st.rv) {      // sondage / échelle / classement : on montre les résultats de la salle
@@ -1792,7 +1800,7 @@ function profView() {
   function launch() {
     if (!cur) return;
     if (cur.kind === "robot") return select(cur);
-    if (cur.kind === "act") { setState({ act: cur.n, step: 0, t: now(), kind: "act" }); return drawStage(); }
+    if (cur.kind === "act") { reveal = false; warSeen = false; warAnimating = false; setState({ act: cur.n, step: 0, t: now(), kind: "act" }); return drawStage(); }
     runs[cur.id] = (runs[cur.id] || 0) + 1; store.set("runs_" + code, runs);
     curKey = cur.id + "_r" + runs[cur.id]; reveal = false;
     const cfg = Object.assign({}, cur); delete cfg.c; delete cfg.bad;               // la bonne réponse reste secrète jusqu'à la révélation
@@ -1945,12 +1953,14 @@ function profView() {
     warAnimating = true; let a = 0, b = 0, i = 0; const n = R.length, MAX = 170, dt = Math.max(140, Math.min(700, 6500 / n));
     cap.textContent = "🔥 Tirez !!!";
     const tick = () => {
+      if (!document.body.contains(g)) { warAnimating = false; return; }      // on a changé d'écran pendant l'animation
       if (i < n) { R[i].c === 0 ? a++ : b++; i++; ea.textContent = a; eb.textContent = b;
         g.style.transform = `translateX(${Math.round((b - a) / n * MAX + (Math.random() * 16 - 8))}px)`; tone(R[i - 1].c === 0 ? 520 : 390, .06); setTimeout(tick, dt); return; }
       // fin : le camp gagnant arrache la corde
       const win = a === b ? 0 : a > b ? -1 : 1;
       g.style.transition = "transform 1.1s cubic-bezier(.5,-0.3,.3,1.4)"; g.style.transform = `translateX(${win * 200}px)`;
       setTimeout(() => {
+        warAnimating = false; if (!document.body.contains(g)) return;
         if (win) { document.getElementById(win < 0 ? "warR" : "warL").classList.add("fall"); document.getElementById(win < 0 ? "warL" : "warR").classList.add("jump"); confetti(80); tone(660, .15); setTimeout(() => tone(880, .3), 160); }
         cap.innerHTML = win ? `${win < 0 ? "🥐" : "🍫"} Le camp <b>${win < 0 ? "Chocolatine" : "Pain au chocolat"}</b> remporte la guerre !` : "⚖️ Égalité : la corde ne bouge pas !";
         if (after) after.classList.add("show"); warAnimating = false;
@@ -1976,7 +1986,11 @@ function profView() {
       <div class="war-cols">${S.map(s => `<div class="war-c" style="border-color:${s.cp[2]}"><div class="war-e">${s.cp[0]}</div><b>${s.cp[1]}</b><div>${s.k} élève${s.k > 1 ? "s" : ""} · <b>${s.real} %</b> en vrai</div>
         <div class="war-guess">${s.e === null ? "—" : `pensaient être <b>${s.e} %</b>`}</div>${s.d === null ? "" : `<div class="war-d ${s.d > 5 ? "up" : ""}">${s.d > 0 ? "+" : ""}${s.d} points ${s.d > 5 ? "d'illusion 🎈" : ""}</div>`}</div>`).join("")}</div>
       ${champ && champ.d > 5 ? `<div class="war-champ">🏆 Champion de la mauvaise foi : <b>${champ.cp[0]} ${champ.cp[1]}</b> (+${champ.d} points)</div>` : `<div class="war-champ">🎯 Bien vu, personne ne s'est fait d'illusion… c'est rare !</div>`}
-      <p class="center mut">On croit que les autres pensent comme nous : c'est l'<b>effet de faux consensus</b> (Ross, Greene & House, 1977).</p></div></div>`;
+      <div class="war-lesson">
+        <div class="wl"><div class="wl-i">🧠</div><b>Effet de faux consensus</b><p>On croit que les autres pensent comme nous.</p><small>Ross, Greene & House (1977)</small></div>
+        <div class="wl"><div class="wl-i">🤖</div><b>Et l'IA ?</b><p>Elle a tendance à aller dans ton sens. Son accord n'est pas un consensus : c'est ton avis en écho.</p><small>Sharma et al. (2023)</small></div>
+        <div class="wl"><div class="wl-i">✅</div><b>Le réflexe</b><p>Demande-lui : « Quels sont les meilleurs arguments <b>contre</b> mon idée ? »</p><small>Lord, Lepper & Preston (1984)</small></div>
+      </div></div></div>`;
   }
   function laboResults(rows) {
     const a = ACTS.find(x => x.n === cur.n); const gl = GL[a.n] || ["Groupe A", "Groupe B"];
