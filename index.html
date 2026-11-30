@@ -189,7 +189,7 @@
   .war-after { display: none; flex-direction: column; gap: 18px; } .war-after.show { display: flex; animation: lbpop .5s ease; }
 
 
-  .war-lesson { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .war-lesson { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
   .war-lesson { align-items: stretch; }
   .wl { background: #ffffff0d; border: 1px solid #ffffff22; border-radius: 20px; padding: 20px 22px; text-align: left; font-size: 1.12rem; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
   .wl:nth-child(1) { border-top: 5px solid #ff3df2; } .wl:nth-child(2) { border-top: 5px solid #22e3ff; } .wl:nth-child(3) { border-top: 5px solid #2bd46b; }
@@ -209,6 +209,18 @@
   .tired .mas { animation-duration: .3s; }
   .pulling .rope { animation: vib .08s linear infinite alternate; } @keyframes vib { to { transform: translateY(1.5px); } }
   .tug-head b.pop { animation: pop .45s ease; } @keyframes pop { 40% { transform: scale(1.5); } }
+
+  /* Chrono */
+  .tmr { display: inline-block; margin-left: 14px; padding: 4px 14px; border-radius: 999px; background: #22e3ff22; border: 2px solid var(--acc); font-weight: 900; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+  .tmr.hot { background: #ffd23f33; border-color: var(--yel, #ffd23f); color: var(--yel, #ffd23f); animation: pop .5s ease infinite; }
+  .tmr.over { background: #ff3b3b33; border-color: #ff3b3b; color: #ff6b6b; }
+  .count .btn { margin-left: 8px; padding: 4px 10px; }
+  select.dur { background: #ffffff10; color: inherit; border: 1px solid #ffffff33; border-radius: 12px; padding: 8px 10px; font: inherit; font-weight: 700; }
+  select.dur option { color: #000; }
+  #ltimer { position: fixed; top: 0; left: 0; right: 0; z-index: 60; text-align: center; font-weight: 900; font-size: 1.15rem; padding: 6px; background: #22e3ff; color: #0b1020; font-variant-numeric: tabular-nums; }
+  #ltimer.hot { background: #ffd23f; animation: pop .5s ease infinite; }
+  .lesson-title { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 900; text-align: center; margin: 22px 0 6px; }
+  body:has(#ltimer) #app { padding-top: 34px; }
 
 </style>
 </head>
@@ -390,10 +402,7 @@ const TYPES = {
     if (LIVE) {                                                  // en session INSEEClap : on envoie les réponses au prof
       sendAnswers();
       if (ACT.n === 57) { B.innerHTML = `<div class="card center"><div class="big">⚔️</div><h2>Réponses envoyées !</h2><p>Regarde l'écran : le prof va révéler quel camp a gagné… et quel camp s'est fait des illusions.</p></div>`; return; }
-      B.innerHTML = `<div class="card center"><div class="big">✅</div><p>Réponses envoyées au prof !</p></div>
-        <div class="card theory"><b>🧠 La science</b><p>${ACT.theory}</p><p class="mut">${ACT.ref}</p></div>
-        <div class="card lesson"><b>🤖 La leçon pour l'IA</b><p>${ACT.lesson}</p></div>
-        <p class="center mut">⏳ Attends la prochaine activité lancée par le prof…</p>`;
+      B.innerHTML = `<div class="card center"><div class="big">✅</div><h2>Réponses envoyées au prof !</h2><p>👀 Regarde l'écran : le prof va t'expliquer ce qui vient de se passer.</p></div>`;
       return;
     }
     const nx = ACTS[ACTS.indexOf(ACT) + 1];
@@ -1357,7 +1366,90 @@ const LESSON57 = [
       "<b>Et pour « tout le monde pense ça » :</b> vérifie auprès de vraies personnes." ],
     s: "Lord, Lepper & Preston (1984), Journal of Personality and Social Psychology" }
 ];
+const LESSONS = { 57: LESSON57 };
 const lesson57Html = (cls) => LESSON57.map(x => `<div class="${cls}"><div class="wl-h"><span class="wl-i">${x.i}</span><b>${x.t}</b></div>${x.p.map(p => `<p>${p}</p>`).join("")}<small>${x.s}</small></div>`).join("");
+
+// Leçons détaillées des activités du show (affichées quand le prof clique « 🎓 Leçon »)
+LESSONS[1] = [
+  { i: "🧠", t: "Le piège : le pilote automatique", p: [
+      "Notre pensée a deux vitesses : un <b>Système 1</b> rapide et intuitif, et un <b>Système 2</b> lent et réfléchi.",
+      "<b>Ici :</b> « 10 centimes » saute aux yeux, c'est la réponse du Système 1. Mais si la balle coûte 0,10 €, la batte coûte 1,10 € et le total fait 1,20 €. La bonne réponse est <b>5 centimes</b>.",
+      "<b>L'expérience :</b> dans des universités prestigieuses, une grande partie des étudiants donne pourtant « 10 centimes »." ],
+    s: "Frederick (2005), Journal of Economic Perspectives ; Kahneman (2011), Système 1 / Système 2" },
+  { i: "🤖", t: "Le danger : une IA qui répond en 2 secondes", p: [
+      "Quand l'IA donne la réponse tout de suite, ton cerveau reste en pilote automatique : tu n'as jamais besoin d'enclencher le Système 2.",
+      "Or c'est justement l'effort du Système 2 qui fait apprendre. Une réponse obtenue sans effort s'oublie vite." ],
+    s: "Kahneman (2011)" },
+  { i: "✅", t: "Le réflexe : réfléchir AVANT de demander", p: [
+      "Avant de poser la question à l'IA, écris <b>ta</b> réponse, même approximative.",
+      "<b>À taper dans l'IA :</b> « Voici ma réponse et mon raisonnement. Ne me donne pas la solution : dis-moi seulement où je me trompe. »",
+      "Et face à une réponse « évidente », vérifie-la une fois : 5 secondes de Système 2 suffisent souvent." ],
+    s: "Frederick (2005)" } ];
+LESSONS[3] = [
+  { i: "🧠", t: "Le piège : l'illusion de comprendre", p: [
+      "On surestime sa compréhension des choses. Cette confiance <b>chute</b> dès qu'on doit les expliquer pas à pas.",
+      "<b>L'expérience :</b> des participants notaient leur compréhension d'objets du quotidien (une fermeture éclair, une chasse d'eau), puis devaient les expliquer en détail. Après l'explication, leurs notes baissaient nettement.",
+      "<b>Ici :</b> après avoir lu l'explication de l'IA, beaucoup se sentaient à 8/10… puis moins après avoir dû la réexpliquer au voisin." ],
+    s: "Rozenblit & Keil (2002), Cognitive Science" },
+  { i: "🤖", t: "Le danger : lire n'est pas comprendre", p: [
+      "Une explication claire et bien écrite donne l'impression qu'on a compris. L'IA en produit en quelques secondes.",
+      "<b>Une étude proche :</b> après avoir cherché des explications sur Internet, les gens estiment mieux connaître des sujets… même sans rapport avec ce qu'ils ont cherché. L'accès à l'information est confondu avec son propre savoir." ],
+    s: "Fisher, Goddu & Keil (2015), Journal of Experimental Psychology: General" },
+  { i: "✅", t: "Le réflexe : réexpliquer avec tes mots", p: [
+      "Après chaque explication de l'IA, ferme l'écran et réexplique-la à voix haute ou à quelqu'un. Là où tu bloques, c'est là que tu n'as pas compris.",
+      "S'expliquer à soi-même ce qu'on lit améliore la compréhension : c'est l'<b>auto-explication</b>.",
+      "<b>À taper dans l'IA :</b> « Je vais te réexpliquer ce que j'ai compris. Pose-moi ensuite 3 questions pour vérifier. »" ],
+    s: "Chi et al. (1994), Cognitive Science" } ];
+LESSONS[19] = [
+  { i: "🧠", t: "Le phénomène : le délestage cognitif", p: [
+      "On confie volontiers des tâches mentales à des outils : un GPS pour s'orienter, un agenda pour se souvenir, une calculatrice pour compter.",
+      "C'est souvent utile ! Mais ce qu'on délègue toujours, on risque de moins bien savoir le faire soi-même." ],
+    s: "Risko & Gilbert (2016), Trends in Cognitive Sciences" },
+  { i: "🤖", t: "Ce que dit la recherche (avec prudence)", p: [
+      "<b>GPS :</b> un usage plus important du GPS est <b>associé</b> à une moins bonne mémoire spatiale. C'est une association, pas la preuve que le GPS en est la cause.",
+      "<b>IA et apprentissage :</b> dans une étude menée dans un lycée, des élèves qui s'entraînaient en maths avec un accès libre à GPT-4 réussissaient mieux leurs exercices… mais moins bien l'examen <b>sans</b> IA. Avec une version « tuteur » qui donne des indices plutôt que les réponses, cet effet négatif disparaissait en grande partie." ],
+    s: "Dahmani & Bohbot (2020), Scientific Reports ; Bastani et al. (2025), PNAS" },
+  { i: "✅", t: "Le réflexe : déléguer ce qui ne compte pas", p: [
+      "Délègue à l'IA ce que tu n'as pas besoin de savoir faire (mettre en page, reformuler un mail…).",
+      "Entraîne-toi <b>toi-même</b> sur ce que tu dois maîtriser à l'examen.",
+      "<b>À taper dans l'IA :</b> « Donne-moi un indice, pas la réponse. »" ],
+    s: "Bastani et al. (2025)" } ];
+LESSONS[6] = [
+  { i: "🧠", t: "Le phénomène : l'effet de génération", p: [
+      "On retient mieux une information qu'on a <b>produite soi-même</b> qu'une information simplement lue.",
+      "<b>L'expérience :</b> des participants lisaient des paires de mots (« chaud – froid ») ou devaient compléter le second mot à partir d'un indice (« chaud – f… »). Les mots complétés étaient bien mieux retenus.",
+      "<b>Ici :</b> compare ton score sur les mots lus et sur les mots que tu as complétés." ],
+    s: "Slamecka & Graf (1978), Journal of Experimental Psychology" },
+  { i: "🤖", t: "Le danger : laisser l'IA tout écrire", p: [
+      "Un texte rédigé par l'IA, tu l'as seulement <b>lu</b>. Ton cerveau n'a rien produit, donc il en retient peu.",
+      "Un peu d'effort pendant l'apprentissage rend la mémoire plus solide : ce sont les <b>difficultés désirables</b>." ],
+    s: "Bjork (1994)" },
+  { i: "✅", t: "Le réflexe : produire d'abord, corriger ensuite", p: [
+      "Écris ton propre brouillon, ton plan ou ta réponse <b>avant</b> d'ouvrir l'IA.",
+      "<b>À taper dans l'IA :</b> « Voici mon explication avec mes mots. Corrige-moi et dis-moi ce qui manque », plutôt que « Explique-moi »." ],
+    s: "Slamecka & Graf (1978)" } ];
+LESSONS[12] = [
+  { i: "🧠", t: "Le phénomène : l'effet de test", p: [
+      "Se tester fait mieux retenir que relire, même plusieurs fois. On l'appelle aussi la <b>pratique de récupération</b> : aller chercher l'information dans sa mémoire la renforce.",
+      "<b>L'expérience :</b> des étudiants lisaient un texte, puis soit le relisaient, soit se testaient dessus. Juste après, ceux qui relisaient faisaient un peu mieux. Mais <b>une semaine plus tard</b>, ceux qui s'étaient testés retenaient nettement plus." ],
+    s: "Roediger & Karpicke (2006), Psychological Science" },
+  { i: "🤖", t: "Le danger : les résumés à relire", p: [
+      "Demander à l'IA un résumé puis le relire donne une impression de maîtrise (le texte paraît familier)… sans que la mémoire soit vraiment renforcée.",
+      "<b>Ici :</b> compare les scores du groupe « qui relit » et du groupe « qui se teste »." ],
+    s: "Roediger & Karpicke (2006)" },
+  { i: "✅", t: "Le réflexe : faire de l'IA ton interrogateur", p: [
+      "<b>À taper dans l'IA :</b> « Pose-moi 5 questions sur ce chapitre, une par une, sans me donner les réponses. Corrige-moi après chaque réponse. »",
+      "Révise en te testant, et espace les séances dans le temps.",
+      "Le quiz Blooket de la fin ? C'est exactement ça : de la pratique de récupération." ],
+    s: "Roediger & Karpicke (2006)" } ];
+// Leçon d'une activité : détaillée si elle existe, sinon construite à partir de la fiche de l'activité
+const lessonHtml = (n, cls) => {
+  let L = LESSONS[n];
+  if (!L) { const a = ACTS.find(x => x.n === n); if (!a) return ""; L = [{ i: "🧠", t: "Ce qui vient de se passer", p: [a.theory], s: a.ref }, { i: "🤖", t: "La leçon pour l'IA", p: [a.lesson], s: "" }]; }
+  return L.map(x => `<div class="${cls}"><div class="wl-h"><span class="wl-i">${x.i}</span><b>${x.t}</b></div>${x.p.map(p => `<p>${p}</p>`).join("")}${x.s ? `<small>${x.s}</small>` : ""}</div>`).join("");
+};
+// Durée conseillée d'une activité, en secondes (« 3 min » → 180)
+const actSecs = a => { const m = String(a && a.dur || "").match(/(\d+)/); return m ? +m[1] * 60 : 120; };
 
 /* ================= CÔTÉ ÉTUDIANT ================= */
 let ME = store.get("labo_me", null);          // { name, av }
@@ -1366,6 +1458,7 @@ let MYANS = {};                                // mes réponses par interaction
 
 async function sendAnswers() {                 // réponses d'une activité du Labo
   if (!LIVE || !ACT) return;
+  if (LIVE.st) LIVE.sentT = LIVE.st.t;            // plus de chrono une fois les réponses envoyées
   await put(`sessions/${LIVE.code}/answers/a${ACT.n}/${UID}`, { t: now(), g: S.g, name: ME?.name || "", ...flat(S.ans) });
 }
 const answer = (key, data) => { MYANS[key] = data; return put(`sessions/${LIVE.code}/answers/${key}/${UID}`, { t: now(), name: ME?.name || "", av: ME?.av || "", ...data }); };
@@ -1445,7 +1538,8 @@ function studentJoin(code) {
     const sync = async () => {
       const st = await get(`sessions/${code}/state`);
       if (!st) return;
-      if (st.t !== LIVE.lastT) { LIVE.lastT = st.t; LIVE.lastRv = st.rv || 0; route(st); }
+      if (st.t !== LIVE.lastT) { LIVE.lastT = st.t; LIVE.lastRv = st.rv || 0; LIVE.lastExt = st.ext || 0; LIVE.st = st; LIVE.endAt = st.kind === "act" && st.dur ? Date.now() + st.dur * 1000 : 0; LIVE.sentT = 0; route(st); }
+      else if ((st.ext || 0) !== (LIVE.lastExt || 0)) { LIVE.lastExt = st.ext; LIVE.st = st; if (LIVE.sentT !== st.t) LIVE.endAt = Date.now() + (st.left || 30) * 1000; }
       else if ((st.rv || 0) !== LIVE.lastRv) { LIVE.lastRv = st.rv || 0; CUR = st; onReveal(st); }
     };
     listen(`sessions/${code}/state`, sync, 150); sync();
@@ -1582,6 +1676,11 @@ function openWall(st, B) {
 // Révélation (le prof affiche la bonne réponse)
 async function onReveal(st) {
   const c = st.cfg || {}, my = MYANS[st.act];
+  if (st.kind === "act" && st.act !== 57 && st.lesson) {          // leçon d'une activité du Labo, affichée par le prof
+    clearTimers(); const a = ACTS.find(x => x.n === st.act);
+    $app.innerHTML = header() + `<div class="kind">🎓 La leçon · ${a ? esc(a.emoji + " " + a.title) : ""}</div>${lessonHtml(st.act, "card wl-card")}<p class="center mut">⏳ Attends la prochaine activité…</p>`;
+    window.scrollTo(0, 0); return;
+  }
   if (st.kind === "act" && st.act === 57 && st.rv) {                // la guerre de la chocolatine : résultat personnel
     const all = (await get(`sessions/${LIVE.code}/answers/a57`)) || {}, rows = Object.values(all).filter(r => r.c === 0 || r.c === 1), me = all[UID];
     const camps = ["🥐 Chocolatine", "🍫 Pain au chocolat"];
@@ -1591,7 +1690,7 @@ async function onReveal(st) {
       <h2>Ton camp : ${camps[me.c]}</h2><p>Tu pensais être <b>${esc(me.p)} %</b>. En vrai : <b>${real} %</b>.</p>
       <h3>${d > 5 ? `Ton cerveau a gonflé ton camp de <b>+${d} points</b> !` : d < -5 ? `Tu t'es sous-estimé de ${-d} points : modeste !` : "Bien vu, pas d'illusion !"}</h3>
 </div>
-      ${st.lesson ? `${lesson57Html("card wl-card")}` : `<p class="center mut">👀 Regarde l'écran : le prof va t'expliquer ce qui vient de se passer.</p>`}`;
+      ${st.lesson ? `${lessonHtml(57, "card wl-card")}` : `<p class="center mut">👀 Regarde l'écran : le prof va t'expliquer ce qui vient de se passer.</p>`}`;
     return;
   }
   if (["poll", "scale", "rank"].includes(st.kind) && st.rv) {      // sondage / échelle / classement : on montre les résultats de la salle
@@ -1621,6 +1720,22 @@ async function onReveal(st) {
     if (found === bad.size && !falseA) confetti();
   }
 }
+
+// ---------- Chrono côté téléphone : barre en haut + envoi automatique à la fin ----------
+setInterval(() => {
+  if (!LIVE) return;
+  let bar = document.getElementById("ltimer");
+  const active = LIVE.endAt && LIVE.st && LIVE.st.kind === "act" && LIVE.sentT !== LIVE.st.t;
+  if (!active) { if (bar) bar.remove(); return; }
+  const left = Math.ceil((LIVE.endAt - Date.now()) / 1000);
+  if (!bar) { bar = document.createElement("div"); bar.id = "ltimer"; document.body.appendChild(bar); }
+  if (left > 0) { bar.className = left <= 10 ? "hot" : ""; bar.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; if (left <= 10 && left !== bar._last) vib(20); bar._last = left; return; }
+  // temps écoulé : on envoie ce qui a été répondu
+  LIVE.sentT = LIVE.st.t; bar.remove(); vib([200, 100, 200]);
+  try { clearTimers(); } catch (e) {}
+  sendAnswers();
+  $app.innerHTML = header() + `<div class="card center"><div class="huge">⏰</div><h2>Temps écoulé !</h2><p>Tes réponses ont été envoyées au prof.</p><p class="mut">👀 Regarde l'écran…</p></div>`;
+}, 250);
 
 /* ================= CÔTÉ PROF ================= */
 // Types d'interactions disponibles dans le créateur
@@ -1693,7 +1808,7 @@ function profView() {
   document.getElementById("home").onclick = lobby;
   document.getElementById("pres").onclick = () => document.body.classList.toggle("pres");
   document.getElementById("csv").onclick = exportCSV;
-  document.getElementById("help").onclick = () => alert("Raccourcis clavier\n\nL : lancer\nEspace ou R : révéler / masquer\n→ ou N : interaction suivante\n← : précédente\nP : mode présentation (cache le menu)\nQ : grand QR code\nW : écran d'attente\nF : plein écran\nA : page d'accueil (QR + code)");
+  document.getElementById("help").onclick = () => alert("Raccourcis clavier\n\nL : lancer\nEspace ou R : révéler / masquer\n→ ou N : interaction suivante\n← : précédente\nP : mode présentation (cache le menu)\nQ : grand QR code\nW : écran d'attente\nF : plein écran\nA : page d'accueil (QR + code)\nE : afficher la leçon (activités du Labo)");
   document.getElementById("newc").onclick = () => { store.set("prof_code", ""); location.href = location.pathname + "?prof"; };
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b)); drawSide(); });
   const setState = (st) => { stateNow = st; return put(`sessions/${code}/state`, st); };
@@ -1830,7 +1945,7 @@ function profView() {
     panel = null; cur = it; reveal = false; const n = runs[it.id] || 0;
     curKey = n ? it.id + "_r" + n : null; watch(); drawSide(); drawStage();
   }
-  function selectLabo(n) { panel = null; cur = { id: "a" + n, kind: "act", n }; curKey = "a" + n; reveal = false; watch(); drawSide(); drawStage(); }
+  function selectLabo(n) { panel = null; cur = { id: "a" + n, kind: "act", n }; curKey = "a" + n; reveal = false; warLesson = false; watch(); drawSide(); drawStage(); }
   function watch() {
     if (stopCur) stopCur(); if (stopLikes) stopLikes(); answers = {}; likes = {};
     if (!curKey) return;
@@ -1841,7 +1956,8 @@ function profView() {
   function launch() {
     if (!cur) return;
     if (cur.kind === "robot") return select(cur);
-    if (cur.kind === "act") { reveal = false; warSeen = false; warAnimating = false; warLesson = false; warPrev = { a: 0, b: 0, n: 0 }; setState({ act: cur.n, step: 0, t: now(), kind: "act" }); return drawStage(); }
+    if (cur.kind === "act") { reveal = false; warSeen = false; warAnimating = false; warLesson = false; warPrev = { a: 0, b: 0, n: 0 }; const a = ACTS.find(x => x.n === cur.n), dur = durs[cur.n] !== undefined ? durs[cur.n] : actSecs(a);
+      setState({ act: cur.n, step: 0, t: now(), kind: "act", dur }); return drawStage(); }
     runs[cur.id] = (runs[cur.id] || 0) + 1; store.set("runs_" + code, runs);
     curKey = cur.id + "_r" + runs[cur.id]; reveal = false;
     const cfg = Object.assign({}, cur); delete cfg.c; delete cfg.bad;               // la bonne réponse reste secrète jusqu'à la révélation
@@ -1850,9 +1966,10 @@ function profView() {
     if (cur.kind === "quiz") { quizRuns.push({ key: curKey, c: cur.c, time: cur.time || 20, t0: t }); store.set("quizruns_" + code, quizRuns); }
     watch(); drawStage();
   }
+  const durs = store.get("durs", {});                      // durée choisie par activité (secondes, 0 = sans chrono)
   let warSeen = false, warAnimating = false, warLesson = false;   // la leçon ne s'affiche que quand le prof le décide          // tir à la corde : l'animation ne se joue qu'une fois par révélation
   function doReveal() {
-    reveal = !reveal; if (reveal) { warSeen = false; warLesson = false; }
+    reveal = !reveal; if (reveal) { warSeen = false; if (cur.n === 57) warLesson = false; }
     if (reveal && stateNow && cur.kind === "act" && cur.n === 57 && stateNow.act === 57) setState(Object.assign({}, stateNow, { rv: now() }));
     if (reveal && stateNow && stateNow.act === curKey && ["quiz", "aicheck", "poll", "scale", "rank"].includes(cur.kind)) setState(Object.assign({}, stateNow, { rv: now(), c: cur.c, bad: cur.bad }));
     drawStage();
@@ -1896,14 +2013,18 @@ function profView() {
     let h = `<div class="stop"><h1 class="st">${title}</h1><div class="row" style="flex:0 0 auto;gap:8px">
       ${!isLabo ? `<button class="btn sm ghost" id="ed">✏️ Modifier</button>` : ""}
       <button class="btn sm ghost" id="prv" title="Précédente (←)">◀</button><button class="btn sm ghost" id="nxt" title="Suivante (→)">▶</button>
+      ${isLabo ? `<select id="dur" class="dur" title="Temps donné aux étudiants">${[[0, "⏱ sans chrono"], [30, "⏱ 30 s"], [60, "⏱ 1 min"], [90, "⏱ 1 min 30"], [120, "⏱ 2 min"], [180, "⏱ 3 min"], [240, "⏱ 4 min"], [300, "⏱ 5 min"], [420, "⏱ 7 min"]].map(([v, l]) => `<option value="${v}" ${(durs[cur.n] !== undefined ? durs[cur.n] : actSecs(ACTS.find(x => x.n === cur.n))) === v ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}
       <button class="btn sm" id="ln">🚀 ${live ? "Relancer" : "Lancer"}</button>
-      ${cur.kind !== "show" ? `<button class="btn sm ${reveal ? "" : "ghost"}" id="rv">${reveal ? "🙈 Masquer" : "📊 Révéler"}</button>` : ""}</div></div>
-      <div class="count">${live ? "🟢 En direct · " : ""}<b>${rows.length}</b> réponse${rows.length > 1 ? "s" : ""} / ${Object.keys(people).length} connectés</div>`;
+      ${cur.kind !== "show" ? `<button class="btn sm ${reveal ? "" : "ghost"}" id="rv">${reveal ? "🙈 Masquer" : "📊 Révéler"}</button>` : ""}
+      ${isLabo && cur.n !== 57 ? `<button class="btn sm ${warLesson ? "" : "ghost"}" id="lsn" title="Affiche la leçon sur l'écran et sur les téléphones">🎓 Leçon</button>` : ""}</div></div>
+      <div class="count">${live ? "🟢 En direct · " : ""}<b>${rows.length}</b> réponse${rows.length > 1 ? "s" : ""} / ${Object.keys(people).length} connectés
+        ${isLabo && live && stateNow.dur ? `<span class="tmr" id="tmr"></span><button class="btn sm ghost" id="p30" title="Donner 30 secondes de plus">+30 s</button>` : ""}</div>`;
     if (cur.kind === "show") h += `<div class="card center show-${esc(cur.light)}"><div class="huge">${esc(cur.icon || "📣")}</div><h1>${esc(cur.msg || "")}</h1></div>`;
     else if (!reveal && isLabo && cur.n === 57) { const k = warCount(rows); warPrev = k; h += warScene(warOff(k), k.a, k.b, warCap(k)).replace('class="tug" id="war"', 'class="tug" id="war" data-live="1"'); }
     else if (!reveal) h += `<div class="hidden-res"><div class="huge">🙈</div><p>Résultats masqués pour ne pas influencer la salle.</p>
       <div class="avwall">${rows.slice(-60).map(r => `<span title="${esc(r.name || "")}">${esc(r.av || "🙂")}</span>`).join("")}</div></div>`;
     else h += isLabo ? (cur.n === 57 ? chocoWar(rows) : laboResults(rows)) : results(rows);
+    if (isLabo && cur.n !== 57 && warLesson) h += `<div class="lesson-title">🎓 La leçon</div><div class="war-lesson">${lessonHtml(cur.n, "wl")}</div>`;
     // Comparaison avant / après si l'interaction a été lancée plusieurs fois
     if (!isLabo && reveal && (runs[cur.id] || 0) > 1 && ["poll", "quiz", "scale"].includes(cur.kind)) h += `<div id="cmp" class="card"><p class="mut">Chargement de la comparaison avant / après…</p></div>`;
     St.innerHTML = h;
@@ -1913,6 +2034,10 @@ function profView() {
     const rv = document.getElementById("rv"); if (rv) rv.onclick = doReveal;
     if (document.getElementById("cmp")) compare();
     if (isLabo && cur.n === 57 && reveal && !warSeen) { warSeen = true; playWar(rows); }
+    const ds = document.getElementById("dur"); if (ds) ds.onchange = () => { durs[cur.n] = +ds.value; store.set("durs", durs); };
+    const p30 = document.getElementById("p30"); if (p30) p30.onclick = () => { const left = Math.max(0, stateNow.dur - (now() - stateNow.t) / 1000); const add = Object.assign({}, stateNow, { dur: Math.round((now() - stateNow.t) / 1000 + left + 30), left: Math.round(left + 30), ext: now() }); setState(add); tickTimer(); };
+    const lsn = document.getElementById("lsn"); if (lsn) lsn.onclick = () => { warLesson = !warLesson; if (warLesson && stateNow && stateNow.act === cur.n) setState(Object.assign({}, stateNow, { rv: now(), lesson: 1 })); drawStage(); if (warLesson) setTimeout(() => { const L = document.querySelector(".lesson-title"); if (L) L.scrollIntoView({ behavior: "smooth" }); }, 50); };
+    tickTimer();
     const wlb = document.getElementById("wlb"); if (wlb) wlb.onclick = () => { warLesson = true; if (stateNow && stateNow.act === 57) setState(Object.assign({}, stateNow, { rv: now(), lesson: 1 })); drawStage(); };
     St.querySelectorAll("[data-hide]").forEach(b => b.onclick = () => hide(b.dataset.hide));
   }
@@ -2039,6 +2164,15 @@ function profView() {
       </svg><div class="tug-cap" id="${id}c">${caption}</div></div>`;
   }
 
+  // ---------- Chrono des activités ----------
+  let timeUpFor = null;
+  function tickTimer() {
+    const el = document.getElementById("tmr"); if (!el || !stateNow || !stateNow.dur) return;
+    const left = Math.ceil(stateNow.dur - (now() - stateNow.t) / 1000);
+    if (left > 0) { el.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; el.className = "tmr" + (left <= 10 ? " hot" : ""); }
+    else { el.textContent = "⏰ Temps écoulé !"; el.className = "tmr over"; if (timeUpFor !== stateNow.t + ":" + stateNow.dur) { timeUpFor = stateNow.t + ":" + stateNow.dur; tone(880, .2); setTimeout(() => tone(660, .35), 220); } }
+  }
+  setInterval(tickTimer, 250);
   let AC0 = null; function tone(f, d) { try { AC0 = AC0 || new (window.AudioContext || window.webkitAudioContext)(); const o = AC0.createOscillator(), g = AC0.createGain(); o.type = "square"; o.frequency.value = f; g.gain.value = .06; o.connect(g); g.connect(AC0.destination); o.start(); o.stop(AC0.currentTime + d); } catch (e) {} }
   let warPrev = { a: 0, b: 0, n: 0 };
   const warCount = rows => { const R = rows.filter(r => r.c === 0 || r.c === 1); return { a: R.filter(r => r.c === 0).length, b: R.filter(r => r.c === 1).length, n: R.length }; };
@@ -2123,7 +2257,7 @@ function profView() {
       <div class="war-cols">${S.map(s => `<div class="war-c" style="border-color:${s.cp[2]}"><div class="war-e">${s.cp[0]}</div><b>${s.cp[1]}</b><div>${s.k} élève${s.k > 1 ? "s" : ""} · <b>${s.real} %</b> en vrai</div>
         <div class="war-guess">${s.e === null ? "—" : `pensaient être <b>${s.e} %</b>`}</div>${s.d === null ? "" : `<div class="war-d ${s.d > 5 ? "up" : ""}">${s.d > 0 ? "+" : ""}${s.d} points ${s.d > 5 ? "d'illusion 🎈" : ""}</div>`}</div>`).join("")}</div>
       ${champ && champ.d > 5 ? `<div class="war-champ">🏆 Champion de la mauvaise foi : <b>${champ.cp[0]} ${champ.cp[1]}</b> (+${champ.d} points)</div>` : `<div class="war-champ">🎯 Bien vu, personne ne s'est fait d'illusion… c'est rare !</div>`}
-      ${warLesson ? `<div class="war-lesson">${lesson57Html("wl")}</div>` : `<div class="center"><button class="btn" id="wlb">🎓 Afficher la leçon (sur l'écran et les téléphones)</button></div>`}</div></div>`;
+      ${warLesson ? `<div class="war-lesson">${lessonHtml(57, "wl")}</div>` : `<div class="center"><button class="btn" id="wlb">🎓 Afficher la leçon (sur l'écran et les téléphones)</button></div>`}</div></div>`;
   }
   function laboResults(rows) {
     const a = ACTS.find(x => x.n === cur.n); const gl = GL[a.n] || ["Groupe A", "Groupe B"];
@@ -2304,6 +2438,7 @@ function profView() {
     else if (k === "q") { const o = document.querySelector(".qrov"); o ? o.remove() : bigQR(); }
     else if (k === "w") click("wait");
     else if (k === "f") click("fs");
+    else if (k === "e") { click("lsn") || click("wlb"); }
   });
 
   drawSide(); drawStage(); lobby();
