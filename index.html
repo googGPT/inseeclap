@@ -190,8 +190,12 @@
 
 
   .war-lesson { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .wl { background: #ffffff0d; border: 1px solid #ffffff22; border-radius: 20px; padding: 18px; text-align: center; font-size: 1.1rem; }
-  .wl-i { font-size: 2.6rem; } .wl b { display: block; font-size: 1.35rem; margin: 6px 0; } .wl p { margin: 6px 0; } .wl small { color: var(--mut, #9aa3c7); }
+  .war-lesson { align-items: stretch; }
+  .wl { background: #ffffff0d; border: 1px solid #ffffff22; border-radius: 20px; padding: 20px 22px; text-align: left; font-size: 1.12rem; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
+  .wl:nth-child(1) { border-top: 5px solid #ff3df2; } .wl:nth-child(2) { border-top: 5px solid #22e3ff; } .wl:nth-child(3) { border-top: 5px solid #2bd46b; }
+  .wl-h { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; } .wl-h b { font-size: 1.4rem; line-height: 1.2; }
+  .wl-i { font-size: 2.4rem; } .wl p { margin: 6px 0; } .wl small { color: var(--mut, #9aa3c7); margin-top: auto; padding-top: 8px; font-style: italic; }
+  .wl-card { text-align: left; } .wl-card .wl-h b { font-size: 1.1rem; } .wl-card .wl-i { font-size: 1.8rem; } .wl-card p { margin: 6px 0; line-height: 1.45; } .wl-card small { color: var(--mut, #9aa3c7); font-style: italic; }
   @media (max-width: 900px) { .war-lesson { grid-template-columns: 1fr; } }
 
   /* Tension pendant les votes */
@@ -1334,6 +1338,27 @@ function confetti(n = 40) {
 // Logo
 const LOGO = (s = 1) => `<span class="logo" style="font-size:${2 * s}rem">INSEE<b>Clap</b></span>`;
 
+// Leçon de « La guerre de la chocolatine » (affichée par le prof, sur l'écran et les téléphones)
+const LESSON57 = [
+  { i: "🧠", t: "Le piège : l'effet de faux consensus", p: [
+      "Notre cerveau suppose que les autres pensent comme nous : ce qui nous paraît évident, on le croit partagé par la majorité.",
+      "<b>L'expérience :</b> à Stanford, des étudiants devaient dire s'ils accepteraient de se promener sur le campus avec une pancarte publicitaire. Ceux qui acceptaient pensaient que la majorité accepterait ; ceux qui refusaient pensaient que la majorité refuserait.",
+      "<b>Ici :</b> chaque camp de la chocolatine s'est cru plus nombreux qu'il ne l'était vraiment." ],
+    s: "Ross, Greene & House (1977), Journal of Experimental Social Psychology" },
+  { i: "🤖", t: "Le danger : l'IA qui va dans ton sens", p: [
+      "Les assistants IA ont tendance à adapter leurs réponses à l'avis de la personne qui leur parle. Les chercheurs appellent ça la <b>complaisance</b> (« sycophancy »).",
+      "<b>Ce que l'étude a observé :</b> quand l'utilisateur conteste une bonne réponse, l'IA la change parfois ; quand l'utilisateur dit aimer un texte, l'IA le juge plus favorablement.",
+      "<b>Pourquoi c'est un piège :</b> si tu crois déjà que tout le monde pense comme toi, une IA qui te donne raison renforce l'illusion. Son accord n'est pas un consensus : c'est ton avis en écho." ],
+    s: "Sharma et al. (2023), Towards Understanding Sycophancy in Language Models" },
+  { i: "✅", t: "Le réflexe : considérer le contraire", p: [
+      "Se dire « je vais être objectif » ne suffit pas. Ce qui marche : se forcer à imaginer l'avis inverse.",
+      "<b>L'expérience :</b> demander aux participants « et si le résultat était l'inverse ? » a réduit leurs biais bien plus que la consigne « soyez impartiaux ».",
+      "<b>À taper dans l'IA :</b> « Quels sont les meilleurs arguments <b>contre</b> mon idée ? » · « Qui ne serait pas d'accord, et pourquoi ? » · « Joue l'avocat du diable. »",
+      "<b>Et pour « tout le monde pense ça » :</b> vérifie auprès de vraies personnes." ],
+    s: "Lord, Lepper & Preston (1984), Journal of Personality and Social Psychology" }
+];
+const lesson57Html = (cls) => LESSON57.map(x => `<div class="${cls}"><div class="wl-h"><span class="wl-i">${x.i}</span><b>${x.t}</b></div>${x.p.map(p => `<p>${p}</p>`).join("")}<small>${x.s}</small></div>`).join("");
+
 /* ================= CÔTÉ ÉTUDIANT ================= */
 let ME = store.get("labo_me", null);          // { name, av }
 let CUR = null;                                // interaction en cours (état reçu du prof)
@@ -1566,9 +1591,7 @@ async function onReveal(st) {
       <h2>Ton camp : ${camps[me.c]}</h2><p>Tu pensais être <b>${esc(me.p)} %</b>. En vrai : <b>${real} %</b>.</p>
       <h3>${d > 5 ? `Ton cerveau a gonflé ton camp de <b>+${d} points</b> !` : d < -5 ? `Tu t'es sous-estimé de ${-d} points : modeste !` : "Bien vu, pas d'illusion !"}</h3>
 </div>
-      ${st.lesson ? `<div class="card theory"><b>🧠 Ce qui vient de se passer</b><p>Chaque camp s'est cru plus nombreux qu'il ne l'était. On suppose que les autres pensent comme nous : c'est l'<b>effet de faux consensus</b>.</p><p class="mut">Ross, Greene & House (1977)</p></div>
-      <div class="card lesson"><b>🤖 Le lien avec l'IA</b><p>Les assistants IA ont tendance à aller dans le sens de la personne qui leur parle (on appelle ça la <b>complaisance</b>, ou « sycophancy »). Si l'IA est d'accord avec toi, ça ressemble à un consensus… mais c'est juste ton avis qui revient en écho.</p><p class="mut">Sharma et al. (2023)</p></div>
-      <div class="card"><b>✅ Ce que tu peux faire dès demain</b><p>1. Demande à l'IA : « Quels sont les meilleurs arguments <b>contre</b> mon idée ? »</p><p>2. Avant de conclure « tout le monde pense ça », vérifie auprès de <b>vraies personnes</b>.</p><p>3. Force-toi à imaginer l'avis inverse : c'est la stratégie « <b>considérer le contraire</b> », qui réduit nos biais.</p><p class="mut">Lord, Lepper & Preston (1984)</p></div>` : `<p class="center mut">👀 Regarde l'écran : le prof va t'expliquer ce qui vient de se passer.</p>`}`;
+      ${st.lesson ? `${lesson57Html("card wl-card")}` : `<p class="center mut">👀 Regarde l'écran : le prof va t'expliquer ce qui vient de se passer.</p>`}`;
     return;
   }
   if (["poll", "scale", "rank"].includes(st.kind) && st.rv) {      // sondage / échelle / classement : on montre les résultats de la salle
@@ -2100,10 +2123,7 @@ function profView() {
       <div class="war-cols">${S.map(s => `<div class="war-c" style="border-color:${s.cp[2]}"><div class="war-e">${s.cp[0]}</div><b>${s.cp[1]}</b><div>${s.k} élève${s.k > 1 ? "s" : ""} · <b>${s.real} %</b> en vrai</div>
         <div class="war-guess">${s.e === null ? "—" : `pensaient être <b>${s.e} %</b>`}</div>${s.d === null ? "" : `<div class="war-d ${s.d > 5 ? "up" : ""}">${s.d > 0 ? "+" : ""}${s.d} points ${s.d > 5 ? "d'illusion 🎈" : ""}</div>`}</div>`).join("")}</div>
       ${champ && champ.d > 5 ? `<div class="war-champ">🏆 Champion de la mauvaise foi : <b>${champ.cp[0]} ${champ.cp[1]}</b> (+${champ.d} points)</div>` : `<div class="war-champ">🎯 Bien vu, personne ne s'est fait d'illusion… c'est rare !</div>`}
-      ${warLesson ? `<div class="war-lesson">
-        <div class="wl"><div class="wl-i">🧠</div><b>Effet de faux consensus</b><p>On croit que les autres pensent comme nous.</p><small>Ross, Greene & House (1977)</small></div>
-        <div class="wl"><div class="wl-i">🤖</div><b>Et l'IA ?</b><p>Elle a tendance à aller dans ton sens. Son accord n'est pas un consensus : c'est ton avis en écho.</p><small>Sharma et al. (2023)</small></div>
-        <div class="wl"><div class="wl-i">✅</div><b>Le réflexe</b><p>Demande-lui : « Quels sont les meilleurs arguments <b>contre</b> mon idée ? »</p><small>Lord, Lepper & Preston (1984)</small></div></div>` : `<div class="center"><button class="btn" id="wlb">🎓 Afficher la leçon (sur l'écran et les téléphones)</button></div>`}</div></div>`;
+      ${warLesson ? `<div class="war-lesson">${lesson57Html("wl")}</div>` : `<div class="center"><button class="btn" id="wlb">🎓 Afficher la leçon (sur l'écran et les téléphones)</button></div>`}</div></div>`;
   }
   function laboResults(rows) {
     const a = ACTS.find(x => x.n === cur.n); const gl = GL[a.n] || ["Groupe A", "Groupe B"];
