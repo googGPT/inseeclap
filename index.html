@@ -168,20 +168,26 @@
   .war-d { margin-top: 6px; font-weight: 800; color: var(--mut, #9aa3c7); } .war-d.up { color: var(--yel, #ffd23f); font-size: 1.5rem; }
   .war-champ { text-align: center; font-size: clamp(1.3rem, 2.4vw, 2rem); font-weight: 800; background: linear-gradient(90deg, #ff9f1c33, #8b5cf633); padding: 16px; border-radius: 18px; }
 
-  /* Tir à la corde */
+  /* Tir à la corde (v2, mascottes) */
   .tug { overflow: hidden; background: linear-gradient(180deg, #16204a, #0b1020); border-radius: 26px; padding: 14px 18px 10px; box-shadow: 0 14px 50px #0007; }
-  .tug-head { display: flex; justify-content: space-between; font-size: clamp(1.3rem, 2.6vw, 2.2rem); font-weight: 900; }
-  .tug-head b { display: inline-block; min-width: 1.6em; text-align: center; padding: 0 .3em; border-radius: 12px; }
+  .tug-head { display: flex; justify-content: space-between; font-size: clamp(1.3rem, 2.6vw, 2.2rem); font-weight: 900; margin-bottom: 8px; }
+  .tug-head b { display: inline-block; min-width: 1.6em; text-align: center; padding: 0 .3em; border-radius: 12px; transition: transform .15s; }
   .tA b { background: #ff9f1c; color: #0b1020; } .tB b { background: #8b5cf6; color: #fff; }
-  .tug-svg { width: 100%; height: auto; display: block; overflow: hidden; }
-  .tug-cap { text-align: center; font-size: clamp(1.4rem, 2.8vw, 2.4rem); font-weight: 900; min-height: 1.4em; }
-  .guy { animation: heave .5s ease-in-out infinite alternate; }
-  @keyframes heave { to { transform: translateY(4px); } }
-  .fall .guy { animation: none; transition: transform .7s ease-in; transform: rotate(-75deg) translateY(30px); opacity: .7; }
-  .fall .gL { transform: rotate(75deg) translateY(30px); }
-  .jump .guy { animation: hop .35s ease-in-out infinite alternate; }
-  @keyframes hop { to { transform: translateY(-26px); } }
+  .tug-svg { width: 100%; height: auto; display: block; border-radius: 18px; overflow: hidden; }
+  .tug-cap { text-align: center; font-size: clamp(1.4rem, 2.8vw, 2.4rem); font-weight: 900; min-height: 1.4em; margin-top: 8px; }
+  .mas { animation: heave .55s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes heave { from { transform: rotate(0deg); } to { transform: rotate(-4deg) translateY(2px); } }
+  .mR { animation-name: heaveR; } @keyframes heaveR { from { transform: rotate(0deg); } to { transform: rotate(4deg) translateY(2px); } }
+  .dust circle { fill: #c9e8d0; opacity: 0; }
+  .pulling .dust circle { animation: dust .6s ease-out infinite; } .pulling .dust circle + circle { animation-delay: .3s; }
+  @keyframes dust { 0% { opacity: .7; transform: translate(0, 0) scale(.5); } 100% { opacity: 0; transform: translate(-14px, -10px) scale(1.6); } }
+  .fall .mas { animation: none; transition: transform .8s cubic-bezier(.5,-0.4,.6,1); }
+  .fall .mL { transform: rotate(80deg) translate(10px, 30px); } .fall .mR { transform: rotate(-80deg) translate(-10px, 30px); }
+  .jump .mas { animation: hop .32s ease-in-out infinite alternate; } @keyframes hop { to { transform: translateY(-30px); } }
+  .stars { opacity: 0; transition: opacity .4s; } .stars.on { opacity: 1; animation: spin 1.2s linear infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .war-after { display: none; flex-direction: column; gap: 18px; } .war-after.show { display: flex; animation: lbpop .5s ease; }
+
 
   .war-lesson { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .wl { background: #ffffff0d; border: 1px solid #ffffff22; border-radius: 20px; padding: 18px; text-align: center; font-size: 1.1rem; }
@@ -1926,42 +1932,88 @@ function profView() {
   }
 
   // Résultats des expériences du Labo (générique)
-  // ---------- Tir à la corde (dessin SVG maison) ----------
-  // off : décalage de la corde (négatif = vers les 🥐 à gauche) ; a, b : nombre de votes de chaque camp
+  // ---------- Tir à la corde : scène dessinée en SVG (mascottes maison) ----------
+  // off : décalage de la corde (négatif = vers les 🥐 à gauche) ; a, b : votes de chaque camp
   function warScene(off, a, b, caption, id = "war") {
-    const guy = (x, col, dir, i) => `<g class="guy g${dir < 0 ? "L" : "R"}" style="transform-origin:${x}px 250px;animation-delay:${i * .12}s">
-      <line x1="${x}" y1="250" x2="${x + dir * 18}" y2="205" stroke="${col}" stroke-width="9" stroke-linecap="round"/><line x1="${x}" y1="250" x2="${x - dir * 14}" y2="252" stroke="#e8ecff" stroke-width="7" stroke-linecap="round"/>
-      <line x1="${x + dir * 18}" y1="205" x2="${x + dir * 30}" y2="150" stroke="${col}" stroke-width="22" stroke-linecap="round"/>
-      <line x1="${x + dir * 26}" y1="165" x2="${x - dir * 30}" y2="182" stroke="#ffd8b5" stroke-width="7" stroke-linecap="round"/>
-      <circle cx="${x + dir * 34}" cy="122" r="20" fill="#ffd8b5"/><circle cx="${x + dir * 40}" cy="119" r="3" fill="#0b1020"/>
-      <text x="${x + dir * 34}" y="104" font-size="30" text-anchor="middle">${dir < 0 ? "🥐" : "🍫"}</text></g>`;
-    const team = (xs, col, dir) => xs.map((x, i) => guy(x, col, dir, i)).join("");
+    // Visage commun : yeux déterminés, sourcils froncés, dents serrées, joues roses
+    const face = (dir) => `
+      <ellipse cx="-13" cy="-14" rx="9" ry="10" fill="#fff"/><ellipse cx="13" cy="-14" rx="9" ry="10" fill="#fff"/>
+      <circle cx="${-13 + dir * 3}" cy="-12" r="4.6" fill="#1b1030"/><circle cx="${13 + dir * 3}" cy="-12" r="4.6" fill="#1b1030"/>
+      <circle cx="${-11 + dir * 3}" cy="-14" r="1.6" fill="#fff"/><circle cx="${15 + dir * 3}" cy="-14" r="1.6" fill="#fff"/>
+      <path d="M-22 -27 L-6 -22 M22 -27 L6 -22" stroke="#3a1d0c" stroke-width="4" stroke-linecap="round"/>
+      <rect x="-10" y="2" width="20" height="9" rx="4" fill="#3a1d0c"/><path d="M-8 6.5 H8 M-3 3 V10 M3 3 V10" stroke="#fff" stroke-width="1.6"/>
+      <ellipse cx="-24" cy="0" rx="6" ry="3.5" fill="#ff7a8a" opacity=".55"/><ellipse cx="24" cy="0" rx="6" ry="3.5" fill="#ff7a8a" opacity=".55"/>`;
+    // Bras, gants, jambes, baskets : dir = +1 tire vers la droite (camp de gauche), -1 vers la gauche
+    const limbs = (dir, team) => `
+      <path d="M${dir * 18} 14 Q${dir * 34} 22 ${dir * 52} 30" stroke="#7a4317" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M${dir * -6} 18 Q${dir * 20} 34 ${dir * 40} 32" stroke="#7a4317" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="${dir * 52}" cy="30" r="9" fill="#fff" stroke="#d8dbe8" stroke-width="2"/><circle cx="${dir * 40}" cy="32" r="9" fill="#fff" stroke="#d8dbe8" stroke-width="2"/>
+      <path d="M-8 30 L${dir * 4} 58 M10 30 L${dir * 24} 58" stroke="#7a4317" stroke-width="7" stroke-linecap="round"/>
+      <g fill="${team}"><ellipse cx="${dir * 9}" cy="61" rx="14" ry="7"/><ellipse cx="${dir * 29}" cy="61" rx="14" ry="7"/></g>
+      <g fill="#fff"><rect x="${dir * 9 - 14}" y="63" width="28" height="4" rx="2"/><rect x="${dir * 29 - 14}" y="63" width="28" height="4" rx="2"/></g>`;
+    // Mascotte croissant
+    const croissant = (dir) => `
+      <path d="M-58 22 C-66 -6 -46 -46 0 -48 C46 -46 66 -6 58 22 C46 10 34 8 24 12 C10 2 -10 2 -24 12 C-34 8 -46 10 -58 22 Z" fill="url(#gCro)" stroke="#a8601a" stroke-width="3"/>
+      <path d="M-34 -36 Q-24 -12 -30 8 M-12 -46 Q-4 -18 -10 4 M12 -46 Q4 -18 10 4 M34 -36 Q24 -12 30 8" stroke="#b86d1f" stroke-width="3" fill="none" opacity=".7"/>
+      <path d="M-30 -40 Q0 -54 30 -40" stroke="#fff3c4" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>
+      <path d="M-40 -34 Q0 -52 40 -34 L38 -26 Q0 -42 -38 -26 Z" fill="#ff9f1c"/><path d="M${-dir * 38} -30 l${-dir * 16} -8 l${-dir * 2} 12 z" fill="#ff9f1c"/>
+      ${face(dir)}`;
+    // Mascotte pain au chocolat
+    const painchoc = (dir) => `
+      <rect x="-50" y="-44" width="100" height="70" rx="20" fill="url(#gPac)" stroke="#a8601a" stroke-width="3"/>
+      <path d="M-40 -30 Q0 -38 40 -30 M-42 18 Q0 24 42 18" stroke="#b86d1f" stroke-width="3" fill="none" opacity=".6"/>
+      <rect x="-52" y="-22" width="12" height="30" rx="5" fill="#4a2512"/><rect x="40" y="-22" width="12" height="30" rx="5" fill="#4a2512"/>
+      <path d="M-34 -40 Q0 -48 34 -40" stroke="#fff3c4" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>
+      <rect x="-50" y="-44" width="100" height="10" rx="5" fill="#8b5cf6"/><path d="M${-dir * 48} -40 l${-dir * 16} -8 l${-dir * 2} 12 z" fill="#8b5cf6"/>
+      ${face(dir)}`;
+    const mascot = (kind, x, dir, s, i) => `<g transform="translate(${x} 188) scale(${s})"><g class="mas m${dir > 0 ? "L" : "R"}" style="animation-delay:${i * .13}s">
+        ${limbs(dir, dir > 0 ? "#ff9f1c" : "#8b5cf6")}<g transform="rotate(${-dir * 10})">${kind === "c" ? croissant(dir) : painchoc(dir)}</g>
+        <g class="dust"><circle cx="${dir * 20}" cy="66" r="7"/><circle cx="${dir * 2}" cy="66" r="5"/></g></g></g>`;
     return `<div class="tug" id="${id}"><div class="tug-head"><span class="tA">🥐 Chocolatine <b id="${id}a">${a}</b></span><span class="tB"><b id="${id}b">${b}</b> Pain au chocolat 🍫</span></div>
-      <svg viewBox="0 0 1000 300" class="tug-svg"><rect x="0" y="252" width="1000" height="48" fill="#ffffff10"/>
-        <line x1="500" y1="40" x2="500" y2="290" stroke="#ff3df2" stroke-width="4" stroke-dasharray="10 10"/>
+      <svg viewBox="0 0 1000 330" class="tug-svg">
+        <defs>
+          <linearGradient id="gCro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#f0a53a"/><stop offset="1" stop-color="#c97a1e"/></linearGradient>
+          <linearGradient id="gPac" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0a0"/><stop offset=".6" stop-color="#eba44a"/><stop offset="1" stop-color="#c4782a"/></linearGradient>
+          <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d6b"/><stop offset="1" stop-color="#15204f"/></linearGradient>
+          <linearGradient id="gGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fbf6a"/><stop offset="1" stop-color="#1f7a44"/></linearGradient>
+          <radialGradient id="gMud" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#8a5a2b"/><stop offset="1" stop-color="#4e2f12"/></radialGradient>
+          <pattern id="pRope" width="14" height="12" patternUnits="userSpaceOnUse"><rect width="14" height="12" fill="#d9a85c"/><path d="M0 12 L14 0" stroke="#a8742f" stroke-width="5"/></pattern>
+        </defs>
+        <rect width="1000" height="330" fill="url(#gSky)"/>
+        <g fill="#ffffff" opacity=".7"><circle cx="90" cy="40" r="2"/><circle cx="260" cy="70" r="1.5"/><circle cx="420" cy="30" r="2"/><circle cx="610" cy="55" r="1.5"/><circle cx="780" cy="35" r="2"/><circle cx="930" cy="75" r="1.5"/></g>
+        <ellipse cx="500" cy="60" rx="380" ry="70" fill="#ff3df2" opacity=".07"/>
+        <rect y="252" width="1000" height="78" fill="url(#gGrass)"/><path d="M0 252 H1000" stroke="#7df0a4" stroke-width="3" opacity=".6"/>
+        <ellipse cx="500" cy="266" rx="95" ry="20" fill="url(#gMud)"/><ellipse cx="470" cy="262" rx="18" ry="4" fill="#a87440" opacity=".7"/><ellipse cx="530" cy="270" rx="12" ry="3" fill="#a87440" opacity=".6"/>
+        <path d="M500 70 V300" stroke="#ff3df2" stroke-width="4" stroke-dasharray="12 10" opacity=".9"/>
         <g id="${id}g" style="transform:translateX(${off}px);transition:transform .35s cubic-bezier(.3,1.6,.5,1)">
-          <line x1="90" y1="182" x2="910" y2="182" stroke="#c8a165" stroke-width="9" stroke-linecap="round"/>
-          <path d="M500 182 l-12 34 h24 z" fill="#ff3b3b"/>
-          <g id="${id}L">${team([150, 235, 320], "#ff9f1c", -1)}</g><g id="${id}R">${team([680, 765, 850], "#8b5cf6", 1)}</g>
-        </g></svg><div class="tug-cap" id="${id}c">${caption}</div></div>`;
+          <rect x="70" y="210" width="860" height="12" rx="6" fill="url(#pRope)" stroke="#8a5a22" stroke-width="2"/>
+          <path d="M500 216 l-16 40 h32 z" fill="#ff3b3b"/><circle cx="500" cy="216" r="9" fill="#ff3b3b"/>
+          <g id="${id}L">${mascot("c", 175, 1, .95, 0)}${mascot("c", 285, 1, 1.05, 1)}${mascot("c", 395, 1, 1, 2)}</g>
+          <g id="${id}R">${mascot("p", 605, -1, 1, 0)}${mascot("p", 715, -1, 1.05, 1)}${mascot("p", 825, -1, .95, 2)}</g>
+        </g>
+        <g id="${id}stars" class="stars"><text x="500" y="150" font-size="40" text-anchor="middle">💫</text></g>
+      </svg><div class="tug-cap" id="${id}c">${caption}</div></div>`;
   }
+
   let AC0 = null; function tone(f, d) { try { AC0 = AC0 || new (window.AudioContext || window.webkitAudioContext)(); const o = AC0.createOscillator(), g = AC0.createGain(); o.type = "square"; o.frequency.value = f; g.gain.value = .06; o.connect(g); g.connect(AC0.destination); o.start(); o.stop(AC0.currentTime + d); } catch (e) {} }
   function playWar(rows) {
     const R = rows.filter(r => r.c === 0 || r.c === 1).sort((x, y) => (x.t || 0) - (y.t || 0)); if (!R.length) return;
     const g = document.getElementById("warg"), ea = document.getElementById("wara"), eb = document.getElementById("warb"), cap = document.getElementById("warc"), after = document.querySelector(".war-after");
     if (!g) return;
     warAnimating = true; let a = 0, b = 0, i = 0; const n = R.length, MAX = 170, dt = Math.max(140, Math.min(700, 6500 / n));
-    cap.textContent = "🔥 Tirez !!!";
+    cap.textContent = "🔥 Tirez !!!"; const svg = g.closest("svg"); svg.classList.add("pulling");
     const tick = () => {
       if (!document.body.contains(g)) { warAnimating = false; return; }      // on a changé d'écran pendant l'animation
       if (i < n) { R[i].c === 0 ? a++ : b++; i++; ea.textContent = a; eb.textContent = b;
         g.style.transform = `translateX(${Math.round((b - a) / n * MAX + (Math.random() * 16 - 8))}px)`; tone(R[i - 1].c === 0 ? 520 : 390, .06); setTimeout(tick, dt); return; }
       // fin : le camp gagnant arrache la corde
       const win = a === b ? 0 : a > b ? -1 : 1;
-      g.style.transition = "transform 1.1s cubic-bezier(.5,-0.3,.3,1.4)"; g.style.transform = `translateX(${win * 200}px)`;
+      g.style.transition = "transform 1.1s cubic-bezier(.5,-0.3,.3,1.4)"; g.style.transform = `translateX(${win * 150}px)`;
       setTimeout(() => {
         warAnimating = false; if (!document.body.contains(g)) return;
-        if (win) { document.getElementById(win < 0 ? "warR" : "warL").classList.add("fall"); document.getElementById(win < 0 ? "warL" : "warR").classList.add("jump"); confetti(80); tone(660, .15); setTimeout(() => tone(880, .3), 160); }
+        svg.classList.remove("pulling");
+        if (win) { const st = document.getElementById("warstars"); st.querySelector("text").setAttribute("x", win < 0 ? 565 : 435); st.classList.add("on");
+          document.getElementById(win < 0 ? "warR" : "warL").classList.add("fall"); document.getElementById(win < 0 ? "warL" : "warR").classList.add("jump"); confetti(80); tone(660, .15); setTimeout(() => tone(880, .3), 160); }
         cap.innerHTML = win ? `${win < 0 ? "🥐" : "🍫"} Le camp <b>${win < 0 ? "Chocolatine" : "Pain au chocolat"}</b> remporte la guerre !` : "⚖️ Égalité : la corde ne bouge pas !";
         if (after) after.classList.add("show"); warAnimating = false;
       }, 1150);
@@ -1979,7 +2031,7 @@ function profView() {
     const win = S[0].real === S[1].real ? null : S[0].real > S[1].real ? S[0] : S[1];
     const liars = S.filter(s => s.d !== null).sort((a, b) => b.d - a.d), champ = liars[0];
     const done = warSeen && !warAnimating, w = S[0].k === S[1].k ? 0 : S[0].k > S[1].k ? -1 : 1;
-    const scene = done ? warScene(w * 200, S[0].k, S[1].k, w ? `${w < 0 ? "🥐" : "🍫"} Le camp <b>${w < 0 ? "Chocolatine" : "Pain au chocolat"}</b> remporte la guerre !` : "⚖️ Égalité !").replace(`id="war${w < 0 ? "R" : "L"}"`, `id="war${w < 0 ? "R" : "L"}" class="${w ? "fall" : ""}"`)
+    const scene = done ? warScene(w * 150, S[0].k, S[1].k, w ? `${w < 0 ? "🥐" : "🍫"} Le camp <b>${w < 0 ? "Chocolatine" : "Pain au chocolat"}</b> remporte la guerre !` : "⚖️ Égalité !").replace(`id="war${w < 0 ? "R" : "L"}"`, `id="war${w < 0 ? "R" : "L"}" class="${w ? "fall" : ""}"`).replace(`id="warstars" class="stars"><text x="500"`, w ? `id="warstars" class="stars on"><text x="${w < 0 ? 565 : 435}"` : `id="warstars" class="stars"><text x="500"`)
       : warScene(0, 0, 0, "Prêts ?");
     return `<div class="war">${scene}<div class="war-after ${done ? "show" : ""}"><div class="war-bar"><i style="width:${S[0].real}%;background:${S[0].cp[2]}"><span>${S[0].cp[0]} ${S[0].real} %</span></i><i style="width:${S[1].real}%;background:${S[1].cp[2]}"><span>${S[1].real} % ${S[1].cp[0]}</span></i></div>
       <div class="war-title">${win ? `${win.cp[0]} Victoire du camp <b>${win.cp[1]}</b> !` : "⚖️ Égalité parfaite !"}</div>
