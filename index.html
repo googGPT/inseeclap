@@ -1566,9 +1566,9 @@ async function onReveal(st) {
       <h2>Ton camp : ${camps[me.c]}</h2><p>Tu pensais être <b>${esc(me.p)} %</b>. En vrai : <b>${real} %</b>.</p>
       <h3>${d > 5 ? `Ton cerveau a gonflé ton camp de <b>+${d} points</b> !` : d < -5 ? `Tu t'es sous-estimé de ${-d} points : modeste !` : "Bien vu, pas d'illusion !"}</h3>
 </div>
-      <div class="card theory"><b>🧠 Ce qui vient de se passer</b><p>Chaque camp s'est cru plus nombreux qu'il ne l'était. On suppose que les autres pensent comme nous : c'est l'<b>effet de faux consensus</b>.</p><p class="mut">Ross, Greene & House (1977)</p></div>
+      ${st.lesson ? `<div class="card theory"><b>🧠 Ce qui vient de se passer</b><p>Chaque camp s'est cru plus nombreux qu'il ne l'était. On suppose que les autres pensent comme nous : c'est l'<b>effet de faux consensus</b>.</p><p class="mut">Ross, Greene & House (1977)</p></div>
       <div class="card lesson"><b>🤖 Le lien avec l'IA</b><p>Les assistants IA ont tendance à aller dans le sens de la personne qui leur parle (on appelle ça la <b>complaisance</b>, ou « sycophancy »). Si l'IA est d'accord avec toi, ça ressemble à un consensus… mais c'est juste ton avis qui revient en écho.</p><p class="mut">Sharma et al. (2023)</p></div>
-      <div class="card"><b>✅ Ce que tu peux faire dès demain</b><p>1. Demande à l'IA : « Quels sont les meilleurs arguments <b>contre</b> mon idée ? »</p><p>2. Avant de conclure « tout le monde pense ça », vérifie auprès de <b>vraies personnes</b>.</p><p>3. Force-toi à imaginer l'avis inverse : c'est la stratégie « <b>considérer le contraire</b> », qui réduit nos biais.</p><p class="mut">Lord, Lepper & Preston (1984)</p></div>`;
+      <div class="card"><b>✅ Ce que tu peux faire dès demain</b><p>1. Demande à l'IA : « Quels sont les meilleurs arguments <b>contre</b> mon idée ? »</p><p>2. Avant de conclure « tout le monde pense ça », vérifie auprès de <b>vraies personnes</b>.</p><p>3. Force-toi à imaginer l'avis inverse : c'est la stratégie « <b>considérer le contraire</b> », qui réduit nos biais.</p><p class="mut">Lord, Lepper & Preston (1984)</p></div>` : `<p class="center mut">👀 Regarde l'écran : le prof va t'expliquer ce qui vient de se passer.</p>`}`;
     return;
   }
   if (["poll", "scale", "rank"].includes(st.kind) && st.rv) {      // sondage / échelle / classement : on montre les résultats de la salle
@@ -1818,7 +1818,7 @@ function profView() {
   function launch() {
     if (!cur) return;
     if (cur.kind === "robot") return select(cur);
-    if (cur.kind === "act") { reveal = false; warSeen = false; warAnimating = false; warPrev = { a: 0, b: 0, n: 0 }; setState({ act: cur.n, step: 0, t: now(), kind: "act" }); return drawStage(); }
+    if (cur.kind === "act") { reveal = false; warSeen = false; warAnimating = false; warLesson = false; warPrev = { a: 0, b: 0, n: 0 }; setState({ act: cur.n, step: 0, t: now(), kind: "act" }); return drawStage(); }
     runs[cur.id] = (runs[cur.id] || 0) + 1; store.set("runs_" + code, runs);
     curKey = cur.id + "_r" + runs[cur.id]; reveal = false;
     const cfg = Object.assign({}, cur); delete cfg.c; delete cfg.bad;               // la bonne réponse reste secrète jusqu'à la révélation
@@ -1827,9 +1827,9 @@ function profView() {
     if (cur.kind === "quiz") { quizRuns.push({ key: curKey, c: cur.c, time: cur.time || 20, t0: t }); store.set("quizruns_" + code, quizRuns); }
     watch(); drawStage();
   }
-  let warSeen = false, warAnimating = false;          // tir à la corde : l'animation ne se joue qu'une fois par révélation
+  let warSeen = false, warAnimating = false, warLesson = false;   // la leçon ne s'affiche que quand le prof le décide          // tir à la corde : l'animation ne se joue qu'une fois par révélation
   function doReveal() {
-    reveal = !reveal; if (reveal) warSeen = false;
+    reveal = !reveal; if (reveal) { warSeen = false; warLesson = false; }
     if (reveal && stateNow && cur.kind === "act" && cur.n === 57 && stateNow.act === 57) setState(Object.assign({}, stateNow, { rv: now() }));
     if (reveal && stateNow && stateNow.act === curKey && ["quiz", "aicheck", "poll", "scale", "rank"].includes(cur.kind)) setState(Object.assign({}, stateNow, { rv: now(), c: cur.c, bad: cur.bad }));
     drawStage();
@@ -1890,6 +1890,7 @@ function profView() {
     const rv = document.getElementById("rv"); if (rv) rv.onclick = doReveal;
     if (document.getElementById("cmp")) compare();
     if (isLabo && cur.n === 57 && reveal && !warSeen) { warSeen = true; playWar(rows); }
+    const wlb = document.getElementById("wlb"); if (wlb) wlb.onclick = () => { warLesson = true; if (stateNow && stateNow.act === 57) setState(Object.assign({}, stateNow, { rv: now(), lesson: 1 })); drawStage(); };
     St.querySelectorAll("[data-hide]").forEach(b => b.onclick = () => hide(b.dataset.hide));
   }
 
@@ -2099,11 +2100,10 @@ function profView() {
       <div class="war-cols">${S.map(s => `<div class="war-c" style="border-color:${s.cp[2]}"><div class="war-e">${s.cp[0]}</div><b>${s.cp[1]}</b><div>${s.k} élève${s.k > 1 ? "s" : ""} · <b>${s.real} %</b> en vrai</div>
         <div class="war-guess">${s.e === null ? "—" : `pensaient être <b>${s.e} %</b>`}</div>${s.d === null ? "" : `<div class="war-d ${s.d > 5 ? "up" : ""}">${s.d > 0 ? "+" : ""}${s.d} points ${s.d > 5 ? "d'illusion 🎈" : ""}</div>`}</div>`).join("")}</div>
       ${champ && champ.d > 5 ? `<div class="war-champ">🏆 Champion de la mauvaise foi : <b>${champ.cp[0]} ${champ.cp[1]}</b> (+${champ.d} points)</div>` : `<div class="war-champ">🎯 Bien vu, personne ne s'est fait d'illusion… c'est rare !</div>`}
-      <div class="war-lesson">
+      ${warLesson ? `<div class="war-lesson">
         <div class="wl"><div class="wl-i">🧠</div><b>Effet de faux consensus</b><p>On croit que les autres pensent comme nous.</p><small>Ross, Greene & House (1977)</small></div>
         <div class="wl"><div class="wl-i">🤖</div><b>Et l'IA ?</b><p>Elle a tendance à aller dans ton sens. Son accord n'est pas un consensus : c'est ton avis en écho.</p><small>Sharma et al. (2023)</small></div>
-        <div class="wl"><div class="wl-i">✅</div><b>Le réflexe</b><p>Demande-lui : « Quels sont les meilleurs arguments <b>contre</b> mon idée ? »</p><small>Lord, Lepper & Preston (1984)</small></div>
-      </div></div></div>`;
+        <div class="wl"><div class="wl-i">✅</div><b>Le réflexe</b><p>Demande-lui : « Quels sont les meilleurs arguments <b>contre</b> mon idée ? »</p><small>Lord, Lepper & Preston (1984)</small></div></div>` : `<div class="center"><button class="btn" id="wlb">🎓 Afficher la leçon (sur l'écran et les téléphones)</button></div>`}</div></div>`;
   }
   function laboResults(rows) {
     const a = ACTS.find(x => x.n === cur.n); const gl = GL[a.n] || ["Groupe A", "Groupe B"];
