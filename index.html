@@ -140,6 +140,22 @@
   .bar.mine .bt i { background: var(--acc2); } .bar .bt i:not([style*="background"]) { background: var(--acc); }
   @media (max-width: 900px) { body.prof .pmain { grid-template-columns: 1fr; } body.prof .ph { flex-wrap: wrap; gap: 8px; } }
 
+  /* Page d'accueil prof */
+  .lobby { position: fixed; inset: 0; z-index: 90; background: radial-gradient(circle at 20% 10%, #2a1a5e 0, #0b1020 55%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; padding: 3vh 4vw; overflow: auto; }
+  .lb-main { display: flex; gap: 5vw; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .lb-qr { background: #fff; padding: 18px; border-radius: 24px; box-shadow: 0 20px 60px #0008; }
+  .lb-how { display: flex; flex-direction: column; gap: 10px; min-width: 280px; }
+  .lb-step { font-size: clamp(1.2rem, 2.2vw, 1.8rem); font-weight: 800; display: flex; align-items: center; gap: 12px; }
+  .lb-step b { display: inline-grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: var(--acc); color: #0b1020; font-size: .8em; }
+  .lb-or { color: var(--mut, #9aa3c7); margin-left: 3.2em; }
+  .lb-url { margin-left: 2.4em; font-size: clamp(1.2rem, 2.4vw, 2rem); font-weight: 800; color: var(--acc); background: #ffffff10; padding: 8px 14px; border-radius: 12px; word-break: break-all; }
+  .lb-code { margin-left: 1.2em; font-size: clamp(3rem, 8vw, 6.5rem); font-weight: 900; letter-spacing: .15em; color: #fff; line-height: 1; }
+  .lb-count { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 900; } .lb-count small { font-size: .45em; color: var(--mut, #9aa3c7); font-weight: 700; }
+  .lb-people { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 90vw; max-height: 16vh; overflow: hidden; }
+  .lb-p { background: #ffffff14; border: 1px solid #ffffff22; padding: 6px 12px; border-radius: 999px; font-weight: 700; animation: lbpop .4s ease; }
+  @keyframes lbpop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+  .lb-btns { display: flex; gap: 12px; align-items: center; } .lb-btns #lbgo { font-size: 1.4rem; padding: 16px 36px; }
+
 </style>
 </head>
 <body>
@@ -1576,7 +1592,7 @@ function profView() {
       <div class="pcode" id="pcode" title="Afficher le grand QR"><div id="qrs"></div><div><div class="mut">Rejoindre</div><div class="code">${code}</div></div></div>
       <div class="pstat"><div class="mut">Connectés</div><div class="n" id="nj">0</div></div>
       <div class="pstat" id="plost" title="Étudiants qui ont touché « Je suis perdu »"><div class="mut">🆘 Perdus</div><div class="n" id="nl">0</div><div class="gauge"><i id="gl"></i></div></div>
-      <div class="pbtns"><button class="btn sm" id="wait">⏸ Écran d'attente</button><button class="btn sm ghost" id="pres" title="Raccourci : P">🎬 Présentation</button><button class="btn sm ghost" id="fs">⛶ Plein écran</button><button class="btn sm ghost" id="csv" title="Toutes les réponses de la session dans un fichier Excel/CSV">📥 Export</button><button class="btn sm ghost" id="help" title="Raccourcis clavier">⌨️</button><button class="btn sm ghost" id="newc">🔄 Nouvelle session</button></div>
+      <div class="pbtns"><button class="btn sm" id="wait">⏸ Écran d'attente</button><button class="btn sm ghost" id="home" title="Page d'accueil avec le QR code (raccourci : A)">🏠 Accueil</button><button class="btn sm ghost" id="pres" title="Raccourci : P">🎬 Présentation</button><button class="btn sm ghost" id="fs">⛶ Plein écran</button><button class="btn sm ghost" id="csv" title="Toutes les réponses de la session dans un fichier Excel/CSV">📥 Export</button><button class="btn sm ghost" id="help" title="Raccourcis clavier">⌨️</button><button class="btn sm ghost" id="newc">🔄 Nouvelle session</button></div>
     </header>
     <div class="pmain"><nav class="side"><div class="tabs">
         <button data-tab="create" class="on">➕ Créer</button><button data-tab="labo">🧠 Labo</button><button data-tab="tools">🧰 Outils</button>
@@ -1587,9 +1603,10 @@ function profView() {
   document.getElementById("pcode").onclick = bigQR;
   document.getElementById("wait").onclick = () => { setState({ act: "wait", step: 0, t: now(), kind: "wait" }); };
   document.getElementById("fs").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+  document.getElementById("home").onclick = lobby;
   document.getElementById("pres").onclick = () => document.body.classList.toggle("pres");
   document.getElementById("csv").onclick = exportCSV;
-  document.getElementById("help").onclick = () => alert("Raccourcis clavier\n\nL : lancer\nEspace ou R : révéler / masquer\n→ ou N : interaction suivante\n← : précédente\nP : mode présentation (cache le menu)\nQ : grand QR code\nW : écran d'attente\nF : plein écran");
+  document.getElementById("help").onclick = () => alert("Raccourcis clavier\n\nL : lancer\nEspace ou R : révéler / masquer\n→ ou N : interaction suivante\n← : précédente\nP : mode présentation (cache le menu)\nQ : grand QR code\nW : écran d'attente\nF : plein écran\nA : page d'accueil (QR + code)");
   document.getElementById("newc").onclick = () => { store.set("prof_code", ""); location.href = location.pathname + "?prof"; };
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b)); drawSide(); });
   const setState = (st) => { stateNow = st; return put(`sessions/${code}/state`, st); };
@@ -1602,6 +1619,39 @@ function profView() {
     document.body.appendChild(ov); ov.querySelector("#qb").appendChild(qrBox(Math.min(380, innerHeight * 0.45)));
     const t = setInterval(() => { const e = document.getElementById("qn"); if (e) e.textContent = Object.keys(people).length; else clearInterval(t); }, 500);
     ov.onclick = () => ov.remove();
+  }
+
+  // ---------- Page d'accueil (salle d'attente) : QR, adresse, code, connectés, bouton Commencer ----------
+  function lobby() {
+    if (document.querySelector(".lobby")) return;
+    const site = (location.host + location.pathname).replace(/index\.html$/, "");
+    const ov = document.createElement("div"); ov.className = "lobby";
+    ov.innerHTML = `<div class="lb-top">${LOGO(1.6)}</div>
+      <div class="lb-main">
+        <div class="lb-qr" id="lbq"></div>
+        <div class="lb-how">
+          <div class="lb-step"><b>1</b> Scanne le QR code</div>
+          <div class="lb-or">ou tape dans ton navigateur</div>
+          <div class="lb-url">${esc(site)}</div>
+          <div class="lb-step"><b>2</b> Entre le code</div>
+          <div class="lb-code">${code}</div>
+          <div class="lb-step"><b>3</b> Choisis ton pseudo</div>
+        </div>
+      </div>
+      <div class="lb-count"><span id="lbn">0</span> <small>connectés</small></div>
+      <div class="lb-people" id="lbp"></div>
+      <div class="lb-btns"><button class="btn" id="lbgo">🚀 Commencer</button><button class="btn ghost sm" id="lbnew">🔄 Nouveau code</button></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector("#lbq").appendChild(qrBox(Math.min(420, innerHeight * 0.42)));
+    ov.querySelector("#lbgo").onclick = () => ov.remove();
+    ov.querySelector("#lbnew").onclick = () => document.getElementById("newc").click();
+    drawLobby();
+  }
+  function drawLobby() {
+    const n = document.getElementById("lbn"); if (!n) return;
+    const list = Object.values(people).sort((a, b) => (a.t || 0) - (b.t || 0));
+    n.textContent = list.length;
+    document.getElementById("lbp").innerHTML = list.slice(-60).map(p => `<span class="lb-p">${esc(p.av || "🙂")} ${esc(p.name || "")}</span>`).join("");
   }
 
   // ---------- Panneau latéral ----------
@@ -1940,7 +1990,7 @@ function profView() {
 
   // ---------- Présence, « perdus », réactions flottantes ----------
   let warned = false;
-  const upPeople = async () => { people = (await get(`${P}/_join`)) || {}; const n = Object.keys(people).length; document.getElementById("nj").textContent = n; upLost(); drawStage();
+  const upPeople = async () => { people = (await get(`${P}/_join`)) || {}; const n = Object.keys(people).length; document.getElementById("nj").textContent = n; upLost(); drawStage(); drawLobby();
     if (n >= 90 && !warned) { warned = true; toast("⚠️ " + n + " connectés : la base gratuite accepte environ 100 téléphones en même temps."); } };
   const upLost = () => { const n = Object.keys(people).length || 1; const k = Object.values(lost).filter(x => x.v).length; const p = Math.round(100 * k / n);
     document.getElementById("nl").textContent = k; const g = document.getElementById("gl"); g.style.width = Math.min(100, p) + "%"; g.style.background = p >= 30 ? "var(--ko)" : p >= 15 ? "var(--yel)" : "var(--ok)";
@@ -1991,6 +2041,8 @@ function profView() {
     if (e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase(), click = id => { const b = document.getElementById(id); if (b) { b.click(); return true; } };
+    if (document.querySelector(".lobby")) { if (k === "enter") document.querySelector(".lobby").remove(); return; }
+    if (k === "a") return lobby();
     if (document.querySelector(".qrov") && k !== "q") { if (k === "escape") document.querySelector(".qrov").remove(); return; }
     if (k === " " || k === "r") { if (click("rv")) e.preventDefault(); }
     else if (k === "l") click("ln");
@@ -2002,7 +2054,7 @@ function profView() {
     else if (k === "f") click("fs");
   });
 
-  drawSide(); drawStage();
+  drawSide(); drawStage(); lobby();
 }
 
 
