@@ -252,6 +252,25 @@
   @media (max-width: 1000px) { .flips:not(.sm) { grid-template-columns: 1fr; max-width: 460px; margin-inline: auto; } }
   @media (prefers-reduced-motion: reduce) { .flip-in { transition: none; } .tap { animation: none; } }
 
+  /* ===== Takeaways (12 cartes question → réponse) ===== */
+  .tks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; perspective: 1600px; margin: 8px 0 18px; }
+  .tks.sm { grid-template-columns: 1fr; gap: 10px; }
+  .tk { all: unset; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tk:focus-visible .tk-in { outline: 3px solid var(--acc); outline-offset: 3px; border-radius: 18px; }
+  .tk-in { display: grid; height: 100%; min-height: 150px; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2, .85, .25, 1.05); }
+  .tks.sm .tk-in { min-height: 96px; }
+  .tk.on .tk-in { transform: rotateY(180deg); }
+  .tk-f { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; gap: 6px; position: relative; box-shadow: 0 10px 28px #0007; }
+  .tk-front { background: linear-gradient(135deg, #1d2350, #2a1f55); border: 2px solid #ffffff22; color: #fff; }
+  .tk-back { transform: rotateY(180deg); background: #fffaf0; color: #12153a; border-top: 8px solid #ffd23f; }
+  .tk-n { position: absolute; top: 10px; right: 14px; font-weight: 900; font-size: .85rem; opacity: .55; }
+  .tk-e { font-size: 1.8rem; line-height: 1; } .tk-q { font-weight: 800; font-size: 1.05rem; line-height: 1.3; }
+  .tk-a { font-weight: 900; font-size: 1.2rem; line-height: 1.3; }
+  .tks.sm .tk-f { padding: 12px 14px; } .tks.sm .tk-e { font-size: 1.3rem; } .tks.sm .tk-q { font-size: .98rem; } .tks.sm .tk-a { font-size: 1.02rem; }
+  @media (max-width: 1200px) { .tks:not(.sm) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: reduce) { .tk-in { transition: none; } }
+  .tk-qs { font-size: .8rem; font-weight: 700; color: #6b6f8a; line-height: 1.25; padding-right: 18px; }
+
 </style>
 </head>
 <body>
@@ -1800,6 +1819,31 @@ function bindFlips(root, onChange) {
   });
 }
 
+// ---------- Takeaways : ce qu'il faut retenir du show (juste avant le Blooket) ----------
+const TAKEAWAYS = [
+  ["🎓", "Quel est le message principal de la présentation ?", "L'IA aide à apprendre si c'est toi qui fais l'effort"],
+  ["🧠", "Quel est le point commun entre toutes les expériences du show ?", "Notre cerveau nous trompe sans qu'on le remarque"],
+  ["🤖", "Quel est le plus grand danger de l'IA pour un étudiant ?", "Elle fait à sa place le travail qui fait apprendre"],
+  ["⚠️", "Pourquoi l'IA rend nos pièges mentaux encore plus forts ?", "Elle rend tout rapide et facile, donc on réfléchit moins"],
+  ["🎯", "Dans « se faire piéger par l'IA », le piège, c'est…", "Croire avoir appris alors que c'est l'IA qui a travaillé"],
+  ["🧭", "Quel rôle l'IA devrait avoir dans tes études ?", "Un coach qui t'oblige à réfléchir par toi-même"],
+  ["⏱️", "À quel moment utiliser l'IA dans un travail ?", "Après avoir essayé seul, pour vérifier ou améliorer"],
+  ["✅", "Comment savoir si tu as VRAIMENT appris quelque chose ?", "Tu sais le refaire ou l'expliquer seul, sans IA"],
+  ["💪", "Pourquoi « c'est facile » n'est pas toujours bon signe ?", "Apprendre demande un effort de réflexion"],
+  ["🪞", "Quand l'IA est d'accord avec toi, que faut-il faire ?", "Chercher les arguments contre ton idée avant de conclure"],
+  ["🔑", "Quel réflexe résume le mieux toute la présentation ?", "D'abord toi, ensuite l'IA"],
+  ["😄", "Alors… ton prof a-t-il vraiment été remplacé par une IA ?", "Non : l'IA peut aider, mais c'est toi qui dois apprendre"]
+];
+// open : tableau de 12 booléens (carte retournée) ; size : "big" (écran) ou "sm" (téléphone)
+function takeawayHtml(open = [], size = "big") {
+  return `<div class="tks ${size}">${TAKEAWAYS.map(([e, q, a], i) => `<button class="tk ${open[i] ? "on" : ""}" data-tk="${i}" aria-label="Takeaway ${i + 1}">
+    <span class="tk-in"><span class="tk-f tk-front"><span class="tk-n">${i + 1}</span><span class="tk-e">${e}</span><span class="tk-q">${q}</span></span>
+    <span class="tk-f tk-back"><span class="tk-n">${i + 1}</span><span class="tk-qs">${e} ${q}</span><span class="tk-a">${a}</span></span></span></button>`).join("")}</div>`;
+}
+function bindTakeaways(root, onChange) {
+  root.querySelectorAll("[data-tk]").forEach(b => b.onclick = () => { const on = !b.classList.contains("on"); b.classList.toggle("on", on); if (onChange) onChange(+b.dataset.tk, on); });
+}
+
 /* ================= CÔTÉ ÉTUDIANT ================= */
 let ME = store.get("labo_me", null);          // { name, av }
 let CUR = null;                                // interaction en cours (état reçu du prof)
@@ -1910,6 +1954,7 @@ function route(st) {
   vib([30, 40, 30]);
   if (st.kind === "act" || (!st.kind && typeof st.act === "number")) { const a = ACTS.find(x => x.n === +st.act); return a ? start(a) : waiting(); }
   if (st.kind === "wait" || !st.kind) return waiting();
+  if (st.kind === "takeaway") return showTakeaways(st);
   CUR = st; renderItem(st);
   if (st.rv) onReveal(st);                                  // arrivé après la révélation : on montre directement la correction
 }
@@ -2024,6 +2069,7 @@ function openWall(st, B) {
 
 // Révélation (le prof affiche la bonne réponse)
 async function onReveal(st) {
+  if (st.kind === "takeaway") return showTakeaways(st);
   const c = st.cfg || {}, my = MYANS[st.act];
   if (st.kind === "act" && st.act !== 57 && st.lesson) {          // leçon d'une activité du Labo, affichée par le prof
     clearTimers(); const a = ACTS.find(x => x.n === st.act);
@@ -2087,6 +2133,13 @@ setInterval(() => {
   $app.innerHTML = header() + `<div class="card center"><div class="huge">⏰</div><h2>Temps écoulé !</h2><p>Tes réponses ont été envoyées au prof.</p><p class="mut">👀 Regarde l'écran…</p></div>`;
 }, 250);
 
+// Takeaways : les cartes que le prof retourne se retournent aussi ici
+function showTakeaways(st) {
+  clearTimers(); ACT = null;
+  $app.innerHTML = header() + `<div class="kind">🎯 Ce qu'il faut retenir</div><p class="center mut">Le prof révèle les réponses une à une · touche une carte pour la retourner</p>${takeawayHtml(st.open || [], "sm")}`;
+  bindTakeaways($app);
+}
+
 /* ================= CÔTÉ PROF ================= */
 // Types d'interactions disponibles dans le créateur
 const KINDS = [
@@ -2121,7 +2174,8 @@ const SHOW45 = [
   RB("t1", "🤖 « Répondez aussi vite que moi »"), AC(1), RB("t3", "🤖 « En me lisant, vous comprenez tout »"), AC(3),
   RB("t19", "🤖 « Laissez-moi penser à votre place »"), AC(19), RB("t6", "🤖 « Je rédige tout pour vous »"), AC(6),
   RB("t12", "🤖 « Relisez mes résumés dix fois »"), AC(12),
-  { id: "p8", kind: "open", q: "Une règle d'or pour bien utiliser l'IA en cours ?" }, RB("finale", "🤖 Grande finale Blooket")
+  { id: "p8", kind: "open", q: "Une règle d'or pour bien utiliser l'IA en cours ?" },
+  { id: "tk", kind: "takeaway", q: "🎯 Takeaways : ce qu'il faut retenir" }, RB("finale", "🤖 Grande finale Blooket")
 ];
 
 function profView() {
@@ -2131,12 +2185,13 @@ function profView() {
   document.body.classList.add("prof");
   const P = `sessions/${code}/answers`;
   let deck = store.get("inseeclap_deck", null) || PRESETS.slice();
+  { const fi = deck.findIndex(x => x.id === "r_finale"); if (fi >= 0 && !deck.some(x => x.kind === "takeaway")) { deck.splice(fi, 0, { id: "tk", kind: "takeaway", q: "🎯 Takeaways : ce qu'il faut retenir" }); store.set("inseeclap_deck", deck); } }
   const saveDeck = () => store.set("inseeclap_deck", deck);
   let runs = store.get("runs_" + code, {});                    // nombre de lancements par interaction
   let quizRuns = store.get("quizruns_" + code, []);            // historique des quiz (pour le classement)
   let cur = null, curKey = null, reveal = false, stopCur = null, stopLikes = null, answers = {}, likes = {};
   let people = {}, lost = {}, tab = "create", panel = null;    // panel : outil affiché sur la scène
-  let stateNow = null;
+  let stateNow = null, tkOpen = [];   // tkOpen : takeaways retournés
 
   // ---------- Squelette ----------
   $app.innerHTML = `<header class="ph">
@@ -2211,12 +2266,12 @@ function profView() {
     const S2 = document.getElementById("side");
     if (tab === "create") {
       S2.innerHTML = `<p class="mut">Ta liste d'interactions. Clique pour afficher, puis « Lancer ».</p>
-        <div id="deck">${deck.map((it, i) => `<div class="dk ${cur && cur.id === it.id ? "on" : ""}" data-i="${i}"><span>${it.kind === "robot" ? "🤖" : it.kind === "act" ? (ACTS.find(a => a.n === it.n) || {}).emoji || "🧠" : (KINDS.find(k => k[0] === it.kind) || [])[1] || "•"}</span><div>${it.kind === "act" ? "Labo n°" + it.n + " · " + esc((ACTS.find(a => a.n === it.n) || {}).title || "") : esc((it.kind === "robot" ? it.q.replace(/^🤖 /, "") : it.q) || it.msg || "")}</div>
+        <div id="deck">${deck.map((it, i) => `<div class="dk ${cur && cur.id === it.id ? "on" : ""}" data-i="${i}"><span>${it.kind === "robot" ? "🤖" : it.kind === "takeaway" ? "🎯" : it.kind === "act" ? (ACTS.find(a => a.n === it.n) || {}).emoji || "🧠" : (KINDS.find(k => k[0] === it.kind) || [])[1] || "•"}</span><div>${it.kind === "act" ? "Labo n°" + it.n + " · " + esc((ACTS.find(a => a.n === it.n) || {}).title || "") : esc((it.kind === "robot" ? it.q.replace(/^🤖 /, "") : it.kind === "takeaway" ? it.q.replace(/^🎯 /, "") : it.q) || it.msg || "")}</div>
           <span class="dko"><button class="x" data-up="${i}" title="Monter">▲</button><button class="x" data-dn="${i}" title="Descendre">▼</button><button class="x" data-dup="${i}" title="Dupliquer">⧉</button><button class="x" data-del="${i}" title="Supprimer">✕</button></span></div>`).join("")}</div>
         <h3>Nouvelle interaction</h3><div class="kgrid">${KINDS.map(k => `<button class="kb" data-k="${k[0]}"><b>${k[1]}</b>${k[2]}</button>`).join("")}</div>
         <div class="row" style="margin-top:10px"><button class="btn sm ghost" id="exj">💾 Sauver ma liste</button><button class="btn sm ghost" id="imj">📂 Charger une liste</button></div>
         <button class="btn sm ghost" id="rst">Restaurer les exemples du show IA</button>
-        <button class="btn sm" id="s45" style="margin-top:8px">🎬 Charger le show 45 min (robot + 6 expériences + Blooket)</button>`;
+        <button class="btn sm" id="s45" style="margin-top:8px">🎬 Charger le show 45 min (robot + 6 expériences + takeaways + Blooket)</button>`;
       S2.querySelectorAll("[data-i]").forEach(d => d.onclick = (e) => { if (e.target.closest(".dko")) return; select(deck[+d.dataset.i]); });
       S2.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if (!confirm("Supprimer cette interaction ?")) return; deck.splice(+b.dataset.del, 1); saveDeck(); drawSide(); });
       const mv = (i, d) => { const j = i + d; if (j < 0 || j >= deck.length) return; [deck[i], deck[j]] = [deck[j], deck[i]]; saveDeck(); drawSide(); };
@@ -2225,7 +2280,7 @@ function profView() {
       S2.querySelectorAll("[data-dup]").forEach(b => b.onclick = () => { const i = +b.dataset.dup; const c = JSON.parse(JSON.stringify(deck[i])); if (!["act", "robot"].includes(c.kind)) c.id = "i" + now().toString(36); deck.splice(i + 1, 0, c); saveDeck(); drawSide(); });
       document.getElementById("exj").onclick = () => download("inseeclap-liste.json", JSON.stringify(deck, null, 1), "application/json");
       document.getElementById("imj").onclick = () => { const f = document.createElement("input"); f.type = "file"; f.accept = ".json,application/json";
-        f.onchange = () => { const rd = new FileReader(); rd.onload = () => { try { const d = JSON.parse(rd.result); if (!Array.isArray(d) || !d.every(x => x && x.id && (["robot", "act"].includes(x.kind) || KINDS.find(k => k[0] === x.kind)))) throw 0; deck = d; saveDeck(); drawSide(); } catch (e) { alert("Fichier non reconnu."); } }; rd.readAsText(f.files[0]); };
+        f.onchange = () => { const rd = new FileReader(); rd.onload = () => { try { const d = JSON.parse(rd.result); if (!Array.isArray(d) || !d.every(x => x && x.id && (["robot", "act", "takeaway"].includes(x.kind) || KINDS.find(k => k[0] === x.kind)))) throw 0; deck = d; saveDeck(); drawSide(); } catch (e) { alert("Fichier non reconnu."); } }; rd.readAsText(f.files[0]); };
         f.click(); };
       S2.querySelectorAll("[data-k]").forEach(b => b.onclick = () => editor({ id: "i" + now().toString(36), kind: b.dataset.k }));
       document.getElementById("s45").onclick = () => { if (deck.length && !confirm("Remplacer ta liste actuelle par le show de 45 min ? (pense à « Sauver ma liste » avant si besoin)")) return; deck = SHOW45.map(x => Object.assign({}, x)); saveDeck(); drawSide(); select(deck[0]); };
@@ -2292,6 +2347,8 @@ function profView() {
     if (it.kind === "act") return selectLabo(it.n);
     if (it.kind === "robot") { panel = null; cur = it; curKey = null; reveal = false; watch(); drawSide(); drawStage();
       setState({ act: "robot" + now(), step: 0, t: now(), kind: "show", cfg: { msg: "Regardez l'écran : le Professeur Ammari 2.0 a pris le contrôle !", icon: "🤖", light: "none" } }); return; }
+    if (it.kind === "takeaway") { panel = null; cur = it; curKey = null; reveal = false; tkOpen = TAKEAWAYS.map(() => false); watch(); drawSide(); drawStage();
+      setState({ act: "tk" + now(), t: now(), kind: "takeaway", open: tkOpen.slice() }); return; }
     panel = null; cur = it; reveal = false; const n = runs[it.id] || 0;
     curKey = n ? it.id + "_r" + n : null; watch(); drawSide(); drawStage();
   }
@@ -2341,6 +2398,22 @@ function profView() {
       <div class="kgrid big">${KINDS.map(k => `<div class="kb" data-bk="${k[0]}" style="cursor:pointer"><b>${k[1]}</b>${k[2]}</div>`).join("")}</div></div>`;
       St.querySelectorAll("[data-bk]").forEach(b => b.onclick = () => { tab = "create"; editor({ id: "i" + now().toString(36), kind: b.dataset.bk }); });
       return; }
+    if (cur.kind === "takeaway") {
+      const done = tkOpen.filter(Boolean).length;
+      St.innerHTML = `<div class="stop"><h1 class="st">🎯 Takeaways : ce qu'il faut retenir</h1><div class="row" style="flex:0 0 auto;gap:8px">
+        <button class="btn sm ghost" id="prv" title="Précédente">◀</button><button class="btn sm ghost" id="nxt" title="Suivante">▶</button></div></div>
+        <div class="row" style="gap:10px;align-items:center;margin-bottom:6px"><button class="btn" id="rv">➡️ Révéler la suivante (${done}/12)</button>
+        <button class="btn ghost" id="tkall">👀 Tout révéler</button><button class="btn ghost" id="tknone">🙈 Tout cacher</button>
+        <span class="mut">Clique sur une carte pour la retourner · ESPACE = la suivante · les téléphones suivent</span></div>${takeawayHtml(tkOpen)}`;
+      const push = () => { if (stateNow && stateNow.kind === "takeaway") setState(Object.assign({}, stateNow, { rv: now(), open: tkOpen.slice() })); };
+      const redraw = () => { push(); drawStage(); };
+      document.getElementById("prv").onclick = () => nav(-1); document.getElementById("nxt").onclick = () => nav(1);
+      document.getElementById("rv").onclick = () => { const i = tkOpen.indexOf(false); if (i >= 0) { tkOpen[i] = true; redraw(); } };
+      document.getElementById("tkall").onclick = () => { tkOpen = tkOpen.map(() => true); redraw(); };
+      document.getElementById("tknone").onclick = () => { tkOpen = tkOpen.map(() => false); redraw(); };
+      bindTakeaways(St, (i, on) => { tkOpen[i] = on; push(); const b = document.getElementById("rv"); if (b) b.textContent = `➡️ Révéler la suivante (${tkOpen.filter(Boolean).length}/12)`; });
+      return;
+    }
     if (cur.kind === "robot") {
       const f = document.getElementById("robotf"); if (f && f.dataset.part === cur.part) return;   // ne pas recharger le robot à chaque réponse
       St.innerHTML = `<div class="stop"><h1 class="st">🤖 ${esc(cur.q.replace(/^🤖 /, ""))}</h1><div class="row" style="flex:0 0 auto;gap:8px">
