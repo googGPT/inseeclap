@@ -271,6 +271,22 @@
   @media (prefers-reduced-motion: reduce) { .tk-in { transition: none; } }
   .tk-qs { font-size: .8rem; font-weight: 700; color: #6b6f8a; line-height: 1.25; padding-right: 18px; }
 
+  /* ===== Cartes de leçon : taille maîtrisée (tient dans un écran de vidéoprojecteur) ===== */
+  .flips:not(.sm) { --ch: min(60vh, 560px); grid-template-columns: repeat(3, minmax(0, calc(var(--ch) * .8))); justify-content: center; gap: 20px; }
+  .flips:not(.sm) .flip-in { height: var(--ch); }
+  .flips:not(.sm) .face { height: var(--ch); }
+  .front { background: radial-gradient(circle at 50% 40%, #ffd84a, #f8c600); display: grid; place-items: center; }
+  .front img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; }   /* image entière, jamais coupée */
+  .flips:not(.sm) .back { overflow-y: auto; font-size: clamp(.86rem, 1.05vw, 1rem); padding: 16px 18px 12px; gap: 8px; scrollbar-width: thin; }
+  .flips:not(.sm) .bk-b { font-size: clamp(1.02rem, 1.3vw, 1.2rem); }
+  .flips:not(.sm) .bk-h { font-size: .8rem; }
+  .flips:not(.sm) .bk-s { margin-top: 6px; }
+  .tap { font-size: .8rem; padding: 5px 12px; bottom: 10px; }
+  /* téléphone : cartes moins hautes, verso à sa taille naturelle */
+  .flips.sm { max-width: 340px; }
+  .flips.sm .front img { max-height: 380px; }
+  @media (max-width: 1000px) { .flips:not(.sm) { grid-template-columns: minmax(0, 340px); } }
+
 </style>
 </head>
 <body>
@@ -1810,7 +1826,16 @@ function flipHtml(n, flips = [], size = "big") {
 }
 
 // Retourner une carte au clic (et afficher « À retenir » quand les 3 sont retournées)
+// Si le texte d'un verso dépasse, on réduit sa taille juste assez pour qu'il tienne (pas de défilement au vidéoprojecteur)
+function fitBacks(root) {
+  root.querySelectorAll(".flips:not(.sm) .back").forEach(b => {
+    b.style.fontSize = ""; const bb = b.querySelector(".bk-b"); if (bb) bb.style.fontSize = "";
+    let fs = parseFloat(getComputedStyle(b).fontSize), k = 0;
+    while (b.scrollHeight > b.clientHeight + 1 && fs > 11 && k++ < 30) { fs -= .5; b.style.fontSize = fs + "px"; if (bb) bb.style.fontSize = (fs * 1.18) + "px"; }
+  });
+}
 function bindFlips(root, onChange) {
+  fitBacks(root); requestAnimationFrame(() => fitBacks(root));
   root.querySelectorAll("[data-flip]").forEach(b => b.onclick = () => {
     const on = !b.classList.contains("on"); b.classList.toggle("on", on);
     const all = [...root.querySelectorAll("[data-flip]")].every(x => x.classList.contains("on")), rt = root.querySelector(".retain");
@@ -1843,6 +1868,8 @@ function takeawayHtml(open = [], size = "big") {
 function bindTakeaways(root, onChange) {
   root.querySelectorAll("[data-tk]").forEach(b => b.onclick = () => { const on = !b.classList.contains("on"); b.classList.toggle("on", on); if (onChange) onChange(+b.dataset.tk, on); });
 }
+
+addEventListener("resize", () => { clearTimeout(window.__fitT); window.__fitT = setTimeout(() => fitBacks(document), 150); });
 
 /* ================= CÔTÉ ÉTUDIANT ================= */
 let ME = store.get("labo_me", null);          // { name, av }
