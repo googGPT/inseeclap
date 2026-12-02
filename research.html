@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>INSEEC Research Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root { --bg: #0a1430; --bg2: #101d44; --card: #14234f; --line: #ffffff1f; --txt: #f3f5fb; --mut: #9fb0d6; --gold: #f2b84b; --teal: #31d0c4; --rose: #ff6b8b; --ok: #3ddc84; --no: #ff6b6b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: radial-gradient(1200px 700px at 80% -10%, #1d3170 0%, transparent 60%), radial-gradient(900px 600px at -10% 110%, #123d5a 0%, transparent 55%), var(--bg); color: var(--txt); font-family: Inter, system-ui, sans-serif; min-height: 100vh; }
+  body { -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, .serif { font-family: Fraunces, Georgia, serif; letter-spacing: -.01em; }
+  button { font: inherit; cursor: pointer; }
+  input, textarea { font: inherit; color: var(--txt); background: #0c1838; border: 1.5px solid var(--line); border-radius: 14px; padding: 13px 15px; width: 100%; outline: none; }
+  input:focus, textarea:focus { border-color: var(--teal); }
+  .btn { border: 0; border-radius: 14px; padding: 13px 18px; font-weight: 800; background: linear-gradient(135deg, var(--gold), #ffd98a); color: #1b1300; }
+  .btn.ghost { background: #ffffff10; color: var(--txt); border: 1.5px solid var(--line); }
+  .btn.sm { padding: 8px 12px; font-size: .9rem; border-radius: 11px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .mut { color: var(--mut); }
+  .card { background: linear-gradient(180deg, #172a5c, var(--card)); border: 1px solid var(--line); border-radius: 22px; padding: 20px; box-shadow: 0 18px 50px #0006; }
+  .logo { display: flex; align-items: center; gap: 12px; font-family: Fraunces, serif; font-weight: 800; }
+  .logo .mk { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, var(--gold), var(--teal)); color: #0a1430; font-size: 1.5rem; }
+  .logo b { color: var(--gold); }
+  .hide { display: none !important; }
+
+  /* ---------- Téléphone ---------- */
+  #ph { max-width: 560px; margin: 0 auto; padding: 18px 16px 90px; }
+  .ph-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .me { display: flex; align-items: center; gap: 8px; background: #ffffff10; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 6px; font-weight: 700; font-size: .92rem; }
+  .me span:first-child { font-size: 1.4rem; }
+  .avs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0 16px; }
+  .avb { font-size: 1.7rem; aspect-ratio: 1; border-radius: 14px; border: 2px solid transparent; background: #ffffff0d; }
+  .avb.sel { border-color: var(--gold); background: #f2b84b22; transform: scale(1.05); }
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: #0a1430ee; backdrop-filter: blur(10px); border-top: 1px solid var(--line); z-index: 5; }
+  .tab { flex: 1; border: 0; border-radius: 13px; padding: 12px 8px; background: #ffffff0d; color: var(--txt); font-weight: 800; position: relative; }
+  .tab.on { background: var(--gold); color: #1b1300; }
+  .badge { position: absolute; top: -6px; right: 10px; background: var(--rose); color: #fff; font-size: .75rem; border-radius: 999px; padding: 2px 7px; }
+  .qnum { font-weight: 800; color: var(--gold); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
+  .qtxt { font-size: 1.35rem; margin: 6px 0 14px; line-height: 1.25; }
+  .yn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .yn button { border: 2px solid var(--line); border-radius: 18px; padding: 22px 8px; font-size: 1.3rem; font-weight: 800; background: #ffffff0a; color: var(--txt); }
+  .yn button.on.oui { background: var(--ok); color: #062b16; border-color: var(--ok); }
+  .yn button.on.non { background: var(--no); color: #2b0606; border-color: var(--no); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .chip { background: #31d0c422; border: 1px solid #31d0c466; color: #c9fbf6; border-radius: 999px; padding: 6px 10px 6px 12px; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+  .chip button { border: 0; background: none; color: inherit; padding: 0 2px; font-size: 1rem; }
+  .done { display: flex; align-items: center; gap: 8px; color: var(--ok); font-weight: 700; margin-top: 12px; }
+  .follow { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 800; color: #0a1430; background: var(--teal); border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
+  .qlist .card { margin-bottom: 14px; }
+
+  /* ---------- Mur de questions ---------- */
+  .post { display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .seg { display: inline-flex; background: #ffffff0d; border-radius: 12px; padding: 4px; }
+  .seg button { border: 0; background: none; color: var(--mut); font-weight: 800; padding: 7px 12px; border-radius: 9px; }
+  .seg button.on { background: #ffffff1a; color: var(--txt); }
+  .qa { background: #ffffff08; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; }
+  .qa.ok { border-color: #3ddc8466; } .qa.spot { border-color: var(--gold); box-shadow: 0 0 0 3px #f2b84b33; }
+  .qa-h { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--mut); }
+  .qa-h .av { font-size: 1.3rem; }
+  .qa-t { font-size: 1.08rem; margin: 8px 0 10px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+  .qa-a { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pill { border: 1.5px solid var(--line); background: #ffffff0a; color: var(--txt); border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: .9rem; }
+  .pill.liked { background: #ff6b8b26; border-color: var(--rose); color: #ffd2dc; }
+  .tag { font-size: .75rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
+  .tag.ok { background: #3ddc8426; color: var(--ok); } .tag.sp { background: #f2b84b26; color: var(--gold); }
+  .cm { margin-top: 10px; padding-left: 12px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+  .cm-i { font-size: .95rem; } .cm-i b { font-weight: 700; color: var(--mut); }
+  .cm form { display: flex; gap: 8px; } .cm input { padding: 9px 12px; border-radius: 11px; }
+
+  /* ---------- Écran ---------- */
+  #sc { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; padding: 18px 26px; gap: 14px; }
+  .sc-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .sc-top .logo { font-size: 1.5rem; }
+  .stats { display: flex; gap: 10px; align-items: stretch; }
+  .stat { background: #ffffff0d; border: 1px solid var(--line); border-radius: 16px; padding: 8px 16px; text-align: center; }
+  .stat small { display: block; color: var(--mut); font-weight: 700; font-size: .78rem; }
+  .stat b { font-size: 1.6rem; font-family: Fraunces, serif; }
+  .stat.code b { color: var(--gold); letter-spacing: .12em; }
+  .stage { min-height: 0; overflow: auto; position: relative; }
+  .sc-bot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .dots { display: flex; gap: 8px; flex-wrap: wrap; }
+  .dot { border: 1px solid var(--line); background: #ffffff0a; color: var(--txt); border-radius: 12px; padding: 8px 12px; font-weight: 700; font-size: .9rem; }
+  .dot.on { background: var(--gold); color: #1b1300; border-color: var(--gold); }
+  .home { display: grid; grid-template-columns: 1.1fr .9fr; gap: 36px; align-items: center; height: 100%; }
+  .home h1 { font-size: clamp(2.6rem, 5vw, 4.6rem); line-height: 1.02; margin: 0 0 14px; }
+  .home h1 em { font-style: normal; color: var(--gold); }
+  .home .lead { font-size: 1.3rem; color: var(--mut); max-width: 34ch; }
+  .qrbox { background: #fff; border-radius: 26px; padding: 22px; justify-self: center; box-shadow: 0 30px 80px #0008; text-align: center; color: #0a1430; }
+  .qrbox #qr img, .qrbox #qr canvas { width: min(36vh, 360px) !important; height: auto !important; display: block; margin: 0 auto; }
+  .qrbox .url { font-weight: 800; margin-top: 12px; font-size: 1.05rem; word-break: break-all; }
+  .crowd { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; max-height: 26vh; overflow: hidden; }
+  .crowd span { background: #ffffff10; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 7px; font-weight: 700; animation: pop .45s cubic-bezier(.2, .9, .3, 1.4); }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } }
+  .sq { display: flex; flex-direction: column; height: 100%; }
+  .sq h1 { font-size: clamp(1.8rem, 3.2vw, 3rem); margin: 4px 0 4px; line-height: 1.1; }
+  .sq .meta { color: var(--mut); font-weight: 700; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .cloud { position: relative; flex: 1; min-height: 340px; margin-top: 10px; }
+  .cloud .w { position: absolute; font-family: Fraunces, serif; font-weight: 800; white-space: nowrap; line-height: 1; transition: left .6s, top .6s, font-size .6s, opacity .4s; cursor: pointer; user-select: none; }
+  .cloud .w:hover { text-decoration: line-through; opacity: .6; }
+  .empty { display: grid; place-items: center; height: 100%; min-height: 300px; color: var(--mut); font-size: 1.4rem; text-align: center; }
+  .bars { display: flex; gap: 6vw; justify-content: center; align-items: flex-end; flex: 1; padding: 20px 0 10px; min-height: 320px; }
+  .bar { width: min(22vw, 260px); display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; justify-content: flex-end; }
+  .bar .col { width: 100%; border-radius: 20px 20px 8px 8px; transition: height .8s cubic-bezier(.2, .9, .3, 1); min-height: 6px; position: relative; }
+  .bar .pc { font-family: Fraunces, serif; font-size: clamp(2.2rem, 4vw, 3.6rem); font-weight: 800; }
+  .bar .lb { font-size: 1.5rem; font-weight: 800; }
+  .bar .nb { color: var(--mut); font-weight: 700; }
+  .wall { columns: 3 320px; column-gap: 16px; margin-top: 10px; }
+  .wall .qa { break-inside: avoid; background: #ffffff0a; }
+  .wall .qa-t { font-size: 1.2rem; }
+  .spotlight { position: fixed; inset: 0; background: #0a1430f2; display: grid; place-items: center; z-index: 20; padding: 6vw; }
+  .spotlight .in { max-width: 1100px; text-align: center; }
+  .spotlight .who { font-size: 1.4rem; color: var(--mut); font-weight: 700; } .spotlight .who span { font-size: 2.4rem; vertical-align: middle; }
+  .spotlight .t { font-family: Fraunces, serif; font-size: clamp(2rem, 4.5vw, 4rem); line-height: 1.15; margin: 18px 0 26px; }
+  .modbtn { border: 0; background: #ffffff12; color: var(--txt); border-radius: 9px; padding: 5px 9px; font-size: .85rem; font-weight: 700; }
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--teal); color: #062b28; font-weight: 800; padding: 10px 18px; border-radius: 999px; z-index: 30; animation: pop .3s; }
+  .net { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); background: var(--no); color: #fff; font-weight: 800; padding: 6px 14px; border-radius: 999px; z-index: 40; font-size: .85rem; }
+  @media (max-width: 900px) { .home { grid-template-columns: 1fr; } #sc { height: auto; min-height: 100vh; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =====================================================================
+   INSEEC Research Day — appli interactive (une seule page)
+   research.html?ecran      → écran du prof (QR, questions, résultats, mur)
+   research.html?s=1234     → téléphone de l'étudiant
+   Données : Firebase Realtime Database, dans sessions/RD<code> (séparé d'INSEEClap)
+   ===================================================================== */
+const DB = "https://inseeclap-default-rtdb.europe-west1.firebasedatabase.app";   // même base qu'INSEEClap
+const P = new URLSearchParams(location.search);                                    // paramètres de l'adresse
+const $app = document.getElementById("app");                                       // conteneur de la page
+const now = () => Date.now();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const UID = ls.get("rd_uid", null) || (() => { const u = "u" + Math.random().toString(36).slice(2, 10); ls.set("rd_uid", u); return u; })();   // identifiant anonyme de l'appareil
+const newId = () => now().toString(36) + Math.random().toString(36).slice(2, 6);   // identifiant pour une question ou un commentaire
+
+// ---------- Les questions de la journée ----------
+const QUESTIONS = [
+  { id: "q1", type: "cloud", t: "Pourquoi êtes-vous venu à l'INSEEC ?", ph: "Un mot ou une courte expression…" },
+  { id: "q2", type: "yn", t: "Selon vous, le développement de la recherche est-il nécessaire dans une business school ?" },
+  { id: "q3", type: "cloud", t: "Quelles sont vos difficultés principales en tant qu'apprenti chercheur dans le cadre de votre mémoire ?", ph: "Ex. : trouver des sources, la méthodologie…" }
+];
+// Les écrans du prof : accueil, une diapo par question, puis le mur des questions
+const SLIDES = [{ k: "home", lb: "🏠 Accueil" }, ...QUESTIONS.map((q, i) => ({ k: q.id, lb: `${i + 1}. ${q.type === "yn" ? "📊" : "☁️"} ${q.type === "yn" ? "Oui / Non" : "Nuage"}` })), { k: "wall", lb: "💬 Questions du public" }];
+
+// ---------- Pseudos et symboles ----------
+const AV = ["🦉", "🔬", "📚", "🧠", "🚀", "🦊", "🐼", "🦄", "🐙", "🐝", "🌍", "💡", "🎓", "📈", "🧪", "🛰️", "🐳", "🌵"];
+const NOMS = ["Hibou", "Microscope", "Bibliothécaire", "Neurone", "Fusée", "Renard", "Panda", "Licorne", "Pieuvre", "Abeille", "Globe", "Ampoule", "Diplômé", "Courbe", "Éprouvette", "Satellite", "Baleine", "Cactus"];
+const ADJ = ["Curieux", "Rigoureux", "Audacieux", "Malin", "Zen", "Cosmique", "Brillant", "Sceptique", "Turbo", "Inspiré", "Méthodique", "Créatif"];
+const randomMe = () => { const k = Math.floor(Math.random() * NOMS.length); return { n: NOMS[k] + " " + ADJ[Math.floor(Math.random() * ADJ.length)], e: AV[k] }; };
+
+// ---------- Base de données (REST) ----------
+async function dbGet(path) { const r = await fetch(`${DB}/${path}.json`); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function dbPut(path, val) {                     // écrire (null = effacer)
+  for (let i = 0; i < 3; i++) { try { const r = await fetch(`${DB}/${path}.json`, { method: "PUT", body: JSON.stringify(val) }); if (r.ok) { net(true); return true; } } catch (e) {} await new Promise(r => setTimeout(r, 600 * (i + 1))); }
+  net(false); return false;
+}
+// Un seul flux temps réel pour toute la session : à chaque changement, on relit la session et on redessine
+function watchSession(code, onData) {
+  const base = `sessions/RD${code}`; let timer = null, busy = false, again = false, es = null;
+  const pull = async () => {
+    if (busy) { again = true; return; } busy = true;
+    let d; try { d = await dbGet(base); net(true); } catch (e) { net(false); }
+    if (d !== undefined) { try { onData(d || {}); } catch (e) { console.error(e); } }   // une erreur d'affichage n'est pas une coupure réseau
+    busy = false; if (again) { again = false; pull(); }
+  };
+  const ping = () => { clearTimeout(timer); timer = setTimeout(pull, 120); };
+  const open = () => {
+    try { es = new EventSource(`${DB}/${base}.json`); ["put", "patch"].forEach(ev => es.addEventListener(ev, ping)); es.onerror = () => net(false); es.onopen = () => net(true); } catch (e) {}
+  };
+  open(); pull();
+  setInterval(pull, 15000);                            // filet de sécurité si le flux temps réel est coupé
+  return base;
+}
+let NETOK = true;
+function net(ok) { if (ok === NETOK) return; NETOK = ok; let b = document.querySelector(".net"); if (!ok && !b) { b = document.createElement("div"); b.className = "net"; b.textContent = "Connexion perdue… on réessaie"; document.body.appendChild(b); } if (ok && b) b.remove(); }
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+
+// ---------- Nuage de mots : compter les mots qui reviennent le plus ----------
+const STOP = new Set(("a à au aux avec ce ces cet cette c ça d de des du dans donc elle elles en entre est et été être eu fait faire il ils je j l la le les leur leurs lui m ma mais me mes moi mon même ne n ni nos notre nous on ou où par pas pour plus qu que quel quelle quelles quels qui sa se ses si son sont sur ta te tes toi ton tous tout toute toutes très tu un une vos votre vous y suis ai as avons avez ont était parce car comme aussi bien peu beaucoup trop alors ici là cela celui celle ceux ces sans sous chez vers depuis pendant après avant encore déjà toujours jamais rien chose choses avoir fais etc oui non mon ma mes nos the of and to in is it for my i").split(" "));
+const fold = w => w.normalize("NFD").replace(/[̀-ͯ]/g, "");   // sans accents, pour regrouper « réseau » et « reseau »
+function wordCounts(texts, hidden = {}) {
+  const groups = new Map();                            // clé sans accents → { n, formes }
+  texts.forEach(t => {
+    const seen = new Set();                            // un même mot ne compte qu'une fois par personne
+    String(t).toLowerCase().replace(/[’']/g, " ").split(/[^a-zà-öø-ÿœæç0-9-]+/i).forEach(w => {
+      w = w.replace(/^-+|-+$/g, ""); if (w.length < 2 || STOP.has(w) || /^\d+$/.test(w)) return;
+      let k = fold(w); if (k.length > 3 && /[sx]$/.test(k)) k = k.slice(0, -1);   // pluriel → singulier
+      if (seen.has(k)) return; seen.add(k);
+      const g = groups.get(k) || { n: 0, f: {} }; g.n++; g.f[w] = (g.f[w] || 0) + 1; groups.set(k, g);
+    });
+  });
+  return [...groups.entries()].filter(([k]) => !hidden[k]).map(([k, g]) => ({ k, w: Object.entries(g.f).sort((a, b) => b[1] - a[1])[0][0], n: g.n })).sort((a, b) => b.n - a.n || a.w.localeCompare(b.w)).slice(0, 60);
+}
+const CLOUD_COLORS = ["#f2b84b", "#31d0c4", "#ff6b8b", "#8fb3ff", "#b78cff", "#7be08f", "#ffd98a", "#5ee0ff"];
+// Place les mots en spirale depuis le centre : les plus fréquents au milieu et en plus grand
+function drawCloud(el, words, onClick) {
+  el.innerHTML = ""; if (!words.length) { el.innerHTML = `<div class="empty">Les réponses vont apparaître ici… ✍️</div>`; return; }
+  const W = el.clientWidth, H = Math.max(el.clientHeight, 340), max = words[0].n, min = words[words.length - 1].n;
+  const big = Math.min(W / 7, H / 3.2, 110), small = Math.max(15, big / 5.5);
+  const placed = [];
+  const hit = r => placed.some(p => r.x < p.x + p.w + 6 && r.x + r.w + 6 > p.x && r.y < p.y + p.h + 4 && r.y + r.h + 4 > p.y);
+  words.forEach((o, i) => {
+    const s = document.createElement("span"); s.className = "w"; s.textContent = o.w; s.title = `${o.n} personne${o.n > 1 ? "s" : ""} · cliquer pour masquer`;
+    let fs = max === min ? (words.length < 4 ? big * .75 : big * .55) : small + (big - small) * Math.sqrt((o.n - min) / (max - min));
+    s.style.color = CLOUD_COLORS[i % CLOUD_COLORS.length]; s.style.visibility = "hidden"; el.appendChild(s);
+    for (let tries = 0; tries < 4; tries++, fs *= .82) {
+      s.style.fontSize = fs + "px"; const w = s.offsetWidth, h = s.offsetHeight; let ok = null;
+      for (let t = 0; t < 1400; t++) {                // spirale d'Archimède
+        const a = t * .32, rr = 4 * a, x = W / 2 + rr * Math.cos(a) * 1.5 - w / 2, y = H / 2 + rr * Math.sin(a) - h / 2;
+        if (x < 0 || y < 0 || x + w > W || y + h > H) continue;
+        const r = { x, y, w, h }; if (!hit(r)) { ok = r; break; }
+      }
+      if (ok) { placed.push(ok); s.style.left = ok.x + "px"; s.style.top = ok.y + "px"; s.style.visibility = "visible"; if (onClick) s.onclick = () => onClick(o.k); return; }
+    }
+    s.remove();                                        // pas de place : on n'affiche pas ce petit mot
+  });
+}
+
+// =====================================================================
+//  ÉCRAN DU PROF
+// =====================================================================
+function screenView() {
+  let code = P.get("s") || ls.get("rd_code", null);
+  if (!/^\d{4}$/.test(String(code || ""))) code = String(1000 + Math.floor(Math.random() * 9000));
+  ls.set("rd_code", code); history.replaceState(null, "", "?ecran&s=" + code);
+  const base = `sessions/RD${code}`, join = location.origin + location.pathname + "?s=" + code;
+  let D = {}, slide = 0, sortWall = "top", lastSig = "";
+  document.title = "Écran · INSEEC Research Day";
+  $app.innerHTML = `<div id="sc">
+    <div class="sc-top"><div class="logo"><div class="mk">🔬</div><div>INSEEC <b>Research Day</b></div></div>
+      <div class="stats"><div class="stat code"><small>Code</small><b>${code}</b></div><div class="stat"><small>Connectés</small><b id="n-on">0</b></div><div class="stat"><small>Réponses</small><b id="n-ans">0</b></div><div class="stat"><small>Questions</small><b id="n-qa">0</b></div></div></div>
+    <div class="stage" id="stage"></div>
+    <div class="sc-bot"><div class="dots" id="dots"></div>
+      <div class="row"><button class="btn ghost sm" id="prev">◀</button><button class="btn sm" id="next">Suivant ▶</button>
+      <button class="btn ghost sm" id="help" title="Mode d'emploi (H)">❓ Mode d'emploi</button><button class="btn ghost sm" id="fs" title="Plein écran (F)">⛶</button><button class="btn ghost sm" id="newS" title="Nouvelle session">🔄</button></div></div></div>`;
+  const St = document.getElementById("stage");
+  const setSlide = i => { slide = Math.max(0, Math.min(SLIDES.length - 1, i)); dbPut(`${base}/state`, { slide: SLIDES[slide].k, t: now(), spot: D.state && D.state.spot || null }); lastSig = ""; draw(); };
+  document.getElementById("prev").onclick = () => setSlide(slide - 1);
+  document.getElementById("next").onclick = () => setSlide(slide + 1);
+  document.getElementById("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+  document.getElementById("help").onclick = showHelp;
+  if (!ls.get("rd_helped", false)) { ls.set("rd_helped", true); setTimeout(showHelp, 400); }   // affiché automatiquement la 1re fois
+  document.getElementById("newS").onclick = () => { if (confirm("Démarrer une nouvelle session (nouveau code, tout repart à zéro) ?")) { ls.set("rd_code", null); location.href = location.pathname + "?ecran"; } };
+  document.addEventListener("keydown", e => {
+    if (/input|textarea/i.test(e.target.tagName)) return;
+    if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); setSlide(slide + 1); }
+    else if (e.key === "ArrowLeft") setSlide(slide - 1);
+    else if (e.key.toLowerCase() === "f") document.getElementById("fs").click();
+    else if (e.key.toLowerCase() === "h") showHelp();
+    else if (e.key === "Escape" && document.querySelector(".spotlight.help")) document.querySelector(".spotlight.help").remove();
+    else if (e.key === "Escape" && D.state && D.state.spot) dbPut(`${base}/state/spot`, null);
+  });
+  window.addEventListener("resize", () => { lastSig = ""; draw(); });
+
+  watchSession(code, d => {
+    D = d; const st = d.state || {};
+    const i = SLIDES.findIndex(s => s.k === st.slide); if (i >= 0) slide = i;   // reprise après rechargement
+    draw();
+  });
+  if (!ls.get("rd_started_" + code, false)) { ls.set("rd_started_" + code, true); dbPut(`${base}/state`, { slide: "home", t: now() }); }
+
+  function draw() {
+    const users = D.users || {}, ans = D.a || {}, qa = Object.entries(D.qa || {}).filter(([, q]) => q && !q.hid);
+    const online = Object.values(users).filter(u => u && now() - (u.seen || 0) < 75000).length;
+    document.getElementById("n-on").textContent = online;
+    document.getElementById("n-ans").textContent = Object.values(ans).reduce((s, q) => s + Object.keys(q || {}).length, 0);
+    document.getElementById("n-qa").textContent = qa.length;
+    document.getElementById("dots").innerHTML = SLIDES.map((s, i) => `<button class="dot ${i === slide ? "on" : ""}" data-i="${i}">${s.lb}</button>`).join("");
+    document.querySelectorAll(".dot").forEach(b => b.onclick = () => setSlide(+b.dataset.i));
+    const S = SLIDES[slide];
+    // on ne redessine que si ce qui est affiché a changé (évite que le nuage clignote)
+    const sig = JSON.stringify([S.k, St.clientWidth, S.k === "home" ? Object.keys(users) : S.k === "wall" ? [D.qa, sortWall] : [ans[S.k], (D.hide || {})[S.k]], (D.state || {}).spot]);
+    if (sig === lastSig) return; lastSig = sig;
+    if (S.k === "home") return drawHome(users);
+    if (S.k === "wall") return drawWall(qa);
+    drawQuestion(QUESTIONS.find(q => q.id === S.k), ans[S.k] || {});
+    drawSpot();
+  }
+  function drawHome(users) {
+    const list = Object.values(users).filter(Boolean).sort((a, b) => (a.t || 0) - (b.t || 0));
+    St.innerHTML = `<div class="home"><div><div class="qnum">Research Day · INSEEC Bordeaux</div>
+      <h1>La recherche académique, <em>et vous ?</em></h1><p class="lead">Scannez le QR code, choisissez un pseudo et un symbole, puis répondez aux questions et posez les vôtres aux enseignants-chercheurs.</p>
+      <div class="crowd">${list.slice(-60).map(u => `<span>${esc(u.e)} ${esc(u.n)}</span>`).join("")}</div>
+      ${list.length ? `<p class="mut">${list.length} participant${list.length > 1 ? "s" : ""} déjà connecté${list.length > 1 ? "s" : ""} 🎉</p>` : ""}</div>
+      <div class="qrbox"><div id="qr"></div><div class="url">${esc(join.replace(/^https?:\/\//, ""))}</div><div style="margin-top:6px;font-weight:700">Code : <span style="font-size:1.4rem;letter-spacing:.1em">${code}</span></div></div></div>`;
+    try { new QRCode(document.getElementById("qr"), { text: join, width: 360, height: 360, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { document.getElementById("qr").innerHTML = `<p style="max-width:300px">Allez sur l'adresse ci-dessous :</p>`; }
+    drawSpot();
+  }
+  function drawQuestion(q, A) {
+    const rows = Object.values(A).filter(Boolean), n = rows.length, idx = QUESTIONS.indexOf(q) + 1;
+    let h = `<div class="sq"><div class="qnum">Question ${idx} / ${QUESTIONS.length} · ${q.type === "yn" ? "Oui ou non" : "Nuage de mots"}</div><h1>${esc(q.t)}</h1>
+      <div class="meta"><span>👥 ${n} réponse${n > 1 ? "s" : ""}</span>${q.type === "cloud" ? `<span>Plus un mot revient, plus il est grand · cliquer sur un mot pour le masquer</span>${Object.keys((D.hide || {})[q.id] || {}).length ? `<button class="modbtn" id="unhide">↩︎ Réafficher les mots masqués</button>` : ""}` : ""}</div>`;
+    if (q.type === "yn") {
+      const oui = rows.filter(r => r.v === "oui").length, non = rows.filter(r => r.v === "non").length, mx = Math.max(oui, non, 1);
+      const bar = (lb, k, col) => `<div class="bar"><div class="pc" style="color:${col}">${n ? Math.round(100 * k / n) : 0} %</div><div class="col" style="height:${Math.max(2, 78 * k / mx)}%;background:linear-gradient(180deg, ${col}, ${col}99)"></div><div class="lb">${lb}</div><div class="nb">${k} vote${k > 1 ? "s" : ""}</div></div>`;
+      h += `<div class="bars">${bar("👍 Oui", oui, "#3ddc84")}${bar("👎 Non", non, "#ff6b6b")}</div></div>`;
+      St.innerHTML = h;
+    } else {
+      h += `<div class="cloud" id="cloud"></div></div>`; St.innerHTML = h;
+      const words = wordCounts(rows.map(r => r.v), (D.hide || {})[q.id] || {});
+      const c = document.getElementById("cloud"); c.style.height = Math.max(340, St.clientHeight - c.offsetTop - 10) + "px";
+      drawCloud(c, words, k => dbPut(`${base}/hide/${q.id}/${encodeURIComponent(k)}`, true));
+      const u = document.getElementById("unhide"); if (u) u.onclick = () => dbPut(`${base}/hide/${q.id}`, null);
+    }
+  }
+  function drawWall(qa) {
+    const list = qa.sort(sortWall === "top" ? (a, b) => likeN(b[1]) - likeN(a[1]) || b[1].t - a[1].t : (a, b) => b[1].t - a[1].t);
+    St.innerHTML = `<div class="sq"><div class="row" style="justify-content:space-between"><div><div class="qnum">Mur des questions</div><h1>Vos questions aux enseignants-chercheurs</h1></div>
+      <div class="seg"><button data-s="top" class="${sortWall === "top" ? "on" : ""}">❤️ Les plus aimées</button><button data-s="new" class="${sortWall === "new" ? "on" : ""}">🕒 Les plus récentes</button></div></div>
+      <p class="mut">Posez vos questions depuis votre téléphone, onglet « 💬 Questions ». Aimez celles des autres pour les faire monter !</p>
+      ${list.length ? `<div class="wall">${list.map(([id, q]) => qaHtml(id, q, true)).join("")}</div>` : `<div class="empty">Aucune question pour l'instant… à vos téléphones ! 📱</div>`}</div>`;
+    St.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sortWall = b.dataset.s; lastSig = ""; draw(); });
+    St.querySelectorAll("[data-mod]").forEach(b => b.onclick = () => {
+      const [act, id] = b.dataset.mod.split(":"), q = (D.qa || {})[id] || {};
+      if (act === "ok") dbPut(`${base}/qa/${id}/ok`, q.ok ? null : true);
+      if (act === "hid" && confirm("Masquer cette question pour tout le monde ?")) dbPut(`${base}/qa/${id}/hid`, true);
+      if (act === "spot") dbPut(`${base}/state/spot`, id);
+    });
+    drawSpot();
+  }
+  function drawSpot() {                              // une question du public affichée en grand
+    document.querySelectorAll(".spotlight:not(.help)").forEach(x => x.remove());
+    const id = D.state && D.state.spot, q = id && (D.qa || {})[id]; if (!q || q.hid) return;
+    const d = document.createElement("div"); d.className = "spotlight";
+    d.innerHTML = `<div class="in"><div class="who"><span>${esc(q.e)}</span> ${esc(q.n)} demande :</div><div class="t">« ${esc(q.txt)} »</div>
+      <div class="row" style="justify-content:center"><span class="pill">❤️ ${likeN(q)}</span><button class="btn" id="spOk">✅ Marquer comme traitée et fermer</button><button class="btn ghost" id="spX">Fermer (Échap)</button></div></div>`;
+    document.body.appendChild(d);
+    d.querySelector("#spX").onclick = () => dbPut(`${base}/state/spot`, null);
+    d.querySelector("#spOk").onclick = () => { dbPut(`${base}/qa/${id}/ok`, true); dbPut(`${base}/state/spot`, null); };
+  }
+}
+// Mode d'emploi pour l'enseignant qui anime la séance
+function showHelp() {
+  if (document.querySelector(".spotlight.help")) return;
+  const d = document.createElement("div"); d.className = "spotlight help";
+  d.innerHTML = `<div class="in card" style="text-align:left;max-width:760px">
+    <h2 style="margin-top:0">❓ Mode d'emploi en 5 étapes</h2>
+    <ol style="line-height:1.65;font-size:1.08rem;padding-left:22px">
+      <li><b>Projetez cette page</b> et laissez l'accueil affiché : les étudiants scannent le QR code (ou tapent l'adresse et le code). Leurs pseudos apparaissent à l'écran.</li>
+      <li>Cliquez sur <b>Suivant ▶</b> (ou flèche →) pour passer aux questions. Les téléphones affichent automatiquement la question projetée.</li>
+      <li><b>Nuages de mots</b> : plus un mot revient, plus il est grand. Cliquez sur un mot pour le masquer s'il n'est pas approprié.</li>
+      <li><b>Questions du public</b> (dernière diapo) : triées par « j'aime ». « 🔍 Afficher en grand » pour y répondre, puis « ✅ Traitée ». « 🗑️ Masquer » pour en retirer une.</li>
+      <li><b>Votre session vous appartient</b> : le code (en haut à droite) est propre à votre ordinateur. 🔄 = nouvelle session vide (pour un autre groupe).</li>
+    </ol>
+    <p class="mut">Raccourcis : → / Espace = suivant · ← = précédent · F = plein écran · H = ce mode d'emploi · Échap = fermer une question affichée en grand.</p>
+    <button class="btn" id="hOk">J'ai compris, on commence !</button></div>`;
+  document.body.appendChild(d); d.querySelector("#hOk").onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); };
+}
+const likeN = q => Object.keys((q && q.likes) || {}).length;
+const ago = t => { const s = Math.max(0, (now() - t) / 1000); return s < 60 ? "à l'instant" : s < 3600 ? `il y a ${Math.floor(s / 60)} min` : `il y a ${Math.floor(s / 3600)} h`; };
+// Une carte de question du public (écran : boutons de modération ; téléphone : j'aime + commentaires)
+function qaHtml(id, q, screen, open) {
+  const cm = Object.entries(q.c || {}).filter(([, c]) => c).sort((a, b) => a[1].t - b[1].t), liked = q.likes && q.likes[UID];
+  return `<div class="qa ${q.ok ? "ok" : ""}" data-id="${id}"><div class="qa-h"><span class="av">${esc(q.e)}</span><b>${esc(q.n)}</b> · ${ago(q.t)} ${q.ok ? `<span class="tag ok">✅ Traitée</span>` : ""}</div>
+    <div class="qa-t">${esc(q.txt)}</div>
+    <div class="qa-a">${screen
+      ? `<span class="pill">❤️ ${likeN(q)}</span><span class="pill">💬 ${cm.length}</span><button class="modbtn" data-mod="spot:${id}">🔍 Afficher en grand</button><button class="modbtn" data-mod="ok:${id}">${q.ok ? "↩︎ Non traitée" : "✅ Traitée"}</button><button class="modbtn" data-mod="hid:${id}">🗑️ Masquer</button>`
+      : `<button class="pill ${liked ? "liked" : ""}" data-like="${id}">${liked ? "❤️" : "🤍"} ${likeN(q)}</button><button class="pill" data-open="${id}">💬 ${cm.length} commentaire${cm.length > 1 ? "s" : ""}</button>${q.uid === UID ? `<button class="modbtn" data-del="${id}">🗑️ Supprimer</button>` : ""}`}</div>
+    ${cm.length && (screen || open) ? `<div class="cm">${cm.slice(screen ? -3 : 0).map(([, c]) => `<div class="cm-i"><b>${esc(c.e)} ${esc(c.n)} :</b> ${esc(c.txt)}</div>`).join("")}${!screen ? "" : ""}</div>` : ""}
+    ${!screen && open ? `<div class="cm"><form data-cm="${id}"><input maxlength="300" placeholder="Votre commentaire…" required><button class="btn sm">Envoyer</button></form></div>` : ""}</div>`;
+}
+
+// =====================================================================
+//  TÉLÉPHONE DE L'ÉTUDIANT
+// =====================================================================
+function phoneView(code) {
+  const base = `sessions/RD${code}`;
+  let me = ls.get("rd_me_" + code, null), D = {}, tab = "q", focusQ = null, openCm = {}, sortQa = "top", seenQa = ls.get("rd_seenqa_" + code, 0), lastSlide = null, draft = {};
+  $app.innerHTML = `<div id="ph"></div>`; const Ph = document.getElementById("ph");
+  if (!me) return pickMe();
+  start();
+
+  function pickMe() {
+    let cur = randomMe();
+    const draw = () => {
+      Ph.innerHTML = `<div class="logo" style="font-size:1.35rem;margin:6px 0 18px"><div class="mk">🔬</div><div>INSEEC <b>Research Day</b></div></div>
+        <div class="card"><h2 style="margin-top:0">Bienvenue ! 👋</h2><p class="mut">Choisissez un pseudo et un symbole. Pas besoin de votre vrai nom.</p>
+        <div class="row" style="flex-wrap:nowrap"><input id="nm" maxlength="24" value="${esc(cur.n)}"><button class="btn ghost" id="dice" title="Autre pseudo">🎲</button></div>
+        <div class="avs">${AV.map(a => `<button class="avb ${a === cur.e ? "sel" : ""}" data-a="${a}">${a}</button>`).join("")}</div>
+        <button class="btn" id="go" style="width:100%">C'est parti ${esc(cur.e)}</button></div>`;
+      Ph.querySelectorAll(".avb").forEach(b => b.onclick = () => { cur.n = document.getElementById("nm").value; cur.e = b.dataset.a; draw(); });
+      document.getElementById("dice").onclick = () => { cur = randomMe(); draw(); };
+      document.getElementById("go").onclick = () => {
+        const n = document.getElementById("nm").value.trim().slice(0, 24); if (!n) return document.getElementById("nm").focus();
+        me = { n, e: cur.e }; ls.set("rd_me_" + code, me); dbPut(`${base}/users/${UID}`, { n: me.n, e: me.e, t: now(), seen: now() }); start();
+      };
+    };
+    draw();
+  }
+  function start() {
+    dbPut(`${base}/users/${UID}`, { n: me.n, e: me.e, t: now(), seen: now() });
+    setInterval(() => dbPut(`${base}/users/${UID}/seen`, now()), 30000);   // « je suis toujours là »
+    watchSession(code, d => {
+      D = d; const sl = (d.state || {}).slide;
+      if (sl !== lastSlide) {                         // le prof change de diapo : le téléphone suit
+        lastSlide = sl;
+        if (QUESTIONS.some(q => q.id === sl)) { tab = "q"; focusQ = sl; }
+        else if (sl === "wall") tab = "qa";
+      }
+      if (!busyTyping()) draw();
+      else drawTabs();
+    });
+  }
+  function busyTyping() { const a = document.activeElement; return a && /input|textarea/i.test(a.tagName) && Ph.contains(a); }
+  function drawTabs() {
+    const n = Object.values(D.qa || {}).filter(q => q && !q.hid).length, fresh = Math.max(0, n - seenQa);
+    let t = document.querySelector(".tabs"); if (!t) { t = document.createElement("div"); t.className = "tabs"; document.body.appendChild(t); }
+    t.innerHTML = `<button class="tab ${tab === "q" ? "on" : ""}" data-t="q">🗳️ Sondage</button><button class="tab ${tab === "qa" ? "on" : ""}" data-t="qa">💬 Questions${fresh && tab !== "qa" ? `<span class="badge">${fresh}</span>` : ""}</button>`;
+    t.querySelectorAll(".tab").forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); window.scrollTo(0, 0); });
+  }
+  function draw() {
+    drawTabs();
+    const top = `<div class="ph-top"><div class="logo" style="font-size:1.05rem"><div class="mk" style="width:34px;height:34px;font-size:1.1rem;border-radius:10px">🔬</div><div>Research <b>Day</b></div></div>
+      <button class="me" id="meB" title="Changer de pseudo"><span>${esc(me.e)}</span><span>${esc(me.n)}</span></button></div>`;
+    if (tab === "q") { Ph.innerHTML = top + questionsHtml(); bindQuestions(); }
+    else { const n = Object.values(D.qa || {}).filter(q => q && !q.hid).length; seenQa = n; ls.set("rd_seenqa_" + code, n); Ph.innerHTML = top + wallHtml(); bindWall(); }
+    document.getElementById("meB").onclick = () => { if (confirm("Changer de pseudo ou de symbole ?")) { ls.set("rd_me_" + code, null); document.querySelector(".tabs")?.remove(); me = null; pickMe(); } };
+  }
+  // ----- Les 3 questions -----
+  function myAns(q) { return ((D.a || {})[q.id] || {})[UID] || null; }
+  function questionsHtml() {
+    const order = focusQ ? [QUESTIONS.find(q => q.id === focusQ), ...QUESTIONS.filter(q => q.id !== focusQ)] : QUESTIONS;
+    return `<div class="qlist">${order.map(q => {
+      const i = QUESTIONS.indexOf(q) + 1, a = myAns(q);
+      let body;
+      if (q.type === "yn") body = `<div class="yn"><button class="oui ${a && a.v === "oui" ? "on" : ""}" data-yn="${q.id}:oui">👍 Oui</button><button class="non ${a && a.v === "non" ? "on" : ""}" data-yn="${q.id}:non">👎 Non</button></div>
+        ${a ? `<div class="done">✅ Vote enregistré · vous pouvez changer d'avis</div>` : ""}`;
+      else {
+        const items = draft[q.id] || (a ? String(a.v).split(" · ").filter(Boolean) : []);
+        body = `<div class="chips">${items.map((w, k) => `<span class="chip">${esc(w)}<button data-rm="${q.id}:${k}" aria-label="Retirer">✕</button></span>`).join("")}</div>
+          ${items.length < 3 ? `<form class="row" data-add="${q.id}" style="flex-wrap:nowrap"><input maxlength="40" placeholder="${esc(q.ph)}" aria-label="Votre réponse"><button class="btn ghost">＋</button></form>
+          <p class="mut" style="font-size:.85rem;margin:8px 0 0">Jusqu'à 3 mots ou courtes expressions.</p>` : ""}
+          <button class="btn" data-send="${q.id}" style="width:100%;margin-top:12px" ${items.length ? "" : "disabled"}>${a ? "Mettre à jour ma réponse" : "Envoyer"}</button>
+          ${a && !draft[q.id] ? `<div class="done">✅ Réponse envoyée · regardez le nuage à l'écran !</div>` : ""}`;
+      }
+      return `<div class="card">${q.id === focusQ ? `<div class="follow">📺 À l'écran maintenant</div>` : ""}<div class="qnum">Question ${i} / ${QUESTIONS.length}</div><div class="qtxt serif">${esc(q.t)}</div>${body}</div>`;
+    }).join("")}</div>`;
+  }
+  function bindQuestions() {
+    Ph.querySelectorAll("[data-yn]").forEach(b => b.onclick = async () => { const [id, v] = b.dataset.yn.split(":"); setLocal(id, v); draw(); if (navigator.vibrate) navigator.vibrate(20); await dbPut(`${base}/a/${id}/${UID}`, { v, t: now() }); });
+    Ph.querySelectorAll("[data-add]").forEach(f => f.onsubmit = e => {
+      e.preventDefault(); const id = f.dataset.add, v = f.querySelector("input").value.trim().replace(/\s+/g, " "); if (!v) return;
+      const q = QUESTIONS.find(x => x.id === id), cur = draft[id] || (myAns(q) ? String(myAns(q).v).split(" · ").filter(Boolean) : []);
+      if (cur.length < 3 && !cur.some(x => x.toLowerCase() === v.toLowerCase())) draft[id] = [...cur, v]; else draft[id] = cur;
+      draw(); const inp = Ph.querySelector(`[data-add="${id}"] input`); if (inp) inp.focus();
+    });
+    Ph.querySelectorAll("[data-add] input").forEach(inp => inp.oninput = () => {   // « Envoyer » s'active dès qu'on tape quelque chose
+      const s = Ph.querySelector(`[data-send="${inp.closest("form").dataset.add}"]`); if (s && inp.value.trim()) s.disabled = false; });
+    Ph.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const [id, k] = b.dataset.rm.split(":"); const q = QUESTIONS.find(x => x.id === id); const cur = draft[id] || String((myAns(q) || {}).v || "").split(" · ").filter(Boolean); cur.splice(+k, 1); draft[id] = cur; draw(); });
+    Ph.querySelectorAll("[data-send]").forEach(b => b.onclick = async () => {
+      const id = b.dataset.send, f = Ph.querySelector(`[data-add="${id}"] input`); let items = draft[id] || String((myAns(QUESTIONS.find(x => x.id === id)) || {}).v || "").split(" · ").filter(Boolean);
+      if (f && f.value.trim() && items.length < 3) items = [...items, f.value.trim()];   // texte tapé mais pas encore ajouté
+      if (!items.length) return; const v = items.join(" · "); delete draft[id]; setLocal(id, v); draw(); toast("Merci ! ✅");
+      await dbPut(`${base}/a/${id}/${UID}`, { v, t: now() });
+    });
+  }
+  function setLocal(id, v) { D.a = D.a || {}; D.a[id] = D.a[id] || {}; D.a[id][UID] = { v, t: now() }; }
+  // ----- Le mur des questions -----
+  function wallHtml() {
+    const list = Object.entries(D.qa || {}).filter(([, q]) => q && !q.hid).sort(sortQa === "top" ? (a, b) => likeN(b[1]) - likeN(a[1]) || b[1].t - a[1].t : (a, b) => b[1].t - a[1].t);
+    return `<div class="card post"><div class="qnum">Posez votre question</div>
+      <textarea id="qaT" rows="3" maxlength="400" placeholder="Une question pour les enseignants-chercheurs ? Sur la recherche, le mémoire, la thèse…"></textarea>
+      <label class="row mut" style="font-size:.9rem;gap:8px"><input type="checkbox" id="anon" style="width:auto"> Poster en anonyme</label>
+      <button class="btn" id="qaS">Publier</button></div>
+      <div class="row" style="justify-content:space-between;margin:18px 0 10px"><b>${list.length} question${list.length > 1 ? "s" : ""}</b>
+      <div class="seg"><button data-s="top" class="${sortQa === "top" ? "on" : ""}">❤️ Top</button><button data-s="new" class="${sortQa === "new" ? "on" : ""}">🕒 Récentes</button></div></div>
+      ${list.length ? list.map(([id, q]) => qaHtml(id, q, false, openCm[id])).join("") : `<p class="mut center">Soyez le premier à poser une question ! 🙋</p>`}`;
+  }
+  function bindWall() {
+    document.getElementById("qaS").onclick = async () => {
+      const t = document.getElementById("qaT").value.trim(); if (t.length < 3) return document.getElementById("qaT").focus();
+      const anon = document.getElementById("anon").checked, id = newId();
+      const q = { uid: UID, n: anon ? "Anonyme" : me.n, e: anon ? "🕵️" : me.e, txt: t.slice(0, 400), t: now() };
+      D.qa = D.qa || {}; D.qa[id] = q; sortQa = "new"; draw(); toast("Question publiée ! 🙌");
+      await dbPut(`${base}/qa/${id}`, q);
+    };
+    Ph.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sortQa = b.dataset.s; draw(); });
+    Ph.querySelectorAll("[data-like]").forEach(b => b.onclick = async () => {
+      const id = b.dataset.like, q = D.qa[id]; q.likes = q.likes || {}; const on = !q.likes[UID];
+      if (on) q.likes[UID] = true; else delete q.likes[UID]; draw(); if (on && navigator.vibrate) navigator.vibrate(15);
+      await dbPut(`${base}/qa/${id}/likes/${UID}`, on ? true : null);
+    });
+    Ph.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { const id = b.dataset.open; openCm[id] = !openCm[id]; draw(); if (openCm[id]) { const i = Ph.querySelector(`[data-cm="${id}"] input`); if (i) i.focus(); } });
+    Ph.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("Supprimer votre question ?")) return; const id = b.dataset.del; D.qa[id].hid = true; draw(); await dbPut(`${base}/qa/${id}/hid`, true); });
+    Ph.querySelectorAll("[data-cm]").forEach(f => f.onsubmit = async e => {
+      e.preventDefault(); const id = f.dataset.cm, t = f.querySelector("input").value.trim(); if (!t) return;
+      const cid = newId(), c = { uid: UID, n: me.n, e: me.e, txt: t.slice(0, 300), t: now() };
+      D.qa[id].c = D.qa[id].c || {}; D.qa[id].c[cid] = c; f.querySelector("input").value = ""; document.activeElement.blur(); draw();
+      await dbPut(`${base}/qa/${id}/c/${cid}`, c);
+    });
+  }
+}
+
+// ---------- Entrée : rejoindre avec un code ----------
+function askCode() {
+  $app.innerHTML = `<div id="ph"><div class="logo" style="font-size:1.4rem;margin:30px 0 22px"><div class="mk">🔬</div><div>INSEEC <b>Research Day</b></div></div>
+    <div class="card"><h2 style="margin-top:0">Rejoindre la session</h2><p class="mut">Entrez le code affiché à l'écran.</p>
+    <input id="c" type="number" inputmode="numeric" placeholder="ex. 4827" style="text-align:center;font-size:1.8rem;letter-spacing:.2em">
+    <button class="btn" id="j" style="width:100%;margin-top:12px">Rejoindre</button></div>
+    <p class="mut" style="margin-top:22px;text-align:center;font-size:.9rem">Vous êtes enseignant ? <a href="?ecran" style="color:var(--gold)">Ouvrir l'écran</a></p></div>`;
+  const go = () => { const c = document.getElementById("c").value.trim(); if (/^\d{4}$/.test(c)) { history.replaceState(null, "", "?s=" + c); phoneView(c); } };
+  document.getElementById("j").onclick = go; document.getElementById("c").onkeydown = e => { if (e.key === "Enter") go(); };
+}
+
+if (P.has("ecran") || P.has("prof")) screenView();
+else if (/^\d{4}$/.test(P.get("s") || "")) phoneView(P.get("s"));
+else askCode();
+</script>
+</body>
+</html>
