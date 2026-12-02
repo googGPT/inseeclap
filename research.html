@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>INSEEC Research Day</title>
+<title>INSEEClap · Research Day</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -25,6 +25,9 @@
   .logo { display: flex; align-items: center; gap: 12px; font-family: Fraunces, serif; font-weight: 800; }
   .logo .mk { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, var(--gold), var(--teal)); color: #0a1430; font-size: 1.5rem; }
   .logo b { color: var(--gold); }
+  .logo .ic { font-family: Inter, system-ui, sans-serif; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+  .logo .cl { background: linear-gradient(90deg, #ff3df2, #22e3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .logo .rdb { font-family: Inter, system-ui, sans-serif; font-size: .52em; font-weight: 800; color: #1b1300; background: linear-gradient(135deg, var(--gold), #ffd98a); border-radius: 999px; padding: .3em .75em; white-space: nowrap; }
   .hide { display: none !important; }
 
   /* ---------- Téléphone ---------- */
@@ -140,6 +143,8 @@ const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v === n
 const UID = ls.get("rd_uid", null) || (() => { const u = "u" + Math.random().toString(36).slice(2, 10); ls.set("rd_uid", u); return u; })();   // identifiant anonyme de l'appareil
 const newId = () => now().toString(36) + Math.random().toString(36).slice(2, 6);   // identifiant pour une question ou un commentaire
 
+// Logo : la Research Day est une activité de la plateforme INSEEClap
+const LOGO = (s = 1) => `<div class="logo" style="font-size:${1.5 * s}rem"><span class="ic">INSEE<span class="cl">Clap</span></span><span class="rdb">🔬 Research Day</span></div>`;
 // ---------- Les questions de la journée ----------
 const QUESTIONS = [
   { id: "q1", type: "cloud", t: "Pourquoi êtes-vous venu à l'INSEEC ?", ph: "Un mot ou une courte expression…" },
@@ -245,9 +250,9 @@ function screenView() {
   ls.set("rd_code", code); history.replaceState(null, "", "?ecran&s=" + code);
   const base = `sessions/RD${code}`, join = location.origin + location.pathname + "?s=" + code;
   let D = {}, slide = 0, sortWall = "top", lastSig = "";
-  document.title = "Écran · INSEEC Research Day";
+  document.title = "Écran · INSEEClap Research Day";
   $app.innerHTML = `<div id="sc">
-    <div class="sc-top"><div class="logo"><div class="mk">🔬</div><div>INSEEC <b>Research Day</b></div></div>
+    <div class="sc-top">${LOGO(1.1)}
       <div class="stats"><div class="stat code"><small>Code</small><b>${code}</b></div><div class="stat"><small>Connectés</small><b id="n-on">0</b></div><div class="stat"><small>Réponses</small><b id="n-ans">0</b></div><div class="stat"><small>Questions</small><b id="n-qa">0</b></div></div></div>
     <div class="stage" id="stage"></div>
     <div class="sc-bot"><div class="dots" id="dots"></div>
@@ -298,7 +303,7 @@ function screenView() {
   }
   function drawHome(users) {
     const list = Object.values(users).filter(Boolean).sort((a, b) => (a.t || 0) - (b.t || 0));
-    St.innerHTML = `<div class="home"><div><div class="qnum">Research Day · INSEEC Bordeaux</div>
+    St.innerHTML = `<div class="home"><div><div class="qnum">INSEEClap · Research Day · INSEEC Bordeaux</div>
       <h1>La recherche académique, <em>et vous ?</em></h1><p class="lead">Scannez le QR code, choisissez un pseudo et un symbole, puis répondez aux questions et posez les vôtres aux enseignants-chercheurs.</p>
       <div class="crowd">${list.slice(-60).map(u => `<span>${esc(u.e)} ${esc(u.n)}</span>`).join("")}</div>
       ${list.length ? `<p class="mut">${list.length} participant${list.length > 1 ? "s" : ""} déjà connecté${list.length > 1 ? "s" : ""} 🎉</p>` : ""}</div>
@@ -393,7 +398,7 @@ function phoneView(code) {
   function pickMe() {
     let cur = randomMe();
     const draw = () => {
-      Ph.innerHTML = `<div class="logo" style="font-size:1.35rem;margin:6px 0 18px"><div class="mk">🔬</div><div>INSEEC <b>Research Day</b></div></div>
+      Ph.innerHTML = `<div style="margin:6px 0 18px">${LOGO(1)}</div>
         <div class="card"><h2 style="margin-top:0">Bienvenue ! 👋</h2><p class="mut">Choisissez un pseudo et un symbole. Pas besoin de votre vrai nom.</p>
         <div class="row" style="flex-wrap:nowrap"><input id="nm" maxlength="24" value="${esc(cur.n)}"><button class="btn ghost" id="dice" title="Autre pseudo">🎲</button></div>
         <div class="avs">${AV.map(a => `<button class="avb ${a === cur.e ? "sel" : ""}" data-a="${a}">${a}</button>`).join("")}</div>
@@ -430,7 +435,7 @@ function phoneView(code) {
   }
   function draw() {
     drawTabs();
-    const top = `<div class="ph-top"><div class="logo" style="font-size:1.05rem"><div class="mk" style="width:34px;height:34px;font-size:1.1rem;border-radius:10px">🔬</div><div>Research <b>Day</b></div></div>
+    const top = `<div class="ph-top">${LOGO(.78)}
       <button class="me" id="meB" title="Changer de pseudo"><span>${esc(me.e)}</span><span>${esc(me.n)}</span></button></div>`;
     if (tab === "q") { Ph.innerHTML = top + questionsHtml(); bindQuestions(); }
     else { const n = Object.values(D.qa || {}).filter(q => q && !q.hid).length; seenQa = n; ls.set("rd_seenqa_" + code, n); Ph.innerHTML = top + wallHtml(); bindWall(); }
@@ -514,11 +519,11 @@ function phoneView(code) {
 
 // ---------- Entrée : rejoindre avec un code ----------
 function askCode() {
-  $app.innerHTML = `<div id="ph"><div class="logo" style="font-size:1.4rem;margin:30px 0 22px"><div class="mk">🔬</div><div>INSEEC <b>Research Day</b></div></div>
+  $app.innerHTML = `<div id="ph"><div style="margin:30px 0 22px">${LOGO(1.1)}</div>
     <div class="card"><h2 style="margin-top:0">Rejoindre la session</h2><p class="mut">Entrez le code affiché à l'écran.</p>
     <input id="c" type="number" inputmode="numeric" placeholder="ex. 4827" style="text-align:center;font-size:1.8rem;letter-spacing:.2em">
     <button class="btn" id="j" style="width:100%;margin-top:12px">Rejoindre</button></div>
-    <p class="mut" style="margin-top:22px;text-align:center;font-size:.9rem">Vous êtes enseignant ? <a href="?ecran" style="color:var(--gold)">Ouvrir l'écran</a></p></div>`;
+    <p class="mut" style="margin-top:22px;text-align:center;font-size:.9rem">Une activité de la plateforme <a href="./" style="color:var(--teal)">INSEEClap</a> · Vous êtes enseignant ? <a href="?ecran" style="color:var(--gold)">Ouvrir l'écran</a></p></div>`;
   const go = () => { const c = document.getElementById("c").value.trim(); if (/^\d{4}$/.test(c)) { history.replaceState(null, "", "?s=" + c); phoneView(c); } };
   document.getElementById("j").onclick = go; document.getElementById("c").onkeydown = e => { if (e.key === "Enter") go(); };
 }
