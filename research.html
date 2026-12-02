@@ -167,7 +167,7 @@ function watchSession(code, onData) {
   const pull = async () => {
     if (busy) { again = true; return; } busy = true;
     let d; try { d = await dbGet(base); net(true); } catch (e) { net(false); }
-    if (d !== undefined) { try { onData(d || {}); } catch (e) { console.error(e); } }   // une erreur d'affichage n'est pas une coupure réseau
+    if (d !== undefined) { try { onData(fromDb(d || {})); } catch (e) { console.error(e); } }   // une erreur d'affichage n'est pas une coupure réseau
     busy = false; if (again) { again = false; pull(); }
   };
   const ping = () => { clearTimeout(timer); timer = setTimeout(pull, 120); };
@@ -178,6 +178,19 @@ function watchSession(code, onData) {
   setInterval(pull, 15000);                            // filet de sécurité si le flux temps réel est coupé
   return base;
 }
+// La base n'accepte que la structure d'INSEEClap : sessions/<code>/state {act, step, t, kind, cfg}
+// et sessions/<code>/answers/<rubrique>/<id> {…, t}. On range donc tout dans des rubriques « rd… ».
+const ANS = (base, k, id) => `${base}/answers/${k}/${id}`;
+function fromDb(raw) {
+  const A = raw.answers || {}, st = raw.state || {}, D = { users: A.rdusers || {}, a: {}, qa: {}, hide: {}, state: Object.assign({ t: st.t }, st.cfg || {}) };
+  QUESTIONS.forEach(q => D.a[q.id] = A["rd" + q.id] || {});
+  Object.entries(A.rdqa || {}).forEach(([id, q]) => { if (q) D.qa[id] = Object.assign({}, q, { likes: {}, c: {} }); });
+  Object.entries(A.rdlike || {}).forEach(([uid, L]) => Object.keys((L && L.k) || {}).forEach(id => { if (D.qa[id]) D.qa[id].likes[uid] = true; }));
+  Object.entries(A.rdcm || {}).forEach(([cid, c]) => { if (c && D.qa[c.q]) D.qa[c.q].c[cid] = c; });
+  Object.entries(A.rdhide || {}).forEach(([q, h]) => D.hide[q] = (h && h.w) || {});
+  return D;
+}
+const putState = (base, cfg) => dbPut(`${base}/state`, { act: "rd", step: 0, t: now(), kind: "rd", cfg });
 let NETOK = true;
 function net(ok) { if (ok === NETOK) return; NETOK = ok; let b = document.querySelector(".net"); if (!ok && !b) { b = document.createElement("div"); b.className = "net"; b.textContent = "Connexion perdue… on réessaie"; document.body.appendChild(b); } if (ok && b) b.remove(); }
 function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
@@ -241,7 +254,7 @@ function screenView() {
       <div class="row"><button class="btn ghost sm" id="prev">◀</button><button class="btn sm" id="next">Suivant ▶</button>
       <button class="btn ghost sm" id="help" title="Mode d'emploi (H)">❓ Mode d'emploi</button><button class="btn ghost sm" id="fs" title="Plein écran (F)">⛶</button><button class="btn ghost sm" id="newS" title="Nouvelle session">🔄</button></div></div></div>`;
   const St = document.getElementById("stage");
-  const setSlide = i => { slide = Math.max(0, Math.min(SLIDES.length - 1, i)); dbPut(`${base}/state`, { slide: SLIDES[slide].k, t: now(), spot: D.state && D.state.spot || null }); lastSig = ""; draw(); };
+  const setSlide = i => { slide = Math.max(0, Math.min(SLIDES.length - 1, i)); putState(base, { slide: SLIDES[slide].k, spot: "" }); lastSig = ""; draw(); };
   document.getElementById("prev").onclick = () => setSlide(slide - 1);
   document.getElementById("next").onclick = () => setSlide(slide + 1);
   document.getElementById("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
@@ -255,7 +268,7 @@ function screenView() {
     else if (e.key.toLowerCase() === "f") document.getElementById("fs").click();
     else if (e.key.toLowerCase() === "h") showHelp();
     else if (e.key === "Escape" && document.querySelector(".spotlight.help")) document.querySelector(".spotlight.help").remove();
-    else if (e.key === "Escape" && D.state && D.state.spot) dbPut(`${base}/state/spot`, null);
+    else if (e.key === "Escape" && D.state && D.state.spot) putState(base, { slide: SLIDES[slide].k, spot: "" });
   });
   window.addEventListener("resize", () => { lastSig = ""; draw(); });
 
@@ -264,7 +277,7 @@ function screenView() {
     const i = SLIDES.findIndex(s => s.k === st.slide); if (i >= 0) slide = i;   // reprise après rechargement
     draw();
   });
-  if (!ls.get("rd_started_" + code, false)) { ls.set("rd_started_" + code, true); dbPut(`${base}/state`, { slide: "home", t: now() }); }
+  if (!ls.get("rd_started_" + code, false)) { ls.set("rd_started_" + code, true); putState(base, { slide: "home", spot: "" }); }
 
   function draw() {
     const users = D.users || {}, ans = D.a || {}, qa = Object.entries(D.qa || {}).filter(([, q]) => q && !q.hid);
@@ -306,8 +319,8 @@ function screenView() {
       h += `<div class="cloud" id="cloud"></div></div>`; St.innerHTML = h;
       const words = wordCounts(rows.map(r => r.v), (D.hide || {})[q.id] || {});
       const c = document.getElementById("cloud"); c.style.height = Math.max(340, St.clientHeight - c.offsetTop - 10) + "px";
-      drawCloud(c, words, k => dbPut(`${base}/hide/${q.id}/${encodeURIComponent(k)}`, true));
-      const u = document.getElementById("unhide"); if (u) u.onclick = () => dbPut(`${base}/hide/${q.id}`, null);
+      drawCloud(c, words, k => dbPut(ANS(base, "rdhide", q.id), { t: now(), w: Object.assign({}, (D.hide || {})[q.id], { [k]: true }) }));
+      const u = document.getElementById("unhide"); if (u) u.onclick = () => dbPut(ANS(base, "rdhide", q.id), { t: now(), w: {} });
     }
   }
   function drawWall(qa) {
@@ -319,9 +332,9 @@ function screenView() {
     St.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sortWall = b.dataset.s; lastSig = ""; draw(); });
     St.querySelectorAll("[data-mod]").forEach(b => b.onclick = () => {
       const [act, id] = b.dataset.mod.split(":"), q = (D.qa || {})[id] || {};
-      if (act === "ok") dbPut(`${base}/qa/${id}/ok`, q.ok ? null : true);
-      if (act === "hid" && confirm("Masquer cette question pour tout le monde ?")) dbPut(`${base}/qa/${id}/hid`, true);
-      if (act === "spot") dbPut(`${base}/state/spot`, id);
+      if (act === "ok") dbPut(ANS(base, "rdqa", id) + "/ok", q.ok ? null : true);
+      if (act === "hid" && confirm("Masquer cette question pour tout le monde ?")) dbPut(ANS(base, "rdqa", id) + "/hid", true);
+      if (act === "spot") putState(base, { slide: "wall", spot: id });
     });
     drawSpot();
   }
@@ -332,8 +345,8 @@ function screenView() {
     d.innerHTML = `<div class="in"><div class="who"><span>${esc(q.e)}</span> ${esc(q.n)} demande :</div><div class="t">« ${esc(q.txt)} »</div>
       <div class="row" style="justify-content:center"><span class="pill">❤️ ${likeN(q)}</span><button class="btn" id="spOk">✅ Marquer comme traitée et fermer</button><button class="btn ghost" id="spX">Fermer (Échap)</button></div></div>`;
     document.body.appendChild(d);
-    d.querySelector("#spX").onclick = () => dbPut(`${base}/state/spot`, null);
-    d.querySelector("#spOk").onclick = () => { dbPut(`${base}/qa/${id}/ok`, true); dbPut(`${base}/state/spot`, null); };
+    d.querySelector("#spX").onclick = () => putState(base, { slide: SLIDES[slide].k, spot: "" });
+    d.querySelector("#spOk").onclick = () => { dbPut(ANS(base, "rdqa", id) + "/ok", true); putState(base, { slide: SLIDES[slide].k, spot: "" }); };
   }
 }
 // Mode d'emploi pour l'enseignant qui anime la séance
@@ -389,14 +402,14 @@ function phoneView(code) {
       document.getElementById("dice").onclick = () => { cur = randomMe(); draw(); };
       document.getElementById("go").onclick = () => {
         const n = document.getElementById("nm").value.trim().slice(0, 24); if (!n) return document.getElementById("nm").focus();
-        me = { n, e: cur.e }; ls.set("rd_me_" + code, me); dbPut(`${base}/users/${UID}`, { n: me.n, e: me.e, t: now(), seen: now() }); start();
+        me = { n, e: cur.e }; ls.set("rd_me_" + code, me); start();
       };
     };
     draw();
   }
   function start() {
-    dbPut(`${base}/users/${UID}`, { n: me.n, e: me.e, t: now(), seen: now() });
-    setInterval(() => dbPut(`${base}/users/${UID}/seen`, now()), 30000);   // « je suis toujours là »
+    dbPut(ANS(base, "rdusers", UID), { n: me.n, e: me.e, t: now(), seen: now() });
+    setInterval(() => dbPut(ANS(base, "rdusers", UID) + "/seen", now()), 30000);   // « je suis toujours là »
     watchSession(code, d => {
       D = d; const sl = (d.state || {}).slide;
       if (sl !== lastSlide) {                         // le prof change de diapo : le téléphone suit
@@ -444,7 +457,7 @@ function phoneView(code) {
     }).join("")}</div>`;
   }
   function bindQuestions() {
-    Ph.querySelectorAll("[data-yn]").forEach(b => b.onclick = async () => { const [id, v] = b.dataset.yn.split(":"); setLocal(id, v); draw(); if (navigator.vibrate) navigator.vibrate(20); await dbPut(`${base}/a/${id}/${UID}`, { v, t: now() }); });
+    Ph.querySelectorAll("[data-yn]").forEach(b => b.onclick = async () => { const [id, v] = b.dataset.yn.split(":"); setLocal(id, v); draw(); if (navigator.vibrate) navigator.vibrate(20); await dbPut(ANS(base, "rd" + id, UID), { v, t: now() }); });
     Ph.querySelectorAll("[data-add]").forEach(f => f.onsubmit = e => {
       e.preventDefault(); const id = f.dataset.add, v = f.querySelector("input").value.trim().replace(/\s+/g, " "); if (!v) return;
       const q = QUESTIONS.find(x => x.id === id), cur = draft[id] || (myAns(q) ? String(myAns(q).v).split(" · ").filter(Boolean) : []);
@@ -458,7 +471,7 @@ function phoneView(code) {
       const id = b.dataset.send, f = Ph.querySelector(`[data-add="${id}"] input`); let items = draft[id] || String((myAns(QUESTIONS.find(x => x.id === id)) || {}).v || "").split(" · ").filter(Boolean);
       if (f && f.value.trim() && items.length < 3) items = [...items, f.value.trim()];   // texte tapé mais pas encore ajouté
       if (!items.length) return; const v = items.join(" · "); delete draft[id]; setLocal(id, v); draw(); toast("Merci ! ✅");
-      await dbPut(`${base}/a/${id}/${UID}`, { v, t: now() });
+      await dbPut(ANS(base, "rd" + id, UID), { v, t: now() });
     });
   }
   function setLocal(id, v) { D.a = D.a || {}; D.a[id] = D.a[id] || {}; D.a[id][UID] = { v, t: now() }; }
@@ -479,21 +492,22 @@ function phoneView(code) {
       const anon = document.getElementById("anon").checked, id = newId();
       const q = { uid: UID, n: anon ? "Anonyme" : me.n, e: anon ? "🕵️" : me.e, txt: t.slice(0, 400), t: now() };
       D.qa = D.qa || {}; D.qa[id] = q; sortQa = "new"; draw(); toast("Question publiée ! 🙌");
-      await dbPut(`${base}/qa/${id}`, q);
+      await dbPut(ANS(base, "rdqa", id), q);
     };
     Ph.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sortQa = b.dataset.s; draw(); });
     Ph.querySelectorAll("[data-like]").forEach(b => b.onclick = async () => {
       const id = b.dataset.like, q = D.qa[id]; q.likes = q.likes || {}; const on = !q.likes[UID];
       if (on) q.likes[UID] = true; else delete q.likes[UID]; draw(); if (on && navigator.vibrate) navigator.vibrate(15);
-      await dbPut(`${base}/qa/${id}/likes/${UID}`, on ? true : null);
+      const mine = {}; Object.entries(D.qa).forEach(([k, x]) => { if (x.likes && x.likes[UID]) mine[k] = true; });   // tous mes j'aime
+      await dbPut(ANS(base, "rdlike", UID), { t: now(), k: mine });
     });
     Ph.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { const id = b.dataset.open; openCm[id] = !openCm[id]; draw(); if (openCm[id]) { const i = Ph.querySelector(`[data-cm="${id}"] input`); if (i) i.focus(); } });
-    Ph.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("Supprimer votre question ?")) return; const id = b.dataset.del; D.qa[id].hid = true; draw(); await dbPut(`${base}/qa/${id}/hid`, true); });
+    Ph.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("Supprimer votre question ?")) return; const id = b.dataset.del; D.qa[id].hid = true; draw(); await dbPut(ANS(base, "rdqa", id) + "/hid", true); });
     Ph.querySelectorAll("[data-cm]").forEach(f => f.onsubmit = async e => {
       e.preventDefault(); const id = f.dataset.cm, t = f.querySelector("input").value.trim(); if (!t) return;
       const cid = newId(), c = { uid: UID, n: me.n, e: me.e, txt: t.slice(0, 300), t: now() };
       D.qa[id].c = D.qa[id].c || {}; D.qa[id].c[cid] = c; f.querySelector("input").value = ""; document.activeElement.blur(); draw();
-      await dbPut(`${base}/qa/${id}/c/${cid}`, c);
+      await dbPut(ANS(base, "rdcm", cid), Object.assign({ q: id }, c));
     });
   }
 }
